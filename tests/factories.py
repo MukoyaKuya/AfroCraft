@@ -11,7 +11,7 @@ from django.utils import timezone
 from factory.django import DjangoModelFactory
 
 from payments.models import Payout
-from profiles.models import County, Agency, CreatorProfile
+from profiles.models import Agency, County, CreatorProfile
 from retainers.models import RetainerPlan, RetainerSubscription
 from security.models import UserReport
 

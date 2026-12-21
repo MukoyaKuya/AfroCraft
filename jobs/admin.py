@@ -2,12 +2,12 @@ from django.contrib import admin
 
 from jobs.models import (
     ExternalJob,
+    Job,
     JobApplication,
     JobMilestone,
     JobProposal,
     JobRejection,
     JobReview,
-    Job,
     PlatformJob,
 )
 

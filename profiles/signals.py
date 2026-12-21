@@ -8,7 +8,7 @@ from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
 from profiles import services as profile_signal_services
-from profiles.models import ClientRecommendation, Agency, CreatorProfile, Review
+from profiles.models import Agency, ClientRecommendation, CreatorProfile, Review
 
 
 @receiver([post_save, post_delete], sender=ClientRecommendation)

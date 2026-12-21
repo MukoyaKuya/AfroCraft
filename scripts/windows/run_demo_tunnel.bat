@@ -1,5 +1,6 @@
 @echo off
 setlocal
+cd /d "%~dp0..\.."
 
 echo =======================================================
 echo   Ujuzi.Space - Hackathon Demo ^& Cloudflare Tunnel Runner

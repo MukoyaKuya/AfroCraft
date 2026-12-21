@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from community.models import Notification
-from jobs.models import JobMilestone, Job
+from jobs.models import Job, JobMilestone
 from users.models import User
 
 TEST_PASSWORD = 'password123'

@@ -9,9 +9,9 @@ from django.urls import reverse
 from security.models import UserReport
 from tests.factories import (
     AdminUserFactory,
-    CreatorUserFactory,
     ClientUserFactory,
     CreatorProfileFactory,
+    CreatorUserFactory,
 )
 
 

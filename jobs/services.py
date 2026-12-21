@@ -3,14 +3,14 @@ import logging
 from channels.layers import get_channel_layer
 from django.utils import timezone
 
-from workrooms.services import ensure_workroom_for_job
 from common.realtime import send_group_event
 from community.emails import EmailService
 from community.models import Notification
 from community.notifications import push_notification
-from jobs.models import JobProposal, JobRejection, JobReview, Job
+from jobs.models import Job, JobProposal, JobRejection, JobReview
 from security.audit_service import AuditService
 from users.models import User
+from workrooms.services import ensure_workroom_for_job
 
 logger = logging.getLogger(__name__)
 

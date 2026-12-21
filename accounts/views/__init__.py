@@ -1,10 +1,10 @@
 # accounts/views/__init__.py
 # Re-export all view functions and decorators for backward compatibility
 from accounts.views.auth import (
-    creator_login_view,
-    creator_register_view,
     client_login_view,
     client_register_view,
+    creator_login_view,
+    creator_register_view,
     logout_view,
 )
 from accounts.views.onboarding import creator_profile_setup_view

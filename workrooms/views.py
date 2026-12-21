@@ -7,6 +7,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import cache_control
 
 from bookings.models import Appointment
+from community.models import Notification
+from jobs.models import Job
+from security.audit_service import AuditService
+from users.models import User
 from workrooms.models import WorkNote, WorkRoom
 from workrooms.selectors import (
     display_name,
@@ -16,10 +20,6 @@ from workrooms.selectors import (
     rooms_for_user,
 )
 from workrooms.services import build_offline_snapshot
-from community.models import Notification
-from jobs.models import Job
-from security.audit_service import AuditService
-from users.models import User
 
 logger = logging.getLogger(__name__)
 

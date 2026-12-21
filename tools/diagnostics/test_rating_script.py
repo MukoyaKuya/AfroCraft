@@ -12,7 +12,7 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 
 from bookings.models import Appointment
-from jobs.models import JobReview, Job
+from jobs.models import Job, JobReview
 from profiles.models import CreatorProfile, Review
 
 User = get_user_model()

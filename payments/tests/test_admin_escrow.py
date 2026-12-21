@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from jobs.models import JobMilestone, Job
+from jobs.models import Job, JobMilestone
 from users.models import User
 
 

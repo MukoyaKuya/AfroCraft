@@ -4,12 +4,12 @@ from unittest.mock import patch
 from django.test import TestCase
 from django.urls import reverse
 
-from workrooms.models import WorkRoom
 from community.models import Notification
-from jobs.models import JobProposal, Job
+from jobs.models import Job, JobProposal
 from profiles.models import CreatorProfile
 from security.models import AuditLog
 from users.models import User
+from workrooms.models import WorkRoom
 
 
 class JobProposalFlowTests(TestCase):

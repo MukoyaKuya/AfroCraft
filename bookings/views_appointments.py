@@ -13,9 +13,9 @@ from django_ratelimit.decorators import ratelimit
 from bookings.models import Appointment
 from bookings.selectors import (
     client_appointments_for_user,
-    get_creator_appointment_or_404,
     get_checkout_appointment_or_404,
     get_client_appointment_or_404,
+    get_creator_appointment_or_404,
     get_creator_profile_or_404,
     get_participant_appointment_or_404,
     payment_history_for_client,

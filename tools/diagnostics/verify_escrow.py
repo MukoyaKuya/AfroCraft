@@ -10,7 +10,7 @@ django.setup()
 
 from django.contrib.auth import get_user_model
 
-from jobs.models import JobMilestone, Job
+from jobs.models import Job, JobMilestone
 from payments.models import Wallet, WalletTransaction
 from payments.services import EscrowService
 

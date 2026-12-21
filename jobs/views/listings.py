@@ -9,7 +9,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from workrooms.selectors import active_workroom_for_job
 from community.models import Notification
 from jobs.models import Job
 from jobs.selectors import (
@@ -23,6 +22,7 @@ from jobs.selectors import (
     proposals_for_client_job,
 )
 from users.models import User
+from workrooms.selectors import active_workroom_for_job
 
 logger = logging.getLogger(__name__)
 

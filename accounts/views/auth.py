@@ -10,7 +10,7 @@ from accounts.email_verification import send_verification_email
 from accounts.views.utils import _get_request_id
 from common.decorators import check_honeypot
 from community.emails import EmailService
-from identity.forms import CreatorRegistrationForm, ClientRegistrationForm
+from identity.forms import ClientRegistrationForm, CreatorRegistrationForm
 from users.models import User
 
 logger = logging.getLogger(__name__)

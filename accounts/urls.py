@@ -1,10 +1,10 @@
 from django.urls import path
 
 from accounts.views.auth import (
-    creator_login_view,
-    creator_register_view,
     client_login_view,
     client_register_view,
+    creator_login_view,
+    creator_register_view,
     logout_view,
 )
 from accounts.views.onboarding import creator_profile_setup_view

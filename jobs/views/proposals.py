@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from jobs import services
-from jobs.models import JobProposal, Job
+from jobs.models import Job, JobProposal
 
 logger = logging.getLogger(__name__)
 

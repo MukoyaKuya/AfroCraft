@@ -1,14 +1,13 @@
 from django.urls import path
 
-from bookings.views_creator import creator_appointments_view, mark_appointment_complete_view
 from bookings.views_appointments import (
-    creator_accept_appointment_view,
-    creator_cancel_appointment_view,
-    creator_delete_appointment_view,
     appointment_detail_view,
     book_appointment_view,
     checkout_view,
     client_appointments_view,
+    creator_accept_appointment_view,
+    creator_cancel_appointment_view,
+    creator_delete_appointment_view,
     delete_appointment_view,
     reschedule_appointment_view,
     submit_review_view,
@@ -21,6 +20,7 @@ from bookings.views_availability import (
     manage_availability_view,
 )
 from bookings.views_calendar_export import creator_ical_feed
+from bookings.views_creator import creator_appointments_view, mark_appointment_complete_view
 from bookings.views_payments import (
     creator_earnings_view,
     payment_callback_view,

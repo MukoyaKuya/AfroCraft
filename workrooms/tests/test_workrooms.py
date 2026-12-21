@@ -1,8 +1,8 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from workrooms.models import WorkNote, WorkRoom
 from users.models import User
+from workrooms.models import WorkNote, WorkRoom
 
 
 class WorkRoomViewTests(TestCase):

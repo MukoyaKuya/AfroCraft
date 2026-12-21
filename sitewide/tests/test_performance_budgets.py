@@ -10,16 +10,16 @@ from django.urls import reverse
 from django.utils import timezone
 
 from bookings.models import Appointment, AvailabilitySlot
-from workrooms.models import WorkNote, WorkRoom
 from community.models import Answer, Notification, Question
 from content.models import Article
 from documents.models import Document
-from jobs.models import JobMilestone, JobProposal, JobReview, Job
+from jobs.models import Job, JobMilestone, JobProposal, JobReview
 from marketplace.models import DocumentTemplate
 from payments.models import Payment, Payout, Wallet, WalletTransaction
-from profiles.models import ClientRecommendation, Agency, CreatorProfile, Review, SavedCreator
+from profiles.models import Agency, ClientRecommendation, CreatorProfile, Review, SavedCreator
 from security.models import UserReport
 from users.models import User
+from workrooms.models import WorkNote, WorkRoom
 
 
 @override_settings(

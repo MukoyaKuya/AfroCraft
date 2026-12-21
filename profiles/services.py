@@ -8,8 +8,8 @@ from django.urls import reverse
 from community.gamification import check_experience_badges, check_reputation_badges
 from community.notifications import create_notification
 from profiles.selectors import (
-    DIRECTORY_CACHE_VERSION_KEY,
     AGENCY_CACHE_VERSION_KEY,
+    DIRECTORY_CACHE_VERSION_KEY,
     SERVICE_DISCOVERY_COUNTS_CACHE_KEY,
 )
 

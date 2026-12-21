@@ -12,10 +12,10 @@ from bookings.models import Appointment, AvailabilitySlot, BookingEventType
 from community.models import Answer, Question
 from content.models import Article
 from documents.models import Document
-from jobs.models import JobProposal, Job
+from jobs.models import Job, JobProposal
 from messaging.models import Message
 from payments.models import Payment, Wallet, WalletTransaction
-from profiles.models import County, Agency, CreatorProfile
+from profiles.models import Agency, County, CreatorProfile
 from services.models import CreatorService, Service
 
 User = get_user_model()

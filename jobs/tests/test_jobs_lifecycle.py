@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from community.models import Notification
-from jobs.models import JobProposal, JobReview, Job
+from jobs.models import Job, JobProposal, JobReview
 from profiles.models import CreatorProfile
 from security.models import AuditLog
 from users.models import User

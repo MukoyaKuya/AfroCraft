@@ -18,9 +18,9 @@ from community.selectors import (
     question_like_count_queryset,
     questions_list_queryset,
     related_questions_for,
+    skillhub_feed_queryset,
     top_contributors,
     trending_skill_categories,
-    skillhub_feed_queryset,
 )
 from community.services import (
     accept_answer,

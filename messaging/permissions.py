@@ -57,7 +57,7 @@ def _has_shared_workroom(sender, recipient) -> bool:
 
 
 def _has_shared_job_relationship(sender, recipient) -> bool:
-    from jobs.models import JobProposal, Job
+    from jobs.models import Job, JobProposal
 
     assigned_job = Job.objects.filter(
         Q(client=sender, assigned_to=recipient) | Q(client=recipient, assigned_to=sender)

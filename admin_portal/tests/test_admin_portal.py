@@ -7,8 +7,8 @@ from profiles.models import Agency
 from tests.factories import (
     DEFAULT_PASSWORD,
     AdminUserFactory,
-    ClientUserFactory,
     AgencyFactory,
+    ClientUserFactory,
     PayoutFactory,
 )
 

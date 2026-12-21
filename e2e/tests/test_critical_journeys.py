@@ -251,7 +251,7 @@ class CriticalJourneyE2ETest(BaseE2ETest):
     
     def test_creator_submits_proposal(self):
         """Test creator submitting a job proposal."""
-        from jobs.models import JobProposal, Job
+        from jobs.models import Job, JobProposal
         
         # Create job
         job = Job.objects.create(
@@ -726,7 +726,7 @@ class IntegrationE2ETest(BaseE2ETest):
     
     def test_full_job_workflow(self):
         """Test complete job workflow from posting to proposal."""
-        from jobs.models import JobProposal, Job
+        from jobs.models import Job, JobProposal
         
         # Login as client
         self.client.login(username='testclient', password='testpassword123')

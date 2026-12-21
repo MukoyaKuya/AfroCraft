@@ -1,4 +1,4 @@
-from jobs.models import JobMilestone, Job
+from jobs.models import Job, JobMilestone
 from payments.models import Payment
 
 

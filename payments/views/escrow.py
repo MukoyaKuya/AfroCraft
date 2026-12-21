@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
 
 from common.idempotency import single_flight_post
-from jobs.models import JobMilestone, Job
+from jobs.models import Job, JobMilestone
 from payments.forms import MilestoneActionForm, MilestoneCreateForm, MilestoneFundForm
 from payments.selectors import (
     can_view_job_milestones,

@@ -5,14 +5,14 @@ from django.urls import reverse
 from django.utils.html import format_html
 
 from profiles.models import (
-    ClientRecommendation,
     Agency,
     AgencyImage,
+    ClientRecommendation,
     CreatorProfile,
-    SkillCategory,
     ProfileView,
     Review,
     SavedCreator,
+    SkillCategory,
     Sponsorship,
     Testimonial,
 )

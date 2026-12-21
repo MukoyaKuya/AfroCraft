@@ -6,12 +6,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from workrooms.models import WorkRoom
 from documents.models import Document
-from jobs.models import JobProposal, Job
+from jobs.models import Job, JobProposal
 from profiles.models import CreatorProfile
 from security.models import AuditLog
 from users.models import User
+from workrooms.models import WorkRoom
 
 
 @override_settings(

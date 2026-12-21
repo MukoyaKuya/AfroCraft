@@ -1,6 +1,6 @@
 from django.db.models import Count, Q
 
-from jobs.models import JobProposal, JobRejection, Job
+from jobs.models import Job, JobProposal, JobRejection
 from profiles.models import CreatorProfile
 from users.models import User
 

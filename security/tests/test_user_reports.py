@@ -7,8 +7,8 @@ from django.urls import reverse
 
 from security.models import UserReport
 from tests.factories import (
-    CreatorUserFactory,
     ClientUserFactory,
+    CreatorUserFactory,
     UserReportFactory,
 )
 

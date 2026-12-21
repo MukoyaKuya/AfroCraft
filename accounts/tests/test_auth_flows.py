@@ -6,9 +6,9 @@ from django.urls import reverse
 from profiles.models import CreatorProfile
 from tests.factories import (
     DEFAULT_PASSWORD,
-    CreatorUserFactory,
     ClientUserFactory,
     CreatorProfileFactory,
+    CreatorUserFactory,
 )
 from users.models import User
 

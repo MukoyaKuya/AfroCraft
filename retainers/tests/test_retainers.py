@@ -13,9 +13,9 @@ from django.utils import timezone
 from retainers.models import RetainerPlan, RetainerSubscription
 from retainers.tasks import expire_retainer_subscriptions
 from tests.factories import (
-    CreatorUserFactory,
     ClientUserFactory,
     CreatorProfileFactory,
+    CreatorUserFactory,
     RetainerPlanFactory,
     RetainerSubscriptionFactory,
 )

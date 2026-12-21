@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from bookings.models import Appointment, AvailabilitySlot
 from community.models import Notification
-from jobs.models import JobProposal, Job
+from jobs.models import Job, JobProposal
 from marketplace.models import DocumentTemplate, TemplatePurchase
 from profiles.models import CreatorProfile
 from retainers.models import RetainerPlan, RetainerSubscription

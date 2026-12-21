@@ -1,9 +1,10 @@
 from django.urls import path
 
+from profiles.views.agency import agency_assign_project_view, agency_dashboard_view, agency_manage_profile_view
 from profiles.views.dashboard import creator_analytics_view, dashboard_view
 from profiles.views.detail import (
-    get_user_card_view,
     creator_detail_view,
+    get_user_card_view,
     public_profile_view,
     submit_recommendation_view,
 )
@@ -21,7 +22,6 @@ from profiles.views.editing import (
     saved_creators_view,
     toggle_save_creator_view,
 )
-from profiles.views.agency import agency_assign_project_view, agency_dashboard_view, agency_manage_profile_view
 
 urlpatterns = [
     # ── Creator / Professional Directory & Detail ──────────

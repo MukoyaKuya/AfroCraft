@@ -15,7 +15,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from community.models import Notification
-from jobs.models import JobMilestone, Job
+from jobs.models import Job, JobMilestone
 from payments.models import Payout, Wallet, WalletTransaction
 from payments.services import EscrowService
 from profiles.models import CreatorProfile

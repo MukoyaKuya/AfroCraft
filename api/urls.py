@@ -17,8 +17,8 @@ from api.routers.audit import router as audit_router
 from api.routers.auth import router as auth_router
 from api.routers.bookings import router as bookings_router
 from api.routers.community import router as community_router
-from api.routers.jobs import router as jobs_router
 from api.routers.creators import router as creators_router
+from api.routers.jobs import router as jobs_router
 from api.routers.messages import router as messages_router
 from api.routers.notifications import router as notifications_router
 

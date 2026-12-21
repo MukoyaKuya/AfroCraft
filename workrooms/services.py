@@ -3,11 +3,11 @@ import logging
 from django.db import transaction
 from django.utils import timezone
 
-from workrooms.models import WorkRoom
-from workrooms.selectors import display_name, notes_for_room
 from community.models import Notification
 from jobs.models import Job
 from security.audit_service import AuditService
+from workrooms.models import WorkRoom
+from workrooms.selectors import display_name, notes_for_room
 
 logger = logging.getLogger(__name__)
 

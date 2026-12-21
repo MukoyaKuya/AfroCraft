@@ -153,6 +153,15 @@ def run_required_gate(env: dict[str, str]) -> None:
         env,
     )
 
+    # The release audit queries the configured database (content types), so
+    # it needs a migrated schema. On a fresh CI checkout test_db.sqlite3 does
+    # not exist yet; locally this is a fast no-op once migrated.
+    run_step(
+        "Migrate audit database",
+        [str(PYTHON), "manage.py", "migrate", "--settings=config.settings.test", "--noinput"],
+        env,
+    )
+
     with tempfile.TemporaryDirectory(prefix="ujuzi-release-audit-") as temp_dir:
         snapshot_path = str(Path(temp_dir) / "url_snapshot.json")
         run_step(

@@ -43,7 +43,6 @@ cffi==2.1.1
     # via
     #   autobahn
     #   cryptography
-    #   gevent
 channels==4.3.2
     # via
     #   -r requirements.txt
@@ -67,8 +66,6 @@ click-plugins==1.1.1.2
     # via celery
 click-repl==0.4.0
     # via celery
-colorama==0.4.6
-    # via qrcode
 constantly==23.10.4
     # via twisted
 cryptography==50.0.1
@@ -303,10 +300,8 @@ typing-inspection==0.4.4
     # via pydantic
 tzdata==2026.4
     # via
-    #   django
     #   icalendar
     #   kombu
-    #   tzlocal
 tzlocal==5.4.4
     # via celery
 ujson==6.0.0

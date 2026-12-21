@@ -68,15 +68,31 @@ jobs:
     if: >
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success')
+    outputs:
+      configured: ${{ steps.config.outputs.configured }}
+    env:
+      # `secrets` can't be used in `if:` expressions, so expose presence via env.
+      HAS_VPS_HOST: ${{ secrets.VPS_HOST != '' }}
     steps:
       - name: CI gate passed
         run: echo "CI passed — proceeding with deployment"
+
+      - name: Check deployment secrets
+        id: config
+        run: |
+          if [ "$HAS_VPS_HOST" = "true" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::VPS_HOST secret is not set; skipping image build and deploy."
+          fi
 
   # ── Build & Push Docker image to GHCR ─────────────────────────────────────
   build:
     name: Build & Push Image
     runs-on: ubuntu-latest
     needs: guard
+    if: needs.guard.outputs.configured == 'true'
     outputs:
       image_tag: ${{ steps.meta.outputs.version }}
       image_digest: ${{ steps.push.outputs.digest }}
@@ -130,6 +146,7 @@ jobs:
 
     env:
       IMAGE_TAG: ${{ inputs.image_tag || needs.build.outputs.image_tag }}
+      HAS_SENTRY_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
 
     steps:
       - name: Checkout (for smoke test script)
@@ -230,7 +247,7 @@ jobs:
 
       # ── Sentry release tracking ────────────────────────────────────────────
       - name: Create Sentry release
-        if: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+        if: env.HAS_SENTRY_TOKEN == 'true'
         uses: getsentry/action-release@v1
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

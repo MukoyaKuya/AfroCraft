@@ -148,17 +148,22 @@ jobs:
           python -m pip install --upgrade pip pip-tools
           # Install dev tools first (pytest, ruff, coverage, etc.)
           pip install -r requirements-dev.txt
-          # Verify requirements.lock is up-to-date with requirements.txt
+          # Verify requirements.lock is up-to-date with requirements.txt.
+          # Seed the check file with the committed lock so pip-compile keeps the
+          # existing pins: the check then fails only when requirements.txt needs
+          # a change, not whenever any dependency publishes a new release.
+          cp requirements.lock requirements.lock.check
           pip-compile requirements.txt --output-file requirements.lock.check \
             --no-header --annotate --strip-extras --quiet
           if ! diff -q requirements.lock requirements.lock.check > /dev/null 2>&1; then
             echo ""
             echo "====================================================="
             echo "❌ requirements.lock is out of date!"
-            echo "   Edit requirements.txt then regenerate:"
+            echo "   Edit requirements.txt then regenerate (on Linux, Python 3.14):"
             echo "   pip-compile requirements.txt --output-file requirements.lock \\"
-            echo "     --annotate --strip-extras"
+            echo "     --no-header --annotate --strip-extras"
             echo "====================================================="
+            diff requirements.lock requirements.lock.check || true
             rm -f requirements.lock.check
             exit 1
           fi

@@ -419,9 +419,10 @@ jobs:
       DJANGO_SETTINGS_MODULE: "config.settings.prod"
       DEBUG: "False"
       RUN_PRODUCTION_CHECKS: "True"
-      SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
       ALLOWED_HOSTS: "ujuzi.space"
       CSRF_TRUSTED_ORIGINS: "https://ujuzi.space"
+      PLATFORM_URL: "https://ujuzi.space"
+      PLATFORM_EMAIL: "support@ujuzi.space"
       MPESA_CALLBACK_SECRET: "ci-validation-secret"
       MPESA_ENVIRONMENT: "production"
       MPESA_CONSUMER_KEY: "ci-consumer-key"
@@ -455,4 +456,8 @@ jobs:
           pip install -r requirements.lock
 
       - name: Production settings validation
-        run: python manage.py check --deploy --fail-level ERROR
+        run: |
+          # check --deploy validates configuration, not the key itself, so a
+          # throwaway key per run avoids exposing the production key to CI.
+          export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          python manage.py check --deploy --fail-level ERROR

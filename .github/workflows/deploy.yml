@@ -15,7 +15,6 @@
 #   VPS_USER              SSH user (e.g. deploy)
 #   VPS_SSH_KEY           RSA/Ed25519 private key for SSH access
 #   VPS_DEPLOY_PATH       Absolute project path on VPS (e.g. /srv/ujuzi-space)
-#   DJANGO_SECRET_KEY     Django SECRET_KEY (already used by ci.yml)
 #   SENTRY_AUTH_TOKEN     Sentry token with project:releases scope
 #   SENTRY_ORG            Sentry organisation slug
 #   SENTRY_PROJECT        Sentry project slug

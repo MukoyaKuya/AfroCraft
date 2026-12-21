@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Disclaimer | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen font-sans">
+    <!-- Header -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <nav class="flex mb-4" aria-label="Breadcrumb">
+                <ol class="flex items-center space-x-2">
+                    <li><a href="{% url 'home' %}" class="text-gray-500 hover:text-[#0A66C2]">Home</a></li>
+                    <li><span class="text-gray-300">/</span></li>
+                    <li><span class="text-gray-900 font-medium">Disclaimer</span></li>
+                </ol>
+            </nav>
+            <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight sm:text-5xl">Disclaimer</h1>
+            <p class="mt-4 text-lg text-gray-500">Last updated: September 28, 2026</p>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12">
+            <div class="prose prose-blue prose-lg max-w-none text-gray-700">
+                <p class="lead text-xl text-gray-600 mb-8">
+                    {{ PLATFORM_NAME }} is a marketplace that connects clients with independent creators, agencies, and digital assets. We provide the tools to discover, hire, pay, and collaborate, but we are not a party to the work agreed between clients and creators.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">1. Independent Creators</h2>
+                <p class="mb-6">
+                    Creators and agencies on {{ PLATFORM_NAME }} are independent service providers. A profile, message, booking, proposal, or service listing does not make a creator an employee, agent, or partner of {{ PLATFORM_NAME }}. Clients and creators are responsible for agreeing on the scope, deliverables, timelines, and terms of any work before it begins.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">2. No Guarantee of Work Quality</h2>
+                <p class="mb-6">
+                    {{ PLATFORM_NAME }} does not guarantee the quality, originality, suitability, or timely delivery of any creator's work or of items sold in the digital asset marketplace. Escrow and dispute tools help protect payments, but clients should review portfolios, ratings, and proposals carefully before hiring.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">3. AI Assistant and Community Content</h2>
+                <p class="mb-6">
+                    Project scopes, estimates, and suggestions produced by the AI project-scoping assistant are automated guidance only and may be incomplete or inaccurate. Answers in SkillHub and other community content are shared by users and reflect their own views. None of this is professional advice; review it critically before relying on it.
+                </p>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 my-6">
+                    <p class="text-sm text-yellow-800 font-medium">
+                        <strong>Recommendation:</strong> Treat AI-generated scopes and budgets as a starting point, and confirm final requirements and pricing directly with your chosen creator.
+                    </p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">4. Profile Verification</h2>
+                <p class="mb-6">
+                    A verification badge means our team reviewed a creator's identity document and portfolio. It is not a certification, endorsement, or guarantee of a creator's skills, work, or conduct. Clients should assess a creator and agree on deliverables before engaging them.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">5. Third-Party Content</h2>
+                <p class="mb-6">
+                    This website may contain links to third-party websites. These links are provided for convenience only. {{ PLATFORM_NAME }} does not endorse or recommend the content of third-party sites and is not responsible for their content or practices.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">6. Limitation of Liability</h2>
+                <p class="mb-6">
+                    To the extent permitted by applicable law, {{ PLATFORM_NAME }} does not guarantee that user-provided content or third-party resources are complete, accurate, or available. Nothing in this disclaimer limits rights that cannot legally be limited.
+                </p>
+
+                <hr class="my-12 border-gray-200">
+
+                <h3 class="text-xl font-bold text-gray-900 mb-4">Contact Us</h3>
+                <p class="mb-6">
+                    If you have questions regarding this disclaimer, please contact us at:
+                </p>
+                {% if PLATFORM_EMAIL %}<p class="font-medium text-[#0A66C2]">
+                    <a href="mailto:{{ PLATFORM_EMAIL }}">{{ PLATFORM_EMAIL }}</a>
+                </p>{% else %}<p>Contact details are not configured for this environment.</p>{% endif %}
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="{% url 'home' %}" class="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
+                &larr; Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

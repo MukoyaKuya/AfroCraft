@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Careers | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    <!-- Hero Section -->
+    <div class="bg-[#001D38] text-white py-16 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl mb-4">
+                Find Your Next Creative Opportunity
+            </h1>
+            <p class="text-xl text-gray-300 max-w-2xl mx-auto">
+                Discover open projects, freelance gigs, and roles at creative studios and agencies. Filtered for you.
+            </p>
+        </div>
+    </div>
+
+    <!-- Job Listings -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- External Opportunities -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">External Opportunities</h2>
+
+            {% if has_external %}
+            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {% for job in external_jobs %}
+                <a href="{{ job.url }}" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-xl shadow-sm border border-orange-200 p-6 hover:shadow-md hover:border-orange-500 transition-all relative overflow-hidden">
+                    <div class="flex justify-between items-start mb-3">
+                         <div class="bg-orange-50 text-orange-700 px-2.5 py-1 rounded text-xs font-semibold uppercase tracking-wide">
+                            {{ job.source }}
+                        </div>
+                         {% if job.posted_at %}
+                        <div class="text-xs text-gray-400">
+                             {{ job.posted_at|timesince }} ago
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-orange-600 line-clamp-2">
+                        {{ job.title }}
+                    </h3>
+                    <p class="text-sm text-gray-600 mb-4 flex items-center gap-1">
+                        <span class="font-medium text-gray-900">{{ job.company }}</span>
+                        <span class="text-gray-400">•</span>
+                        <span>{{ job.location }}</span>
+                    </p>
+
+                    <div class="mt-auto pt-4 border-t border-gray-100">
+                        <div class="w-full bg-orange-50 text-orange-700 text-center py-2 rounded-lg text-sm font-semibold group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                            Apply on {{ job.source }}
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white rounded-xl border border-gray-200 p-12 text-center">
+                 <div class="bg-orange-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+                <p class="text-gray-900 font-medium text-lg">No external listings found</p>
+                <p class="text-gray-500 text-sm mt-2">Our crawler is searching for new opportunities. Check back soon.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Ujuzi.Space Internal Jobs -->
+        <div class="pt-12 border-t border-gray-200">
+             <h2 class="text-2xl font-bold text-gray-900 mb-6">Work at Ujuzi.Space</h2>
+
+            {% if has_internal %}
+                <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {% for job in internal_jobs %}
+                    <div class="group bg-white rounded-xl shadow-sm border border-blue-200 p-6 hover:shadow-md hover:border-[#0A66C2] transition-all relative overflow-hidden flex flex-col">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="bg-blue-50 text-[#0A66C2] px-2.5 py-1 rounded text-xs font-semibold uppercase tracking-wide">
+                                {{ job.get_job_type_display }}
+                            </span>
+                            <span class="text-xs text-gray-400">
+                                Ujuzi.Space HQ
+                            </span>
+                        </div>
+
+                        <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-[#0A66C2] line-clamp-2">
+                            {{ job.title }}
+                        </h3>
+
+                        <div class="flex items-center gap-2 text-sm text-gray-500 mb-6">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            {{ job.location }}
+                        </div>
+
+                        <div class="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
+                             <div class="text-xs text-gray-500">
+                                {% if job.deadline %}
+                                    Deadline: <span class="font-medium text-gray-900">{{ job.deadline|date:"M d" }}</span>
+                                {% else %}
+                                    Open until filled
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'apply_job' job.id %}" class="px-4 py-2 bg-[#001D38] text-white text-sm font-semibold rounded-lg hover:bg-[#0A66C2] transition-colors shadow-sm">
+                                Apply Now
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="bg-white rounded-xl border border-gray-200 p-12 text-center">
+                    <div class="bg-blue-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-[#0A66C2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    </div>
+                    <p class="text-gray-900 font-medium text-lg">No open positions at Ujuzi.Space</p>
+                    <p class="text-gray-500 text-sm mt-2">We are not currently hiring for internal roles.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

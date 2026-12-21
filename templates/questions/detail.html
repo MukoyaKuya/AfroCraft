@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+{% load media_filters %}
+
+{% block title %}{{ question.title }} | SkillHub | Ujuzi.Space{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/skillhub.css' %}">
+<style>
+    /* Custom override for detail layout */
+    .ujuzi-container.detail-view {
+        grid-template-columns: 1fr 320px;
+    }
+
+    @media (max-width: 900px) {
+        .ujuzi-container.detail-view {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Answer specific styles */
+    .answer-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+    .best-answer {
+        border-left: 3px solid var(--success-green);
+    }
+
+    .answer-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-left: 6px;
+        vertical-align: middle;
+    }
+
+    .badge-creator {
+        background: rgba(10, 102, 194, 0.1);
+        color: #0a66c2;
+    }
+
+    .badge-accepted {
+        background: rgba(5, 118, 66, 0.1);
+        color: var(--success-green);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ujuzi-container detail-view">
+
+    <!-- Main Content -->
+    <main>
+        <!-- Breadcrumb / Back -->
+        <div style="margin-bottom: 16px;">
+            <a href="{% url 'skill_hub' %}" class="btn-ghost" style="padding-left: 0;">
+                ← Back to SkillHub
+            </a>
+        </div>
+
+        <!-- Question Card -->
+        <article class="post-card standalone">
+            <div class="post-header">
+                <div class="avatar post-avatar" style="overflow: hidden;">
+                    <img src="{{ question.author|profile_image_or_default }}" alt="{{ question.author.get_full_name }}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="post-info">
+                    <div class="post-author">
+                        {{ question.author.get_full_name|default:question.author.username }}
+                        {% if question.author.has_verified_badge %}
+                        <span class="verified-badge verified-badge-{{ question.author.verified_badge_color }}"
+                            title="Verified Ujuzi.Space member">
+                            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                                <path
+                                    d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2s-1.05.22-1.41.58l-9 9c-.78.78-.78 2.05 0 2.83l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.58l9-9c.78-.78.78-2.05 0-2.83zM12 17l-4-4h8l-4 4z"
+                                    fill="none" class="hidden" />
+                                <path
+                                    d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.7l-3.61.81.34 3.68L1 12l2.44 2.79-.34 3.69 3.61.82 1.89 3.2L12 21.04l3.4 1.46 1.89-3.2 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z" />
+                            </svg>
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="post-meta">
+                        {{ question.created_at|date:"F j, Y" }} • {% if question.skill_category %}{{
+                        question.get_skill_category_display }}{% endif %}
+                    </div>
+                </div>
+
+                <!-- Share options could go here -->
+            </div>
+
+            <div class="post-body">
+                <h1 class="post-title" style="font-size: 18px; margin-top: 4px;">{{ question.title }}</h1>
+
+                <div class="post-text" style="font-size: 15px; margin-top: 12px;">
+                    {{ question.content|linebreaks }}
+                </div>
+            </div>
+
+            {% if question.image %}
+            <div class="post-image">
+                <img src="{{ question|question_image_or_none }}" alt="{{ question.title }}">
+            </div>
+            {% endif %}
+
+            <div class="post-stats">
+                <div>
+                    <span class="stat-number">{{ question.vote_count }}</span> likes
+                </div>
+                <div>
+                    {{ question.answers.count }} answers • {{ question.views }} views
+                </div>
+            </div>
+
+            <div class="post-actions">
+                <button class="post-action vote-btn {% if user in question.votes.all %}liked{% endif %}"
+                    data-id="{{ question.id }}">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" />
+                    </svg>
+                    Like
+                </button>
+                <button class="post-action"
+                    onclick="document.getElementById('answer-form').scrollIntoView({behavior: 'smooth'})">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18zM18 14H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z" />
+                    </svg>
+                    Comment
+                </button>
+                <button class="post-action"
+                    onclick="navigator.clipboard.writeText(window.location.href); alert('Link copied!')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z" />
+                    </svg>
+                    Share
+                </button>
+            </div>
+        </article>
+
+        <!-- Add Answer Form -->
+        {% if user.is_authenticated %}
+        <div id="answer-form" class="card" style="padding: 16px; margin-bottom: 24px; display: flex; gap: 12px;">
+            <div class="avatar post-avatar" style="overflow: hidden;">
+                <img src="{{ user|profile_image_or_default }}" alt="{{ user.get_full_name }}"
+                    style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div style="flex: 1;">
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <textarea name="content" rows="3" class="form-control"
+                            placeholder="Add your answer or advice..." required style="border-radius: 20px;"></textarea>
+                    </div>
+                    <div style="text-align: right;">
+                        <button type="submit" class="btn btn-primary" style="padding: 6px 16px; font-size: 14px;">Post
+                            Answer</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="card" style="padding: 24px; text-align: center; margin-bottom: 24px;">
+            <h3>Join the conversation</h3>
+            <p style="margin-bottom: 16px;">Sign in to share your knowledge and help others.</p>
+            <a href="{% url 'client_login' %}?next={{ request.path }}" class="btn btn-primary">Sign In</a>
+        </div>
+        {% endif %}
+
+        <!-- Answers List -->
+        <h3 style="font-size: 16px; color: var(--text-secondary); margin-bottom: 16px;">{{ question.answers.count }}
+            Answer{{ question.answers.count|pluralize }}</h3>
+
+        {% for answer in question.answers.all %}
+        <div class="answer-card {% if answer.is_accepted %}best-answer{% endif %}">
+            <div class="post-header">
+                <div class="avatar post-avatar" style="overflow: hidden;">
+                    <img src="{{ answer.author|profile_image_or_default }}" alt="{{ answer.author.get_full_name }}"
+                        style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="post-info">
+                    <div class="post-author">
+                        {{ answer.author.get_full_name|default:answer.author.username }}
+                        {% if answer.author.role == 'CREATOR' %}
+                        <span class="answer-badge badge-creator">Creator</span>
+                        {% endif %}
+                        {% if answer.is_accepted %}
+                        <span class="answer-badge badge-accepted">Best Answer</span>
+                        {% endif %}
+                    </div>
+                    <div class="post-meta">
+                        {{ answer.author.creator_profile.city|default:"Creator" }} • {{ answer.created_at|timesince }}
+                        ago
+                    </div>
+                </div>
+            </div>
+
+            <div class="post-body">
+                <div class="post-text">
+                    {{ answer.content|linebreaks }}
+                </div>
+            </div>
+
+            <div class="post-actions" style="border-top: none; background: var(--hover-bg); padding: 4px;">
+                <button class="post-action" style="justify-content: start; padding-left: 12px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5">
+                        </path>
+                    </svg>
+                    Helpful ({{ answer.upvotes }})
+                </button>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; color: var(--text-secondary); padding: 40px;">
+            No answers yet. Be the first to answer!
+        </div>
+        {% endfor %}
+
+    </main>
+
+    <!-- Right Sidebar -->
+    <aside>
+        <div class="aside-card">
+            <div class="aside-header">About the Author</div>
+            <div class="aside-body">
+                <div class="creator-item">
+                    <div class="avatar post-avatar" style="overflow: hidden;">
+                        <img src="{{ question.author|profile_image_or_default }}"
+                            alt="{{ question.author.get_full_name }}"
+                            style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div class="creator-info">
+                        <div class="creator-name">{{ question.author.get_full_name|default:question.author.username }}
+                        </div>
+                        <div class="creator-title">
+                            {% if question.author.role == 'CREATOR' %}Verified
+                            Creator{% else %}SkillHub Member{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="aside-card">
+            <div class="aside-header">Related Topics</div>
+            <div class="aside-body">
+                {% if related_questions %}
+                {% for related in related_questions %}
+                <div class="news-item" onclick="location.href='{% url 'question_detail' related.pk %}'">
+                    <div class="news-title">{{ related.title }}</div>
+                    <div class="news-meta">{{ related.answers.count }} answers</div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div style="padding: 12px; color: var(--text-secondary); font-size: 13px;">
+                    No related topics found.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+    document.addEventListener('DOMContentLoaded', function () {
+        const voteBtn = document.querySelector('.vote-btn');
+        if (voteBtn) {
+            voteBtn.addEventListener('click', function () {
+                const id = this.dataset.id;
+
+                // Optimistic UI
+                const statNumber = document.querySelector('.stat-number');
+                const originalCount = parseInt(statNumber ? statNumber.textContent : '0');
+                const wasLiked = this.classList.contains('liked');
+
+                // Toggle visually immediately
+                this.classList.toggle('liked');
+                if (statNumber) {
+                    statNumber.textContent = wasLiked ? originalCount - 1 : originalCount + 1;
+                }
+
+                fetch(`/questions/${id}/upvote/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                    .then(response => {
+                        if (response.status === 403) throw new Error('Authentication required');
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Confirm server state
+                            if (statNumber) statNumber.textContent = data.new_count;
+                            if (data.voted) {
+                                this.classList.add('liked');
+                            } else {
+                                this.classList.remove('liked');
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Error:', err);
+                        // Revert state on error
+                        if (err.message === 'Authentication required') {
+                            alert('Please login to like posts');
+                            window.location.href = "{% url 'client_login' %}?next={{ request.path }}";
+                        }
+                        this.classList.toggle('liked'); // revert class
+                        if (statNumber) statNumber.textContent = originalCount; // revert count
+                    });
+            });
+        }
+    });
+</script>
+{% endblock %}

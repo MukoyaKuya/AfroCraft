@@ -1,0 +1,103 @@
+{% load humanize %}
+{% load rich_text %}
+{% load time_filters %}
+
+{% for question in questions %}
+<div class="post-card">
+    <!-- Post Header -->
+    <div class="post-header">
+        <span class="avatar avatar-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            {{ question.author.username|first|upper }}
+        </span>
+        <span class="post-subreddit">r/SkillHub</span>
+        <span>·</span>
+        <span>Posted by</span>
+        <span class="post-author">u/{{ question.author.username }}</span>
+        {% if question.author.has_verified_badge %}
+        <span class="verified-badge-{{ question.author.verified_badge_color }}">Verified</span>
+        {% endif %}
+        <time datetime="{{ question.created_at|date:'c' }}" title="{{ question.created_at|date:'M j, Y H:i' }}">{{
+            question.created_at|precise_relative_time }}</time>
+    </div>
+
+    <!-- Post Body -->
+    <div class="post-body">
+        {% if question.skill_category %}
+        <span class="post-flair">{{ question.get_skill_category_display }}</span>
+        {% endif %}
+
+        <h2 class="post-title">
+            <a href="{% url 'question_detail' question.id %}">{{ question.title }}</a>
+        </h2>
+
+        <div
+            class="post-content post-text {% if question.content|wordcount > 150 %}post-text-preview is-collapsed{% endif %}">
+            <div class="post-text-content">
+                {{ question.content|rich_linebreaks }}
+            </div>
+            {% if question.content|wordcount > 150 %}
+            <a href="#" class="see-more-btn" onclick="toggleSeeMore(event, this)">Read more</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Post Image -->
+    {% if question.image %}
+    <div class="post-image-container">
+        <a href="{% url 'question_detail' question.id %}">
+            <img src="{{ question.image.url }}" alt="{{ question.title }}" class="post-image">
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Post Footer -->
+    <div class="post-footer">
+        {% if user.is_authenticated %}
+        <button class="post-btn vote-btn {% if user in question.votes.all %}voted{% endif %}"
+            data-question-id="{{ question.id }}">
+            ▲ <span class="vote-count">{{ question.vote_count|default:0 }}</span>
+        </button>
+        {% else %}
+        <a href="{% url 'client_login' %}?next={{ request.path }}" class="post-btn">
+            ▲ {{ question.vote_count|default:0 }}
+        </a>
+        {% endif %}
+
+        <a href="{% url 'question_detail' question.id %}" class="post-btn">
+            💬 {{ question.comment_count|default:0 }} Comment{{ question.comment_count|pluralize }}
+        </a>
+
+        <button class="post-btn"
+            onclick="sharePost('{{ request.scheme }}://{{ request.get_host }}{% url 'question_detail' question.id %}')">
+            ↗ Share
+        </button>
+
+        <button class="post-btn">
+            ⋯
+        </button>
+    </div>
+</div>
+{% empty %}
+<div class="empty-state">
+    <p style="font-size: 16px; font-weight: 500; color: #1A1A1B; margin-bottom: 8px;">No posts yet</p>
+    <p>Be the first to create a post in this community!</p>
+    <a href="{% url 'ask_question' %}" class="create-btn open-composer"
+        style="display: inline-block; text-decoration: none; padding: 8px 24px; margin-top: 8px;">Create Post</a>
+</div>
+{% endfor %}
+
+<script nonce="{{ request.csp_nonce }}">
+    function sharePost(url) {
+        if (navigator.share) {
+            navigator.share({ url }).catch(() => { });
+        } else {
+            navigator.clipboard.writeText(url);
+            const btn = event.target.closest('.post-btn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '✓ Copied';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 2000);
+        }
+    }
+</script>

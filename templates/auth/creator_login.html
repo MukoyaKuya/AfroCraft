@@ -1,0 +1,91 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block head_title %}{% trans "Creator Login" %}{% endblock %}
+
+{% block role_badge_content %}
+<span class="role-badge bg-orange-50 text-orange-600">
+    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+    </svg>
+    Creator Portal
+</span>
+{% endblock %}
+
+{% block entrance_title %}{% trans "Creator Portal" %}{% endblock %}
+{% block entrance_subtitle %}{% trans "Secure access to your creator workspace, project orders, and client messages." %}{% endblock %}
+
+{% block entrance_content %}
+<form class="space-y-5" method="POST" action="{% url 'creator_login' %}">
+    {% csrf_token %}
+    {% include "components/honeypot_field.html" %}
+    
+    <div class="space-y-5">
+        <!-- Input -->
+        <div class="space-y-1.5">
+            <label for="id_username" class="block text-xs font-black uppercase tracking-widest text-gray-500 ml-1">
+                {% trans "Creator ID / Email" %}
+            </label>
+            <input type="text" name="username" id="id_username" required
+                class="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-semibold text-gray-900 placeholder:text-gray-300 focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all outline-none"
+                placeholder="janedoe">
+        </div>
+
+        <!-- Password -->
+        <div class="space-y-1.5">
+            <div class="flex justify-between items-center px-1">
+                <label for="id_password" class="block text-xs font-black uppercase tracking-widest text-gray-500">
+                    {% trans "Password" %}
+                </label>
+                <a href="{% url 'password_reset' %}" class="text-[10px] font-black uppercase tracking-wider text-orange-600 hover:underline">
+                    {% trans "Help?" %}
+                </a>
+            </div>
+            <div class="relative">
+                <input type="password" name="password" id="id_password" required
+                    class="w-full pl-4 pr-12 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-semibold text-gray-900 placeholder:text-gray-300 focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all outline-none"
+                    placeholder="••••••••">
+                <button type="button"
+                        class="password-toggle absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-2xl text-gray-400 hover:text-orange-500 focus:outline-none"
+                        data-target="id_password"
+                        aria-label="Show password"
+                        aria-pressed="false">
+                    <svg class="eye-open w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.269 2.943 9.542 7-1.273 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <svg class="eye-closed hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.73 5.08A10.8 10.8 0 0112 5c4.478 0 8.269 2.943 9.542 7a11.1 11.1 0 01-2.14 3.59M6.61 6.61A11.03 11.03 0 002.458 12C3.732 16.057 7.523 19 12 19c1.51 0 2.94-.34 4.22-.95M14.12 14.12A3 3 0 019.88 9.88"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="p-3 bg-red-50 rounded-xl text-[10px] font-bold text-red-600 uppercase flex items-center gap-2">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <button type="submit" 
+        class="w-full bg-orange-500 hover:bg-orange-600 text-white font-black py-4 rounded-2xl transition-all shadow-lg shadow-orange-500/25 transform active:scale-[0.98]">
+        {% trans "Open Portal" %}
+    </button>
+</form>
+{% endblock %}
+
+{% block entrance_footer_links %}
+<div class="text-xs font-bold text-gray-500">
+    {% trans "Need to join our network?" %}
+    <a href="{% url 'creator_register' %}" class="text-orange-600 hover:underline ml-1">
+        {% trans "Join as Creator" %}
+    </a>
+</div>
+
+<div class="mt-4 flex items-center justify-center gap-4">
+    <a href="{% url 'client_login' %}" class="text-[10px] font-black text-gray-400 hover:text-[#0A66C2] uppercase tracking-widest">Client Login</a>
+</div>
+{% endblock %}

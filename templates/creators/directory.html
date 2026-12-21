@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load cache %}
+
+{% block title %}Find Digital Creators & Freelancers | Ujuzi.Space{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    .creator-category-carousel {
+        align-items: center;
+        display: flex;
+        gap: 0.75rem;
+        max-width: 100%;
+    }
+
+    .creator-category-window {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+    }
+
+    .creator-category-scroll {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        padding: 0.25rem 0.25rem 0.65rem;
+        scroll-behavior: smooth;
+        scroll-padding-inline: 0.25rem;
+        scroll-snap-type: x proximity;
+    }
+
+    .creator-category-scroll > a {
+        scroll-snap-align: start;
+    }
+
+    .creator-category-arrow {
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 9999px;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+        color: #374151;
+        display: none;
+        flex: 0 0 auto;
+        height: 2.5rem;
+        justify-content: center;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+        width: 2.5rem;
+    }
+
+    .creator-category-arrow:hover:not(:disabled) {
+        background: #0A66C2;
+        border-color: #0A66C2;
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    .creator-category-arrow:disabled {
+        cursor: default;
+        opacity: 0.35;
+    }
+
+    .creator-category-fade {
+        bottom: 0.65rem;
+        opacity: 1;
+        pointer-events: none;
+        position: absolute;
+        top: 0.25rem;
+        transition: opacity 0.2s ease;
+        width: 3rem;
+    }
+
+    .creator-category-fade-left {
+        background: linear-gradient(90deg, #F3F2EF 0%, rgba(243, 242, 239, 0) 100%);
+        left: 0;
+    }
+
+    .creator-category-fade-right {
+        background: linear-gradient(270deg, #F3F2EF 0%, rgba(243, 242, 239, 0) 100%);
+        right: 0;
+    }
+
+    .creator-category-carousel.is-at-start .creator-category-fade-left,
+    .creator-category-carousel.is-at-end .creator-category-fade-right {
+        opacity: 0;
+    }
+
+    @media (min-width: 768px) {
+        .creator-category-arrow {
+            display: flex;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Main Layout -->
+<div class="max-w-7xl mx-auto w-full px-4 md:px-0 py-6 grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+
+    <!-- Sidebar Filters -->
+    {% include 'components/sidebar_filters.html' %}
+
+    <!-- Main Feed -->
+    <div class="col-span-1 md:col-span-3">
+
+        <!-- Type Tabs -->
+        <div class="flex border-b border-gray-200 mb-6 overflow-x-auto no-scrollbar">
+            <a href="{% url 'creators_directory' %}"
+               class="px-6 py-3 font-medium text-sm whitespace-nowrap text-[#0A66C2] border-b-2 border-[#0A66C2]">
+                All Creators & Freelancers
+            </a>
+            <a href="{% url 'agencies_list' %}"
+               class="px-6 py-3 font-medium text-sm whitespace-nowrap text-gray-500 hover:text-gray-700">
+                Agencies & Studios
+            </a>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="creator-category-carousel mb-6 is-at-start" data-category-carousel>
+            <button type="button"
+                    class="creator-category-arrow"
+                    data-category-scroll="left"
+                    aria-label="Show previous skill categories"
+                    title="Previous categories">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </button>
+
+            <div class="creator-category-window">
+                <div class="creator-category-scroll no-scrollbar" data-category-track aria-label="Skill categories">
+                    <a href="{% url 'creators_directory' %}?{% if request.GET.search %}search={{ request.GET.search }}{% endif %}"
+                       class="{% if not selected_skill_categories %}bg-green-700 text-white border-green-800{% else %}bg-white text-gray-600 hover:bg-gray-100 border-gray-300{% endif %} px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap border shadow-sm transition-all">
+                        All
+                    </a>
+                    {% for area_value, area_label in skill_categories %}
+                    <a href="?skill_category={{ area_value }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.city %}&city={{ request.GET.city }}{% endif %}"
+                       class="{% if area_value in selected_skill_categories %}bg-green-700 text-white border-green-800{% else %}bg-white text-gray-600 hover:bg-gray-100 border-gray-300{% endif %} px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap border transition-colors">
+                        {{ area_label }}
+                    </a>
+                    {% endfor %}
+                </div>
+                <span class="creator-category-fade creator-category-fade-left" aria-hidden="true"></span>
+                <span class="creator-category-fade creator-category-fade-right" aria-hidden="true"></span>
+            </div>
+
+            <button type="button"
+                    class="creator-category-arrow"
+                    data-category-scroll="right"
+                    aria-label="Show more skill categories"
+                    title="More categories">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Results Count & Sort -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            {% if creators %}
+            <p class="text-sm text-gray-500">
+                Showing {{ creators.start_index }} - {{ creators.end_index }} of {{ creators.paginator.count }} creator{{ creators.paginator.count|pluralize }}
+            </p>
+            {% else %}
+            <div></div>
+            {% endif %}
+
+            <form method="GET" class="flex items-center gap-2">
+                 {% if search_query %}<input type="hidden" name="search" value="{{ search_query }}">{% endif %}
+                 {% for c in selected_cities %}<input type="hidden" name="city" value="{{ c }}">{% endfor %}
+                 {% for a in selected_skill_categories %}<input type="hidden" name="skill_category" value="{{ a }}">{% endfor %}
+                 {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+                 {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+                 {% if min_experience %}<input type="hidden" name="min_experience" value="{{ min_experience }}">{% endif %}
+
+                <label class="text-sm text-gray-500 whitespace-nowrap">Sort by:</label>
+                <select name="sort" onchange="this.form.submit()" class="text-sm border-gray-300 rounded-lg py-1.5 pl-3 pr-8 focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent cursor-pointer">
+                    <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Rating</option>
+                    <option value="experience" {% if sort_by == 'experience' %}selected{% endif %}>Experience</option>
+                    <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+            </form>
+        </div>
+
+        <!-- Error Message -->
+        {% if error_message %}
+        <div class="bg-red-50 border border-red-200 rounded-xl p-6 mb-6">
+            <div class="flex items-center gap-3">
+                <svg class="w-6 h-6 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <div>
+                    <h3 class="text-sm font-semibold text-red-800">Unable to Load Creators</h3>
+                    <p class="text-sm text-red-600 mt-1">{{ error_message }}</p>
+                </div>
+            </div>
+            <button onclick="window.location.reload()" class="mt-4 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+                Try Again
+            </button>
+        </div>
+        {% endif %}
+
+        {% comment %}Cache the card grid + pagination (300s / 5 min).
+        The cache key includes a version that is atomically bumped when any
+        CreatorProfile changes, so stale entries are never served.
+        Error pages use a timestamped key so they are never served from cache.{% endcomment %}
+        {% cache 300 creator_card_grid directory_cache_key %}
+
+        <!-- Card Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+            {% for creator in creators %}
+                {% include 'components/creator_card.html' with creator=creator %}
+            {% empty %}
+                {% if not error_message %}
+                <div class="col-span-full text-center py-12">
+                    <img src="{% static 'images/illustrations/empty_search.png' %}" alt="No results" class="mx-auto h-48 w-64 object-contain mb-4">
+                    <h3 class="text-lg font-bold text-gray-900">No creators found</h3>
+                    <p class="mt-1 text-sm text-gray-500">Try adjusting your filters or search criteria.</p>
+                    <a href="{% url 'creators_directory' %}" class="mt-4 inline-block text-[#0A66C2] hover:underline font-medium">Clear all filters</a>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if creators.has_other_pages %}
+        <div class="mt-8 flex justify-center">
+            <nav class="flex items-center gap-1">
+                {% if creators.has_previous %}
+                <a href="?page={{ creators.previous_page_number }}&{{ query_params }}"
+                   class="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    Previous
+                </a>
+                {% endif %}
+
+                <span class="px-4 py-2 text-sm text-gray-500">
+                    Page <span class="font-medium text-gray-900">{{ creators.number }}</span> of <span class="font-medium text-gray-900">{{ creators.paginator.num_pages }}</span>
+                </span>
+
+                {% if creators.has_next %}
+                <a href="?page={{ creators.next_page_number }}&{{ query_params }}"
+                   class="px-3 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                    Next
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+        {% endif %}
+
+        {% endcache %}
+    </div>
+</div>
+
+<!-- Onboarding Toaster Widget -->
+<div id="creator-cta-popup" class="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-[100] hidden transition-all duration-500 transform translate-y-20 opacity-0"
+     role="alert">
+  <div class="bg-white p-4 rounded-xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] border border-orange-100 w-[340px] relative">
+     <!-- Close Button -->
+     <button onclick="closeCtaPopup()" class="absolute top-2 right-2 p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+     </button>
+
+     <div class="flex items-start gap-4">
+        <div class="bg-orange-100 p-2.5 rounded-full shrink-0 animate-bounce">
+            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path>
+            </svg>
+        </div>
+        <div>
+           <h4 class="font-bold text-gray-900 text-sm mb-1">Discover Top Creators</h4>
+           <p class="text-xs text-gray-600 leading-relaxed">
+               Click on any creator profile to view portfolio work, tech stacks, client reviews, and book sessions.
+           </p>
+        </div>
+     </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+<script nonce="{{ request.csp_nonce }}">
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- Existing Accordion Logic ---
+        const toggleButtons = document.querySelectorAll('.toggle-btn');
+
+        toggleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const currentCard = this.closest('.creator-card');
+                const currentContent = currentCard.querySelector('.accordion-content');
+                const currentIcon = currentCard.querySelector('.chevron-icon');
+                const currentBtnText = currentCard.querySelector('.btn-text');
+                const isCurrentlyOpen = currentContent.classList.contains('open');
+
+                if (isCurrentlyOpen) {
+                    currentContent.classList.remove('open');
+                    currentIcon.classList.remove('rotate-180');
+                    currentBtnText.textContent = "Show more";
+                } else {
+                    currentContent.classList.add('open');
+                    currentIcon.classList.add('rotate-180');
+                    currentBtnText.textContent = "Show less";
+                }
+            });
+        });
+
+        // --- New CTA Popup Logic ---
+        const ctaPopup = document.getElementById('creator-cta-popup');
+        const hasSeenCta = localStorage.getItem('hasSeenCreatorCta_v1');
+
+        if (!hasSeenCta) {
+            // Show after 2 seconds
+            setTimeout(() => {
+                ctaPopup.classList.remove('hidden');
+                // Small trick to trigger transition
+                setTimeout(() => {
+                    ctaPopup.classList.remove('translate-y-20', 'opacity-0');
+                }, 10);
+            }, 2000);
+        }
+
+        // --- Skill Category Carousel ---
+        const categoryCarousel = document.querySelector('[data-category-carousel]');
+        if (categoryCarousel) {
+            const categoryTrack = categoryCarousel.querySelector('[data-category-track]');
+            const previousButton = categoryCarousel.querySelector('[data-category-scroll="left"]');
+            const nextButton = categoryCarousel.querySelector('[data-category-scroll="right"]');
+
+            const updateCategoryControls = () => {
+                const maxScroll = categoryTrack.scrollWidth - categoryTrack.clientWidth;
+                const atStart = categoryTrack.scrollLeft <= 4;
+                const atEnd = categoryTrack.scrollLeft >= maxScroll - 4;
+
+                categoryCarousel.classList.toggle('is-at-start', atStart);
+                categoryCarousel.classList.toggle('is-at-end', atEnd || maxScroll <= 0);
+                previousButton.disabled = atStart;
+                nextButton.disabled = atEnd || maxScroll <= 0;
+            };
+
+            const scrollCategories = (direction) => {
+                const distance = Math.max(categoryTrack.clientWidth * 0.7, 280);
+                categoryTrack.scrollBy({
+                    left: direction === 'right' ? distance : -distance,
+                    behavior: 'smooth'
+                });
+            };
+
+            previousButton.addEventListener('click', () => scrollCategories('left'));
+            nextButton.addEventListener('click', () => scrollCategories('right'));
+            categoryTrack.addEventListener('scroll', updateCategoryControls, { passive: true });
+            window.addEventListener('resize', updateCategoryControls);
+            updateCategoryControls();
+        }
+    });
+
+    function closeCtaPopup() {
+        const ctaPopup = document.getElementById('creator-cta-popup');
+        ctaPopup.classList.add('translate-y-20', 'opacity-0');
+        setTimeout(() => {
+            ctaPopup.classList.add('hidden');
+        }, 500); // Wait for transition
+        localStorage.setItem('hasSeenCreatorCta_v1', 'true');
+    }
+</script>
+{% endblock %}

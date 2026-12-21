@@ -1,0 +1,68 @@
+{
+  "_comment": "Baseline TTFB speedup thresholds for CI benchmark regression checks.",
+  "_format": "Each entry: scenario label \u2192 { min_speedup: minimum acceptable speedup ratio, max_warm_ms: maximum acceptable warm TTFB in milliseconds }",
+  "creator_directory": {
+    "Default (no filters)": {
+      "min_speedup": 3.6,
+      "max_warm_ms": 77
+    },
+    "Filter by city (Mombasa)": {
+      "min_speedup": 1.7,
+      "max_warm_ms": 28
+    },
+    "Filter by skill category (Video)": {
+      "min_speedup": 0.6,
+      "max_warm_ms": 50
+    },
+    "Search by name": {
+      "min_speedup": 0.6,
+      "max_warm_ms": 50
+    },
+    "Sort by experience": {
+      "min_speedup": 1.6,
+      "max_warm_ms": 67
+    },
+    "Page 2": {
+      "min_speedup": 2.1,
+      "max_warm_ms": 62
+    }
+  },
+  "agency_directory": {
+    "Default (no filters)": {
+      "min_speedup": 3.8,
+      "max_warm_ms": 147
+    },
+    "Filter by location (Mombasa)": {
+      "min_speedup": 1.5,
+      "max_warm_ms": 69
+    },
+    "Filter by skill category (Branding)": {
+      "min_speedup": 1.6,
+      "max_warm_ms": 114
+    },
+    "Search by name": {
+      "min_speedup": 2.2,
+      "max_warm_ms": 329
+    },
+    "Sort by Highest Rated": {
+      "min_speedup": 3.4,
+      "max_warm_ms": 161
+    },
+    "Show all (verified_only=false)": {
+      "min_speedup": 2.0,
+      "max_warm_ms": 341
+    }
+  },
+  "services_index": {
+    "Default (no filters)": {
+      "min_speedup": 8.1,
+      "max_warm_ms": 25
+    }
+  },
+  "service_detail": {
+    "Default (no filters)": {
+      "min_speedup": 5.0,
+      "max_warm_ms": 52
+    }
+  }
+}

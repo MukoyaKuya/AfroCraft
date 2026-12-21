@@ -1,0 +1,442 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load media_filters %}
+
+{% block title %}{{ job.title }} | Ujuzi.Space Jobs{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <!-- Breadcrumbs -->
+    {% include 'components/breadcrumbs.html' with items=breadcrumbs %}
+
+    {% if is_owner and unseen_proposals_count %}
+    <div class="mb-6 rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm" role="status">
+        <div class="flex items-start gap-3">
+            <div class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-amber-200/80">
+                <svg class="h-6 w-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+                <span class="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white ring-2 ring-white">{{ unseen_proposals_count }}</span>
+            </div>
+            <div>
+                <p class="font-semibold text-gray-900">New proposal{% if unseen_proposals_count != 1 %}s{% endif %} to review</p>
+                <p class="text-sm text-gray-600 mt-0.5">{{ unseen_proposals_count }} creator{% if unseen_proposals_count != 1 %}s have{% else %} has{% endif %} responded to your job. Open the proposals section below to compare and reply.</p>
+            </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 sm:shrink-0">
+            <a href="#job-proposals" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A66C2] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#004182] transition-colors">
+                View proposals
+            </a>
+            <a href="{% url 'job_detail' job.id %}?ack_proposals=1" class="inline-flex items-center justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                Mark all as read
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Job Header -->
+            <div class="bg-white rounded-2xl border border-gray-200 p-6">
+                <div class="flex flex-wrap items-center gap-2 mb-4">
+                    {% if job.urgency %}
+                    <span class="px-3 py-1 bg-red-100 text-red-700 text-xs font-semibold rounded-full">🔥 Urgent</span>
+                    {% endif %}
+                    <span class="px-3 py-1 rounded-full text-xs font-medium
+                        {% if job.status == 'OPEN' %}bg-green-100 text-green-700
+                        {% elif job.status == 'IN_PROGRESS' %}bg-blue-100 text-blue-700
+                        {% elif job.status == 'COMPLETED' %}bg-gray-100 text-gray-700
+                        {% elif job.status == 'EXPIRED' %}bg-amber-100 text-amber-800
+                        {% else %}bg-red-100 text-red-700{% endif %}">
+                        {{ job.get_status_display }}
+                    </span>
+                </div>
+
+                <h1 class="text-2xl font-bold text-gray-900 mb-4">{{ job.title }}</h1>
+
+                <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 mb-6">
+                    <span class="inline-flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                        {{ job.get_job_type_display }}
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        {{ job.get_county_display }}
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Posted {{ job.created_at|timesince }} ago
+                    </span>
+                </div>
+
+                <div class="border-t border-gray-100 pt-6">
+                    <h3 class="font-semibold text-gray-900 mb-3">Description</h3>
+                    <div class="prose prose-sm text-gray-600 max-w-none">
+                        {{ job.description|linebreaks }}
+                    </div>
+                </div>
+            </div>
+
+            {% if is_owner and not proposals %}
+            <div id="job-proposals" class="rounded-2xl border border-dashed border-gray-200 bg-slate-50/60 p-8 text-center scroll-mt-24">
+                <p class="text-gray-600 text-sm">No proposals yet. When creators submit a proposal, you’ll see it here and get a highlighted alert.</p>
+            </div>
+            {% endif %}
+
+            {% if is_owner and proposals %}
+            <!-- Proposals Section (Client Only) -->
+            <div id="job-proposals" class="bg-white rounded-2xl border border-gray-200 p-6 scroll-mt-24">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+                    <h3 class="font-bold text-gray-900 text-lg">Proposals received <span class="text-gray-500 font-normal">({{ proposals|length }})</span></h3>
+                    {% if unseen_proposals_count %}
+                    <a href="{% url 'job_detail' job.id %}?ack_proposals=1" class="text-sm font-medium text-[#0A66C2] hover:underline">Mark all as read</a>
+                    {% endif %}
+                </div>
+
+                <div class="space-y-4">
+                    {% for proposal in proposals %}
+                    <div class="border border-gray-200 rounded-xl p-5 {% if proposal.status == 'ACCEPTED' %}bg-green-50 border-green-200{% elif proposal.status == 'SHORTLISTED' %}bg-yellow-50 border-yellow-200{% endif %} {% if not proposal.viewed_by_client %}ring-2 ring-indigo-100{% endif %}">
+                        <div class="flex items-start gap-4">
+                            <!-- Professional Avatar -->
+                            <img src="{{ proposal.professional|profile_image_or_default }}"
+                                 class="w-12 h-12 rounded-full bg-gray-100 object-cover" alt="{{ proposal.professional.get_full_name|default:proposal.professional.username }}">
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    {% if not proposal.viewed_by_client %}
+                                    <span class="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-red-700">New</span>
+                                    {% endif %}
+                                    <h4 class="font-bold text-gray-900">{{ proposal.professional.get_full_name }}</h4>
+                                    {% if proposal.professional.role == 'CREATOR' %}
+                                    <span class="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">Creator</span>
+                                    {% else %}
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-medium rounded-full">Agency</span>
+                                    {% endif %}
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-medium
+                                        {% if proposal.status == 'PENDING' %}bg-gray-100 text-gray-600
+                                        {% elif proposal.status == 'SHORTLISTED' %}bg-yellow-100 text-yellow-700
+                                        {% elif proposal.status == 'ACCEPTED' %}bg-green-100 text-green-700
+                                        {% else %}bg-red-100 text-red-600{% endif %}">
+                                        {{ proposal.get_status_display }}
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-4 text-sm text-gray-500 mb-3">
+                                    <span class="font-semibold text-gray-900">KES {{ proposal.proposed_rate|floatformat:0 }}</span>
+                                    <span>{{ proposal.get_rate_type_display }}</span>
+                                    <span>Est: {{ proposal.estimated_duration }}</span>
+                                </div>
+
+                                <p class="text-sm text-gray-600 mb-4">{{ proposal.cover_letter|truncatewords:50 }}</p>
+
+                                {% if proposal.status == 'PENDING' or proposal.status == 'SHORTLISTED' %}
+                                <div class="flex items-center gap-2">
+                                    <a href="{% url 'manage_proposal' proposal.id 'accept' %}"
+                                       class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors">
+                                        Accept
+                                    </a>
+                                    {% if proposal.status != 'SHORTLISTED' %}
+                                    <a href="{% url 'manage_proposal' proposal.id 'shortlist' %}"
+                                       class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg text-sm font-medium transition-colors">
+                                        Shortlist
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'manage_proposal' proposal.id 'reject' %}"
+                                       class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg text-sm font-medium transition-colors">
+                                        Reject
+                                    </a>
+                                    <a href="{% url 'conversation' proposal.professional.id %}"
+                                       class="px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg text-sm font-medium transition-colors">
+                                        Message
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if not is_owner and user.role != 'CLIENT' %}
+            <!-- Submit Proposal Section (Creators & Agencies) -->
+            <div class="bg-white rounded-2xl border border-gray-200 p-6">
+                {% if existing_proposal %}
+                <div class="text-center py-4">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-gray-900 mb-2">Proposal Submitted</h3>
+                    <p class="text-gray-500 text-sm">You submitted a proposal {{ existing_proposal.created_at|timesince }} ago</p>
+                    <div class="mt-4 inline-block px-4 py-2 rounded-full text-sm font-medium
+                        {% if existing_proposal.status == 'PENDING' %}bg-gray-100 text-gray-600
+                        {% elif existing_proposal.status == 'SHORTLISTED' %}bg-yellow-100 text-yellow-700
+                        {% elif existing_proposal.status == 'ACCEPTED' %}bg-green-100 text-green-700
+                        {% else %}bg-red-100 text-red-600{% endif %}">
+                        Status: {{ existing_proposal.get_status_display }}
+                    </div>
+                </div>
+                {% elif job.status == 'OPEN' %}
+
+                {% if existing_proposal %}
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-900 mb-1">Proposal Submitted</h3>
+                            <p class="text-sm text-gray-600 mb-4">You have already submitted a proposal for this job on {{ existing_proposal.created_at|date:"M d, Y" }}.</p>
+
+                            <div class="flex items-center gap-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                    {% if existing_proposal.status == 'PENDING' %}bg-gray-200 text-gray-700
+                                    {% elif existing_proposal.status == 'SHORTLISTED' %}bg-yellow-100 text-yellow-700
+                                    {% elif existing_proposal.status == 'ACCEPTED' %}bg-green-100 text-green-700
+                                    {% else %}bg-red-100 text-red-600{% endif %}">
+                                    {{ existing_proposal.get_status_display }}
+                                </span>
+
+                                {% if existing_proposal.status == 'PENDING' or existing_proposal.status == 'SHORTLISTED' %}
+                                <a href="{% url 'withdraw_proposal' existing_proposal.id %}" class="text-sm font-medium text-red-600 hover:text-red-800 hover:underline">
+                                    Withdraw Proposal
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <h3 class="font-bold text-gray-900 mb-4">Submit Your Proposal</h3>
+
+                <form method="POST" action="{% url 'submit_proposal' job.id %}" class="space-y-4">
+                    {% csrf_token %}
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Cover Letter *</label>
+                        <textarea name="cover_letter" required rows="5" placeholder="Explain why you're the right fit for this job. Include relevant experience and approach..."
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent resize-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Proposed Rate (KES) *</label>
+                            <input type="number" name="proposed_rate" required placeholder="e.g., 25000"
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Rate Type</label>
+                            <select name="rate_type" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2]">
+                                <option value="FIXED">Fixed Price</option>
+                                <option value="HOURLY">Hourly Rate</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Est. Duration *</label>
+                            <input type="text" name="estimated_duration" required placeholder="e.g., 2 weeks"
+                                   class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold py-3 rounded-xl transition-all">
+                        Submit Proposal
+                    </button>
+                </form>
+                {% endif %}
+                {% else %}
+                <div class="text-center py-4">
+                    <p class="text-gray-500">This job is no longer accepting proposals.</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Job Details Card -->
+            <div class="bg-white rounded-2xl border border-gray-200 p-6">
+                <h3 class="font-bold text-gray-900 mb-4">Job Details</h3>
+
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Budget</p>
+                            <p class="font-semibold text-gray-900">{{ job.budget_display }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Skill Category</p>
+                            <p class="font-semibold text-gray-900">{{ job.get_skill_category_display }}</p>
+                        </div>
+                    </div>
+
+                    {% if job.deadline %}
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Deadline</p>
+                            <p class="font-semibold text-gray-900">{{ job.deadline|date:"M d, Y" }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if is_owner %}
+                    <a href="{% url 'job_detail' job.id %}#job-proposals" class="flex items-center gap-3 rounded-xl -mx-1 px-1 py-1.5 hover:bg-slate-50 transition-colors group">
+                        <div class="relative w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                            </svg>
+                            {% if unseen_proposals_count %}
+                            <span class="absolute -right-1.5 -top-1.5 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">{{ unseen_proposals_count }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs text-gray-500">Proposals</p>
+                            <p class="font-semibold text-gray-900">{{ job.proposal_count }} received{% if unseen_proposals_count %} <span class="text-red-600 font-bold">({{ unseen_proposals_count }} new)</span>{% endif %}</p>
+                        </div>
+                        <svg class="w-4 h-4 text-gray-400 group-hover:text-[#0A66C2] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                    {% else %}
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Proposals</p>
+                            <p class="font-semibold text-gray-900">{{ job.proposal_count }} received</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Client Info (for professionals) -->
+            {% if not is_owner and user.role != 'CLIENT' %}
+            <div class="bg-white rounded-2xl border border-gray-200 p-6">
+                <h3 class="font-bold text-gray-900 mb-4">Posted By</h3>
+                <div class="flex items-center gap-3">
+                    <img src="{{ job.client|profile_image_or_default }}"
+                         class="w-12 h-12 rounded-full bg-gray-100 object-cover" alt="{{ job.client.get_full_name|default:job.client.username }}">
+                    <div>
+                        <p class="font-semibold text-gray-900">{{ job.client.get_full_name }}</p>
+                        <p class="text-sm text-gray-500">Member since {{ job.client.date_joined|date:"M Y" }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if workroom %}
+                {% if is_owner or user == job.assigned_to %}
+                <a href="{% url 'workroom_detail' workroom.pk %}"
+                   class="flex items-center justify-center gap-2 w-full bg-[#0A66C2] hover:bg-[#004182] text-white font-medium py-3 rounded-xl transition-colors mb-4">
+                    Open workroom
+                </a>
+                {% endif %}
+            {% endif %}
+
+            <!-- Financials / Milestones (Visible to Client & Creator) -->
+            {% if job.status == 'IN_PROGRESS' or job.status == 'COMPLETED' %}
+                {% if is_owner or user == job.assigned_to %}
+                <div class="bg-blue-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M20 7h-4V4c0-1.103-.897-2-2-2h-4c-1.103 0-2 .897-2 2v5H4c-1.103 0-2 .897-2 2v9a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9c0-1.103-.897-2-2-2zM4 11h4v8H4v-8zm6-1V4h4v6h-4zm6 9V11h4v8h-4z"></path></svg>
+                    </div>
+                    <div class="relative z-10">
+                        <h3 class="font-bold text-lg mb-1">Financials</h3>
+                        <p class="text-blue-200 text-sm mb-4">Escrow Milestones & Payments</p>
+
+                        <a href="{% url 'job_milestones' job.id %}" class="inline-flex items-center gap-2 bg-white text-blue-900 px-4 py-2 rounded-lg font-semibold hover:bg-blue-50 transition shadow-md w-full justify-center">
+                            Manage Milestones
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- Actions for Owner -->
+            {% if is_owner %}
+            <div class="bg-white rounded-2xl border border-gray-200 p-6">
+                <h3 class="font-bold text-gray-900 mb-4">Actions</h3>
+                <div class="space-y-3">
+                    {% if job.status == 'OPEN' %}
+                    <a href="{% url 'edit_job' job.id %}" class="flex items-center justify-center gap-2 w-full bg-[#0A66C2] hover:bg-[#004182] text-white font-medium py-3 rounded-xl transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit Job
+                    </a>
+                    {% endif %}
+                    {% if job.status == 'IN_PROGRESS' %}
+                    <a href="{% url 'complete_job' job.id %}" class="flex items-center justify-center gap-2 w-full bg-green-600 hover:bg-green-700 text-white font-medium py-3 rounded-xl transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Mark as Completed
+                    </a>
+                    {% endif %}
+                    {% if job.assigned_to %}
+                    <a href="{% url 'conversation' job.assigned_to.id %}" class="flex items-center justify-center gap-2 w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium py-3 rounded-xl transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        Message Professional
+                    </a>
+                    {% endif %}
+                    {% if job.status == 'OPEN' or job.status == 'IN_PROGRESS' %}
+                    <a href="{% url 'cancel_job' job.id %}" class="flex items-center justify-center gap-2 w-full bg-white border border-red-200 hover:bg-red-50 text-red-600 font-medium py-3 rounded-xl transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        Cancel Job
+                    </a>
+                    {% endif %}
+                    {% if job.status == 'COMPLETED' and not job.review %}
+                    <a href="{% url 'review_job' job.id %}" class="flex items-center justify-center gap-2 w-full bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-3 rounded-xl transition-colors">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                        </svg>
+                        Leave Review
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,561 @@
+{% extends 'base.html' %}
+{% load media_filters %}
+{% load static %}
+
+{% block title %}Project Scoping & Talent Match | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="h-[calc(100vh-64px)] bg-[#F7F7F5] flex flex-col md:flex-row overflow-hidden font-sans">
+
+    <!-- Left: Chat Workspace -->
+    <div class="flex-1 flex flex-col h-full relative min-w-0" id="chat-container">
+        <!-- Header -->
+        <div class="bg-white border-b border-gray-200 px-4 py-3 sm:px-6 flex items-center justify-between z-10">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-gray-900 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                    U
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-bold text-gray-900 tracking-tight truncate">Project Brief &amp; Talent Match</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-600">
+                            Scoping Desk
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 truncate mt-0.5">
+                        Scope your brief, plan milestones, and match with verified creators
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="{% url 'post_project' %}" class="hidden lg:inline-flex items-center gap-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 px-3 py-1.5 rounded-lg transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Post a Project
+                </a>
+                <button onclick="window.location.reload()" class="flex items-center gap-1.5 text-xs font-medium text-gray-600 hover:text-gray-900 bg-white border border-gray-200 hover:border-gray-300 px-3 py-1.5 rounded-lg transition-colors" title="Start a new brief">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>New Brief</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="flex-1 overflow-y-auto px-4 py-6 sm:px-6 space-y-5" id="messages-list">
+            <!-- Welcome Card -->
+            <div class="max-w-3xl mx-auto w-full">
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 sm:p-7 space-y-5">
+                    <div class="space-y-2">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Ujuzi.Space Project Desk</p>
+                        <h2 class="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">
+                            Tell us what you want to build
+                        </h2>
+                        <p class="text-sm text-gray-600 leading-relaxed max-w-2xl">
+                            Share your project idea, timeline, or skill requirements in English or Swahili. We will break down the scope, outline practical milestones, and suggest verified African creators who fit your brief.
+                        </p>
+                    </div>
+
+                    <!-- Starter Briefs -->
+                    <div class="pt-1 border-t border-gray-100">
+                        <p class="text-xs font-semibold text-gray-500 mt-4 mb-2.5">Start with a sample brief:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button type="button" onclick="fillPrompt('I want to build a mobile fintech app with Flutter, Django, and M-Pesa integration.')" class="text-left p-3 rounded-xl border border-gray-200 bg-white hover:border-gray-400 hover:bg-gray-50 transition-colors group">
+                                <div class="text-xs font-semibold text-gray-900">Mobile Fintech App</div>
+                                <div class="text-[11px] text-gray-500 mt-0.5">Flutter, Django &amp; M-Pesa integration</div>
+                            </button>
+                            <button type="button" onclick="fillPrompt('I need a complete brand identity, logo design system, and social media templates.')" class="text-left p-3 rounded-xl border border-gray-200 bg-white hover:border-gray-400 hover:bg-gray-50 transition-colors group">
+                                <div class="text-xs font-semibold text-gray-900">Brand Identity &amp; Logo System</div>
+                                <div class="text-[11px] text-gray-500 mt-0.5">Visual guidelines &amp; social templates</div>
+                            </button>
+                            <button type="button" onclick="fillPrompt('We need a high-converting e-commerce web platform with automated inventory and payment gateway.')" class="text-left p-3 rounded-xl border border-gray-200 bg-white hover:border-gray-400 hover:bg-gray-50 transition-colors group">
+                                <div class="text-xs font-semibold text-gray-900">E-Commerce Storefront</div>
+                                <div class="text-[11px] text-gray-500 mt-0.5">Inventory management &amp; checkout</div>
+                            </button>
+                            <button type="button" onclick="fillPrompt('I need a Figma UI/UX redesign with a modern responsive design system for our SaaS platform.')" class="text-left p-3 rounded-xl border border-gray-200 bg-white hover:border-gray-400 hover:bg-gray-50 transition-colors group">
+                                <div class="text-xs font-semibold text-gray-900">SaaS UI/UX Redesign</div>
+                                <div class="text-[11px] text-gray-500 mt-0.5">Responsive Figma component system</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-gray-500 pt-1">
+                        Once your scope is ready, matched creators appear in the panel on the right so you can review portfolios or book a session directly.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="bg-white border-t border-gray-200 p-3 sm:p-4 pb-safe">
+            <div class="max-w-3xl mx-auto relative">
+                <form id="chat-form" class="flex items-end gap-2">
+                    {% csrf_token %}
+                    <div class="relative flex-1 bg-white border border-gray-300 rounded-xl focus-within:border-gray-900 focus-within:ring-2 focus-within:ring-gray-900/10 transition-all">
+                        <textarea
+                            name="message"
+                            id="message-input"
+                            rows="1"
+                            placeholder="Describe your project, timeline, budget, or the skills you need..."
+                            class="w-full bg-transparent border-0 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:ring-0 focus:outline-none resize-none max-h-36 leading-relaxed"
+                            required
+                        ></textarea>
+                    </div>
+                    <button
+                        type="submit"
+                        id="send-btn"
+                        class="bg-gray-900 hover:bg-black text-white px-4 py-3 rounded-xl font-semibold text-sm transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 shrink-0"
+                        title="Send message"
+                    >
+                        <span>Send</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </form>
+                <p class="text-center mt-2 text-[11px] text-gray-400">
+                    Scoping estimates are a starting point — confirm final timelines and deliverables directly with your creator.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Recommendations Panel -->
+    <div id="recommendations-panel" class="hidden md:flex flex-col w-full md:w-80 lg:w-96 bg-white border-l border-gray-200 h-full absolute md:relative right-0 top-0 bottom-0 z-20 transform transition-transform duration-300 translate-x-full md:translate-x-0">
+        <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-gray-900">Matched Creators</span>
+                <span id="rec-count-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 text-gray-700">0</span>
+            </div>
+            <button class="md:hidden text-gray-400 hover:text-gray-600 p-1.5 rounded-lg hover:bg-gray-100" onclick="togglePanel()" aria-label="Close recommendations panel">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-3" id="recommendations-list">
+            <!-- Empty State -->
+            <div class="text-center py-12 px-4 text-gray-500">
+                <div class="w-12 h-12 bg-gray-100 border border-gray-200 rounded-xl flex items-center justify-center mx-auto mb-4 text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+                <h4 class="font-semibold text-gray-900 text-sm mb-1">Creator Matches</h4>
+                <p class="text-xs text-gray-500 leading-relaxed max-w-xs mx-auto">
+                    Share your brief in the chat to see verified African developers, designers, and specialists suited for your project.
+                </p>
+                <div class="mt-5">
+                    <a href="{% url 'creators_directory' %}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-800 bg-white border border-gray-200 hover:bg-gray-50 px-4 py-2 rounded-lg transition-colors">
+                        Browse All Creators
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Mobile Toggle for Panel -->
+    <button
+        id="panel-toggle-btn"
+        class="fixed top-20 right-4 bg-white shadow-md border border-gray-200 p-3 rounded-full hidden md:hidden z-30 text-gray-800 hover:text-black transition-colors"
+        onclick="togglePanel()"
+        title="View matched creators"
+    >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+    </button>
+
+    <!-- Guest Limit Modal -->
+    <div id="limit-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-xs"></div>
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full relative z-10 overflow-hidden border border-gray-200">
+            <div class="p-6 sm:p-8 text-center">
+                <div class="w-12 h-12 bg-gray-900 rounded-xl flex items-center justify-center text-white font-bold text-lg mx-auto mb-4">
+                    U
+                </div>
+                <h2 class="text-xl font-bold text-gray-900 mb-2">Continue Project Scoping</h2>
+                <p class="text-gray-600 text-sm mb-6 leading-relaxed">
+                    You've reached the guest limit of 2 scoping questions. Create a free account or sign in to continue scoping, save briefs, and book creators.
+                </p>
+
+                <div class="flex flex-col gap-2.5">
+                    <a href="{% url 'account_signup' %}" class="w-full bg-gray-900 hover:bg-black text-white py-3 rounded-xl font-semibold transition-colors text-center text-sm">
+                        Create Free Account
+                    </a>
+                    <a href="{% url 'account_login' %}?next={{ request.path }}" class="w-full bg-white text-gray-700 py-2.5 rounded-xl font-semibold hover:bg-gray-50 border border-gray-200 transition-colors text-center text-sm">
+                        Sign In
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ request.csp_nonce }}">
+    let currentSessionId = "{{ session_id|default:'' }}";
+    let pollTimer = null;
+    const POLL_INTERVAL_MS = 1500;
+    const POLL_MAX_RETRIES = 120; // 3 minutes max
+    let pollRetries = 0;
+    const messagesList = document.getElementById('messages-list');
+    const form = document.getElementById('chat-form');
+    const input = document.getElementById('message-input');
+    const sendBtn = document.getElementById('send-btn');
+    const recPanel = document.getElementById('recommendations-panel');
+    const recList = document.getElementById('recommendations-list');
+    const panelBtn = document.getElementById('panel-toggle-btn');
+    const recCountBadge = document.getElementById('rec-count-badge');
+
+    // Auto-resize textarea
+    input.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+        if(this.value === '') this.style.height = 'auto';
+    });
+
+    // Submit on Enter (Shift+Enter for new line)
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (this.value.trim()) form.dispatchEvent(new Event('submit'));
+        }
+    });
+
+    function fillPrompt(text) {
+        input.value = text;
+        input.focus();
+        input.dispatchEvent(new Event('input'));
+    }
+
+    function scrollToBottom() {
+        messagesList.scrollTop = messagesList.scrollHeight;
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[char]));
+    }
+
+    // Markdown-lite formatter for AI responses
+    function formatMarkdown(text) {
+        if (!text) return '';
+        let escaped = escapeHtml(text);
+
+        // Bold: **text**
+        escaped = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-gray-900">$1</strong>');
+        // Inline code: `code`
+        escaped = escaped.replace(/`([^`]+)`/g, '<code class="bg-gray-100 text-orange-600 px-1.5 py-0.5 rounded text-xs font-mono font-medium">$1</code>');
+        // Headings: ### Title
+        escaped = escaped.replace(/^### (.*$)/gim, '<h4 class="font-bold text-gray-900 text-sm mt-3 mb-1">$1</h4>');
+        escaped = escaped.replace(/^## (.*$)/gim, '<h3 class="font-extrabold text-gray-900 text-base mt-3 mb-1.5">$1</h3>');
+
+        // Bullet points: - item or * item
+        escaped = escaped.replace(/^\s*[-*]\s+(.*)$/gim, '<li class="ml-4 list-disc text-gray-700 my-0.5">$1</li>');
+
+        // Numbered items: 1. item
+        escaped = escaped.replace(/^\s*(\d+)\.\s+(.*)$/gim, '<li class="ml-4 list-decimal text-gray-700 my-0.5">$2</li>');
+
+        return escaped;
+    }
+
+    function appendUserMessage(text) {
+        const div = document.createElement('div');
+        div.className = "flex items-start gap-3 max-w-3xl mx-auto w-full flex-row-reverse animate-fade-in";
+        div.innerHTML = `
+            <div class="w-8 h-8 rounded-lg bg-gray-200 flex-shrink-0 flex items-center justify-center overflow-hidden mt-0.5">
+                <img src="{{ user|profile_image_or_default }}" class="w-full h-full object-cover" alt="User Avatar">
+            </div>
+            <div class="flex flex-col gap-1 max-w-[85%] items-end">
+                <div class="bg-gray-900 text-white px-4 py-3 rounded-2xl rounded-tr-sm text-sm leading-relaxed">
+                    <p class="whitespace-pre-wrap">${escapeHtml(text)}</p>
+                </div>
+            </div>
+        `;
+        messagesList.appendChild(div);
+        scrollToBottom();
+    }
+
+    function appendAIMessage(text, isLoading=false) {
+        const div = document.createElement('div');
+        div.className = "flex items-start gap-3 max-w-3xl mx-auto w-full ai-message animate-fade-in";
+        div.innerHTML = `
+            <div class="w-8 h-8 rounded-lg bg-gray-900 flex-shrink-0 flex items-center justify-center text-white font-bold text-xs mt-0.5">
+                U
+            </div>
+            <div class="flex flex-col gap-1 max-w-[88%] sm:max-w-[85%]">
+                <div class="bg-white border border-gray-200 px-4 py-3.5 rounded-2xl rounded-tl-sm text-gray-800 text-sm leading-relaxed">
+                    ${isLoading ? text : `<div class="ai-body space-y-1">${formatMarkdown(text)}</div>`}
+                </div>
+            </div>
+        `;
+        messagesList.appendChild(div);
+        scrollToBottom();
+        return div;
+    }
+
+    /** Poll the status endpoint until the AI response is ready. */
+    function pollForResponse(sessionId, loadingDiv) {
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+        pollRetries = 0;
+
+        pollTimer = setInterval(function() {
+            pollRetries++;
+
+            if (pollRetries > POLL_MAX_RETRIES) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+                loadingDiv.innerHTML = `
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl rounded-tl-sm shadow-sm text-gray-800 flex items-center gap-2.5">
+                        <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <p class="text-amber-800 text-sm font-medium">Response timed out. Please try sending your project question again.</p>
+                    </div>
+                `;
+                sendBtn.disabled = false;
+                input.focus();
+                return;
+            }
+
+            fetch('{% url "ai_chat_status" session_id="00000000-0000-0000-0000-000000000000" %}'.replace('00000000-0000-0000-0000-000000000000', sessionId), {
+                headers: {'Accept': 'application/json'}
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.status === 'COMPLETE') {
+                    clearInterval(pollTimer);
+                    pollTimer = null;
+
+                    // Replace loading indicator with actual AI response
+                    loadingDiv.innerHTML = `
+                        <div class="bg-white border border-gray-200/80 px-4 py-3.5 rounded-2xl rounded-tl-sm shadow-sm text-gray-800 text-sm leading-relaxed">
+                            <div class="ai-body space-y-1">${formatMarkdown(data.response || '')}</div>
+                        </div>
+                    `;
+
+                    currentSessionId = data.session_id || sessionId;
+
+                    if (data.category || (data.recommendations && data.recommendations.length > 0)) {
+                        updateRecommendations(data.recommendations || [], data.category_label || data.category, data.recommendation_note);
+                        panelBtn.classList.remove('hidden');
+                        if (data.recommendations && data.recommendations.length > 0) {
+                            panelBtn.classList.add('animate-bounce');
+                            setTimeout(function() { panelBtn.classList.remove('animate-bounce'); }, 2000);
+                        }
+                    }
+
+                    sendBtn.disabled = false;
+                    input.focus();
+                }
+                else if (data.status === 'ERROR') {
+                    clearInterval(pollTimer);
+                    pollTimer = null;
+                    loadingDiv.innerHTML = `
+                        <div class="bg-red-50 border border-red-200 p-4 rounded-2xl rounded-tl-sm shadow-sm text-gray-800 flex items-center gap-2.5">
+                            <svg class="w-5 h-5 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                            </svg>
+                            <p class="text-red-700 text-sm font-medium">${escapeHtml(data.error || 'The AI assistant encountered an error.')}</p>
+                        </div>
+                    `;
+                    sendBtn.disabled = false;
+                    input.focus();
+                }
+            })
+            .catch(function(err) {
+                console.error('Poll error:', err);
+            });
+        }, POLL_INTERVAL_MS);
+    }
+
+    function updateRecommendations(creators, category, note) {
+        panelBtn.classList.remove('hidden');
+
+        const categoryText = escapeHtml(category || 'Digital Skills Match');
+        const noteText = escapeHtml(note || 'Based on your project scope, here are verified African creators ready to build.');
+        const count = creators ? creators.length : 0;
+
+        if (recCountBadge) {
+            recCountBadge.textContent = count;
+            recCountBadge.classList.remove('hidden');
+        }
+
+        let html = `
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 mb-3">
+                <p class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 mb-1">Matched Skill Category</p>
+                <div class="inline-flex items-center px-2.5 py-1 bg-white text-gray-900 text-xs font-semibold rounded-md border border-gray-200">
+                    <span>${categoryText}</span>
+                </div>
+                <p class="text-xs text-gray-600 mt-2 leading-relaxed">${noteText}</p>
+            </div>
+        `;
+
+        if (!creators || creators.length === 0) {
+            recList.innerHTML = html + `
+                <div class="text-center py-8 text-gray-500">
+                    <p class="text-xs font-semibold text-gray-700">No exact creators listed yet for this niche.</p>
+                    <p class="text-[11px] text-gray-500 mt-1 max-w-xs mx-auto">Explore all African creators and agencies across disciplines.</p>
+                    <a href="{% url 'creators_directory' %}" class="inline-flex mt-3 text-xs font-semibold bg-gray-900 text-white px-4 py-2 rounded-lg hover:bg-black transition-colors">
+                        Browse All Creators
+                    </a>
+                </div>
+            `;
+            return;
+        }
+
+        creators.forEach(creator => {
+            const creatorId = encodeURIComponent(String(creator.id || ''));
+            const image = escapeHtml(creator.image || '/static/images/default_avatar.png');
+            const name = escapeHtml(creator.name || 'Creator');
+            const specialization = escapeHtml(creator.specialization || 'Digital Creator');
+            const rating = escapeHtml(creator.rating || '0');
+            const city = escapeHtml(creator.city || 'Africa');
+            const consultationFee = escapeHtml(creator.consultation_fee || '0');
+            const matchType = creator.match_type === 'exact' ? 'Exact Match' : 'Related Skill';
+
+            html += `
+                <div class="bg-white border border-gray-200 rounded-xl p-3.5 mb-3 hover:border-gray-300 transition-colors">
+                    <div class="flex items-start gap-3">
+                        <img src="${image}" class="w-11 h-11 rounded-lg object-cover border border-gray-200 flex-shrink-0" alt="${name}">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                <h4 class="font-semibold text-gray-900 text-sm truncate">${name}</h4>
+                                <span class="text-[10px] font-semibold text-gray-600 bg-gray-100 px-1.5 py-0.5 rounded flex-shrink-0">${matchType}</span>
+                            </div>
+                            <p class="text-xs text-gray-600 truncate mt-0.5">${specialization}</p>
+                            <div class="flex items-center text-xs text-gray-500 mt-1 gap-1">
+                                <span class="text-amber-500">★</span>
+                                <span class="font-semibold text-gray-800">${rating}</span>
+                                <span class="text-gray-400">· ${city}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
+                        <div class="text-xs text-gray-500">
+                            <span class="font-semibold text-gray-900">KES ${consultationFee}</span>/hr
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <a href="/creators/${creatorId}/" class="text-xs font-medium text-gray-600 hover:text-gray-900 px-2.5 py-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+                                Profile
+                            </a>
+                            <a href="/creators/${creatorId}/book/" class="text-xs font-semibold bg-gray-900 hover:bg-black text-white px-3 py-1.5 rounded-lg transition-colors">
+                                Book Session
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        recList.innerHTML = html;
+    }
+
+    function togglePanel() {
+        recPanel.classList.toggle('translate-x-full');
+        recPanel.classList.toggle('bg-opacity-90');
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const message = input.value.trim();
+        if (!message) return;
+
+        // UI Updates
+        input.value = '';
+        input.style.height = 'auto';
+        sendBtn.disabled = true;
+        appendUserMessage(message);
+
+        // Show typing indicator
+        const loadingDiv = appendAIMessage(`
+            <div class="flex items-center gap-2 text-gray-500 text-sm">
+                <span class="flex gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce [animation-delay:0.2s]"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce [animation-delay:0.4s]"></span>
+                </span>
+                <span>Reviewing your brief &amp; matching creators...</span>
+            </div>
+        `, true);
+
+        // API Call
+        fetch('{% url "ai_chat_api" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                message: message,
+                session_id: currentSessionId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                loadingDiv.remove();
+
+                if (data.limit_reached) {
+                    showLimitModal();
+                } else {
+                    appendAIMessage("❌ Error: " + data.error);
+                }
+                sendBtn.disabled = false;
+                input.focus();
+                return;
+            }
+
+            currentSessionId = data.session_id;
+
+            if (data.status === 'COMPLETE') {
+                loadingDiv.innerHTML = `
+                    <div class="bg-white border border-gray-200/80 px-4 py-3.5 rounded-2xl rounded-tl-sm shadow-sm text-gray-800 text-sm leading-relaxed">
+                        <div class="ai-body space-y-1">${formatMarkdown(data.response || '')}</div>
+                    </div>
+                `;
+
+                if (data.category || (data.recommendations && data.recommendations.length > 0)) {
+                    updateRecommendations(data.recommendations || [], data.category_label || data.category, data.recommendation_note);
+                    panelBtn.classList.remove('hidden');
+                    if (data.recommendations && data.recommendations.length > 0) {
+                        panelBtn.classList.add('animate-bounce');
+                        setTimeout(function() { panelBtn.classList.remove('animate-bounce'); }, 2000);
+                    }
+                }
+
+                sendBtn.disabled = false;
+                input.focus();
+            } else {
+                pollForResponse(data.session_id, loadingDiv);
+            }
+        })
+        .catch(error => {
+            loadingDiv.remove();
+            appendAIMessage("❌ Network Error. Please check your connection and try again.");
+            console.error(error);
+            sendBtn.disabled = false;
+            input.focus();
+        });
+    });
+
+    function showLimitModal() {
+        const modal = document.getElementById('limit-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        input.disabled = true;
+        sendBtn.disabled = true;
+        input.placeholder = "Please sign in to continue project scoping...";
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load media_filters %}
+
+{% block title %}Subscribe to {{ plan.name }} | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-12">
+    <a href="{% url 'creator_retainer_plans' creator.pk %}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#0A66C2] mb-8 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Back to plans
+    </a>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <!-- Plan Summary -->
+        <div class="bg-gradient-to-r from-[#0A66C2] to-indigo-600 p-6 text-white">
+            <p class="text-sm font-semibold text-blue-100 uppercase tracking-widest">{{ plan.name }}</p>
+            <h1 class="text-3xl font-black mt-1">KES {{ plan.monthly_rate|floatformat:0 }}<span class="text-lg text-blue-200 font-medium">/month</span></h1>
+            <p class="text-blue-100 text-sm mt-2">{{ plan.included_hours }} working hour{% if plan.included_hours != 1 %}s{% endif %} included</p>
+            <div class="flex items-center gap-2 mt-3">
+                <img src="{{ creator.user|profile_image_or_default }}" class="w-7 h-7 rounded-full border border-white/30 object-cover">
+                <span class="text-sm font-medium">{{ creator.user.get_full_name }}</span>
+            </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-1">Complete Payment</h2>
+            <p class="text-sm text-gray-500 mb-6">You'll receive an M-Pesa STK push to complete the payment.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-5">
+                    <label for="phone_number" class="block text-sm font-semibold text-gray-700 mb-2">M-Pesa Phone Number</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium text-sm">+254</span>
+                        <input type="tel" name="phone_number" id="phone_number" required
+                               placeholder="7XX XXX XXX"
+                               class="w-full pl-14 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-[#0A66C2] text-sm transition-all"
+                               maxlength="12">
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="bg-gray-50 rounded-xl p-4 mb-6 space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-gray-500">Plan</span><span class="font-semibold">{{ plan.name }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Monthly rate</span><span class="font-semibold">KES {{ plan.monthly_rate|floatformat:0 }}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-500">Validity</span><span class="font-semibold">30 days</span></div>
+                    <div class="border-t border-gray-200 pt-2 flex justify-between font-bold text-gray-900 text-base">
+                        <span>Total</span><span>KES {{ plan.monthly_rate|floatformat:0 }}</span>
+                    </div>
+                </div>
+
+                <button type="submit"
+                        class="w-full py-3.5 bg-[#0A66C2] hover:bg-[#004182] text-white font-bold rounded-xl transition-colors shadow-sm hover:shadow-blue-200 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    Pay KES {{ plan.monthly_rate|floatformat:0 }} via M-Pesa
+                </button>
+            </form>
+
+            <p class="text-xs text-center text-gray-400 mt-4">By subscribing, you agree to our <a href="{% url 'terms_of_service' %}" class="underline">Terms of Service</a>. Subscriptions auto-expire after 30 days.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

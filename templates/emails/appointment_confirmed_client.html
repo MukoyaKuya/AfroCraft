@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; }
+        .header { background-color: #0A66C2; color: white; padding: 20px; text-align: center; }
+        .details { background-color: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Appointment Confirmed!</h1>
+        </div>
+        <div class="content">
+            <p>Hi {{ appointment.client.first_name }},</p>
+            <p>Your appointment with <strong>{{ appointment.creator.user.get_full_name }}</strong> has been successfully booked.</p>
+
+            <div class="details">
+                <p><strong>Date:</strong> {{ appointment.date }}</p>
+                <p><strong>Time:</strong> {{ appointment.time }}</p>
+                <p><strong>Meeting Link:</strong> <a href="{{ appointment.meeting_link }}">{{ appointment.meeting_link }}</a></p>
+            </div>
+
+            <p>Please join the meeting link 5 minutes before the scheduled time.</p>
+        </div>
+    </div>
+</body>
+</html>

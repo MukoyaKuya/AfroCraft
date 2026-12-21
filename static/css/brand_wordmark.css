@@ -1,0 +1,126 @@
+@font-face {
+    font-family: "Ujuzi Carbon";
+    src: url("../fonts/Carbon.otf") format("opentype");
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+}
+
+.ujuzi-wordmark {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    color: #090b0d;
+    text-decoration: none;
+}
+
+.ujuzi-wordmark__lockup {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+}
+
+.ujuzi-wordmark__topline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding-right: 0;
+}
+
+.ujuzi-wordmark__name {
+    display: inline-block;
+    color: #090b0d;
+    font-family: "Ujuzi Carbon", Impact, sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: 0;
+    line-height: 0.78;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ujuzi-wordmark__plus {
+    position: absolute;
+    top: -0.12em;
+    right: 0;
+    width: 0.39em;
+    height: 0.39em;
+}
+
+.ujuzi-wordmark__plus::before,
+.ujuzi-wordmark__plus::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 0;
+    background: #f4510b;
+    content: "";
+    transform: translate(-50%, -50%);
+}
+
+.ujuzi-wordmark__plus::before {
+    width: 100%;
+    height: 0.13em;
+}
+
+.ujuzi-wordmark__plus::after {
+    width: 0.13em;
+    height: 100%;
+}
+
+.ujuzi-wordmark__tagline {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 0.48em;
+    padding-left: 0.04em;
+    color: #f4510b;
+    font-family: "Plus Jakarta Sans", Arial, sans-serif;
+    font-size: 0.4rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ujuzi-wordmark--nav .ujuzi-wordmark__name {
+    font-size: 1.38rem;
+}
+
+.ujuzi-wordmark--nav .ujuzi-wordmark__tagline {
+    font-size: 0.34rem;
+}
+
+.ujuzi-wordmark--large .ujuzi-wordmark__name {
+    font-size: 3.6rem;
+}
+
+.ujuzi-wordmark--large .ujuzi-wordmark__tagline {
+    font-size: 0.62rem;
+}
+
+.ujuzi-wordmark--admin .ujuzi-wordmark__name {
+    font-size: 1.3rem;
+}
+
+.ujuzi-wordmark--admin .ujuzi-wordmark__tagline {
+    font-size: 0.33rem;
+}
+
+.ujuzi-wordmark:focus-visible {
+    border-radius: 4px;
+    outline: 3px solid rgba(244, 81, 11, 0.25);
+    outline-offset: 5px;
+}
+
+@media (max-width: 640px) {
+    .ujuzi-wordmark--nav .ujuzi-wordmark__name {
+        font-size: 1.35rem;
+    }
+
+    .ujuzi-wordmark--nav .ujuzi-wordmark__tagline {
+        display: none;
+    }
+}

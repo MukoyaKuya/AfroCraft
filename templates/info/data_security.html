@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Data Security & Privacy | Ujuzi.Space{% endblock %}
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            </div>
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Your Privacy is Our Priority</h1>
+            <p class="text-xl text-gray-500">Learn how Ujuzi.Space protects your projects, files, and communications.</p>
+        </div>
+
+        <div class="space-y-8">
+            <!-- Encryption -->
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    End-to-End Encryption
+                </h2>
+                <div class="prose prose-blue max-w-none text-gray-600">
+                    <p>At Ujuzi.Space, we use industry-standard encryption protocols to ensure that your private projects and conversations remain private.</p>
+                    <ul>
+                        <li><strong>Secure Chat:</strong> All messages sent via our platform are encrypted in transit using 256-bit SSL/TLS encryption.</li>
+                        <li><strong>Private Video Meetings:</strong> Our video conferencing service uses peer-to-peer encryption, ensuring that only you and your creator are present in the room.</li>
+                        <li><strong>No Stored Recordings:</strong> By default, video calls are never recorded or stored on our servers.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Professional Trust -->
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    Verified Professionalism
+                </h2>
+                <div class="prose prose-blue max-w-none text-gray-600">
+                    <p>Security is not just about code; it is also about the people and work you trust. We review creator identity and submitted profile details before displaying verification status.</p>
+                    <ul>
+                        <li><strong>Identity Checks:</strong> Verification requests are reviewed by an operations team; a submitted profile is not automatically verified.</li>
+                        <li><strong>Creator Profiles:</strong> Public profile and portfolio details are provided by creators and should be checked before commissioning work.</li>
+                        <li><strong>Account Security:</strong> We use account controls and abuse monitoring to protect platform activity.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Financial Security -->
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-3">
+                    <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    Payment Security
+                </h2>
+                <div class="prose prose-blue max-w-none text-gray-600">
+                    <p>Payments are initiated through the configured payment provider. Ujuzi.Space does not store your M-Pesa PIN.</p>
+                    <ul>
+                        <li><strong>M-Pesa Integration:</strong> All payments are processed via official M-Pesa STK Push protocols.</li>
+                        <li><strong>Workflows:</strong> Where a job uses milestone payments, release follows the review and approval workflow shown in that job.</li>
+                        <li><strong>Fraud Prevention:</strong> We monitor transactions for suspicious activity to protect both clients and providers.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="text-center mt-12 bg-blue-600 rounded-2xl p-8 text-white">
+                <h3 class="text-2xl font-bold mb-4">Have questions about your data?</h3>
+                <p class="mb-6 opacity-90">Our security team is here to help clarify how we protect your information.</p>
+                <a href="mailto:{{ PLATFORM_EMAIL }}" class="inline-block bg-white text-blue-600 font-bold py-3 px-8 rounded-xl hover:bg-gray-100 transition-colors">
+                    Contact Security Team
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

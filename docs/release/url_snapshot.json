@@ -1,0 +1,3242 @@
+[
+  {
+    "callback": "community.views.accept_answer_view",
+    "name": "accept_answer",
+    "pattern": "answers/<int:pk>/accept/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_change_password",
+    "pattern": "accounts/password/change/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_confirm_email",
+    "pattern": "accounts/^confirm-email/(?P<key>[-:\\w]+)/$"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_confirm_login_code",
+    "pattern": "accounts/login/code/confirm/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_email",
+    "pattern": "accounts/email/"
+  },
+  {
+    "callback": "allauth.account.views.email_verification_sent",
+    "name": "account_email_verification_sent",
+    "pattern": "accounts/confirm-email/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_inactive",
+    "pattern": "accounts/inactive/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_login",
+    "pattern": "accounts/login/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_logout",
+    "pattern": "accounts/logout/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_reauthenticate",
+    "pattern": "accounts/reauthenticate/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_reset_password",
+    "pattern": "accounts/password/reset/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_reset_password_done",
+    "pattern": "accounts/password/reset/done/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_reset_password_from_key",
+    "pattern": "accounts/^password/reset/key/(?P<uidb36>[0-9A-Za-z]+)-(?P<key>.+)/$"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_reset_password_from_key_done",
+    "pattern": "accounts/password/reset/key/done/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_set_password",
+    "pattern": "accounts/password/set/"
+  },
+  {
+    "callback": "profiles.views.editing.account_settings_view",
+    "name": "account_settings",
+    "pattern": "dashboard/settings/"
+  },
+  {
+    "callback": "allauth.account.views.view",
+    "name": "account_signup",
+    "pattern": "accounts/signup/"
+  },
+  {
+    "callback": "case_rooms.views.add_case_note_view",
+    "name": "add_case_note",
+    "pattern": "case-rooms/<int:room_id>/note/"
+  },
+  {
+    "callback": "case_rooms.views.add_case_note_view",
+    "name": "add_work_note",
+    "pattern": "workrooms/<int:room_id>/note/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:account_emailaddress_add",
+    "pattern": "admin/account/emailaddress/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:account_emailaddress_change",
+    "pattern": "admin/account/emailaddress/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:account_emailaddress_changelist",
+    "pattern": "admin/account/emailaddress/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:account_emailaddress_delete",
+    "pattern": "admin/account/emailaddress/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:account_emailaddress_history",
+    "pattern": "admin/account/emailaddress/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:ai_assistant_aichatmessage_add",
+    "pattern": "admin/ai_assistant/aichatmessage/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:ai_assistant_aichatmessage_change",
+    "pattern": "admin/ai_assistant/aichatmessage/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:ai_assistant_aichatmessage_changelist",
+    "pattern": "admin/ai_assistant/aichatmessage/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:ai_assistant_aichatmessage_delete",
+    "pattern": "admin/ai_assistant/aichatmessage/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:ai_assistant_aichatmessage_history",
+    "pattern": "admin/ai_assistant/aichatmessage/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:ai_assistant_aichatsession_add",
+    "pattern": "admin/ai_assistant/aichatsession/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:ai_assistant_aichatsession_change",
+    "pattern": "admin/ai_assistant/aichatsession/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:ai_assistant_aichatsession_changelist",
+    "pattern": "admin/ai_assistant/aichatsession/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:ai_assistant_aichatsession_delete",
+    "pattern": "admin/ai_assistant/aichatsession/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:ai_assistant_aichatsession_history",
+    "pattern": "admin/ai_assistant/aichatsession/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.sites.app_index",
+    "name": "admin:app_list",
+    "pattern": "admin/^(?P<app_label>auth|sites|account|mfa|socialaccount|users|ai_assistant|bookings|case_rooms|community|content|documents|jobs|marketplace|messaging|payments|profiles|retainers|security|services)/$"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:auth_group_add",
+    "pattern": "admin/auth/group/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:auth_group_change",
+    "pattern": "admin/auth/group/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:auth_group_changelist",
+    "pattern": "admin/auth/group/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:auth_group_delete",
+    "pattern": "admin/auth/group/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:auth_group_history",
+    "pattern": "admin/auth/group/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.auth.admin.user_change_password",
+    "name": "admin:auth_user_password_change",
+    "pattern": "admin/users/user/<id>/password/"
+  },
+  {
+    "callback": "django.contrib.admin.sites.autocomplete_view",
+    "name": "admin:autocomplete",
+    "pattern": "admin/autocomplete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:bookings_appointment_add",
+    "pattern": "admin/bookings/appointment/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:bookings_appointment_change",
+    "pattern": "admin/bookings/appointment/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:bookings_appointment_changelist",
+    "pattern": "admin/bookings/appointment/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:bookings_appointment_delete",
+    "pattern": "admin/bookings/appointment/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:bookings_appointment_history",
+    "pattern": "admin/bookings/appointment/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:bookings_availabilityoverride_add",
+    "pattern": "admin/bookings/availabilityoverride/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:bookings_availabilityoverride_change",
+    "pattern": "admin/bookings/availabilityoverride/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:bookings_availabilityoverride_changelist",
+    "pattern": "admin/bookings/availabilityoverride/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:bookings_availabilityoverride_delete",
+    "pattern": "admin/bookings/availabilityoverride/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:bookings_availabilityoverride_history",
+    "pattern": "admin/bookings/availabilityoverride/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:bookings_availabilityrule_add",
+    "pattern": "admin/bookings/availabilityrule/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:bookings_availabilityrule_change",
+    "pattern": "admin/bookings/availabilityrule/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:bookings_availabilityrule_changelist",
+    "pattern": "admin/bookings/availabilityrule/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:bookings_availabilityrule_delete",
+    "pattern": "admin/bookings/availabilityrule/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:bookings_availabilityrule_history",
+    "pattern": "admin/bookings/availabilityrule/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:bookings_availabilityslot_add",
+    "pattern": "admin/bookings/availabilityslot/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:bookings_availabilityslot_change",
+    "pattern": "admin/bookings/availabilityslot/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:bookings_availabilityslot_changelist",
+    "pattern": "admin/bookings/availabilityslot/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:bookings_availabilityslot_delete",
+    "pattern": "admin/bookings/availabilityslot/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:bookings_availabilityslot_history",
+    "pattern": "admin/bookings/availabilityslot/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:bookings_bookingeventtype_add",
+    "pattern": "admin/bookings/bookingeventtype/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:bookings_bookingeventtype_change",
+    "pattern": "admin/bookings/bookingeventtype/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:bookings_bookingeventtype_changelist",
+    "pattern": "admin/bookings/bookingeventtype/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:bookings_bookingeventtype_delete",
+    "pattern": "admin/bookings/bookingeventtype/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:bookings_bookingeventtype_history",
+    "pattern": "admin/bookings/bookingeventtype/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:bookings_bookinghold_add",
+    "pattern": "admin/bookings/bookinghold/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:bookings_bookinghold_change",
+    "pattern": "admin/bookings/bookinghold/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:bookings_bookinghold_changelist",
+    "pattern": "admin/bookings/bookinghold/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:bookings_bookinghold_delete",
+    "pattern": "admin/bookings/bookinghold/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:bookings_bookinghold_history",
+    "pattern": "admin/bookings/bookinghold/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:case_rooms_casenote_add",
+    "pattern": "admin/case_rooms/casenote/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:case_rooms_casenote_change",
+    "pattern": "admin/case_rooms/casenote/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:case_rooms_casenote_changelist",
+    "pattern": "admin/case_rooms/casenote/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:case_rooms_casenote_delete",
+    "pattern": "admin/case_rooms/casenote/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:case_rooms_casenote_history",
+    "pattern": "admin/case_rooms/casenote/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:case_rooms_caseroom_add",
+    "pattern": "admin/case_rooms/caseroom/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:case_rooms_caseroom_change",
+    "pattern": "admin/case_rooms/caseroom/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:case_rooms_caseroom_changelist",
+    "pattern": "admin/case_rooms/caseroom/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:case_rooms_caseroom_delete",
+    "pattern": "admin/case_rooms/caseroom/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:case_rooms_caseroom_history",
+    "pattern": "admin/case_rooms/caseroom/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:case_rooms_caseroomprecedent_add",
+    "pattern": "admin/case_rooms/caseroomprecedent/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:case_rooms_caseroomprecedent_change",
+    "pattern": "admin/case_rooms/caseroomprecedent/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:case_rooms_caseroomprecedent_changelist",
+    "pattern": "admin/case_rooms/caseroomprecedent/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:case_rooms_caseroomprecedent_delete",
+    "pattern": "admin/case_rooms/caseroomprecedent/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:case_rooms_caseroomprecedent_history",
+    "pattern": "admin/case_rooms/caseroomprecedent/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:community_answer_add",
+    "pattern": "admin/community/answer/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:community_answer_change",
+    "pattern": "admin/community/answer/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:community_answer_changelist",
+    "pattern": "admin/community/answer/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:community_answer_delete",
+    "pattern": "admin/community/answer/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:community_answer_history",
+    "pattern": "admin/community/answer/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:community_legaltrivia_add",
+    "pattern": "admin/community/legaltrivia/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:community_legaltrivia_change",
+    "pattern": "admin/community/legaltrivia/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:community_legaltrivia_changelist",
+    "pattern": "admin/community/legaltrivia/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:community_legaltrivia_delete",
+    "pattern": "admin/community/legaltrivia/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:community_legaltrivia_history",
+    "pattern": "admin/community/legaltrivia/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:community_notification_add",
+    "pattern": "admin/community/notification/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:community_notification_change",
+    "pattern": "admin/community/notification/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:community_notification_changelist",
+    "pattern": "admin/community/notification/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:community_notification_delete",
+    "pattern": "admin/community/notification/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:community_notification_history",
+    "pattern": "admin/community/notification/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:community_question_add",
+    "pattern": "admin/community/question/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:community_question_change",
+    "pattern": "admin/community/question/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:community_question_changelist",
+    "pattern": "admin/community/question/"
+  },
+  {
+    "callback": "community.admin.confirm_delete_ajax",
+    "name": "admin:community_question_confirm_delete_ajax",
+    "pattern": "admin/community/question/confirm-delete-ajax/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:community_question_delete",
+    "pattern": "admin/community/question/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:community_question_history",
+    "pattern": "admin/community/question/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:community_savedquestion_add",
+    "pattern": "admin/community/savedquestion/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:community_savedquestion_change",
+    "pattern": "admin/community/savedquestion/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:community_savedquestion_changelist",
+    "pattern": "admin/community/savedquestion/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:community_savedquestion_delete",
+    "pattern": "admin/community/savedquestion/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:community_savedquestion_history",
+    "pattern": "admin/community/savedquestion/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:community_triviaattempt_add",
+    "pattern": "admin/community/triviaattempt/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:community_triviaattempt_change",
+    "pattern": "admin/community/triviaattempt/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:community_triviaattempt_changelist",
+    "pattern": "admin/community/triviaattempt/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:community_triviaattempt_delete",
+    "pattern": "admin/community/triviaattempt/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:community_triviaattempt_history",
+    "pattern": "admin/community/triviaattempt/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:content_advertisement_add",
+    "pattern": "admin/content/advertisement/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:content_advertisement_change",
+    "pattern": "admin/content/advertisement/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:content_advertisement_changelist",
+    "pattern": "admin/content/advertisement/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:content_advertisement_delete",
+    "pattern": "admin/content/advertisement/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:content_advertisement_history",
+    "pattern": "admin/content/advertisement/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:content_article_add",
+    "pattern": "admin/content/article/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:content_article_change",
+    "pattern": "admin/content/article/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:content_article_changelist",
+    "pattern": "admin/content/article/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:content_article_delete",
+    "pattern": "admin/content/article/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:content_article_history",
+    "pattern": "admin/content/article/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:documents_document_add",
+    "pattern": "admin/documents/document/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:documents_document_change",
+    "pattern": "admin/documents/document/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:documents_document_changelist",
+    "pattern": "admin/documents/document/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:documents_document_delete",
+    "pattern": "admin/documents/document/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:documents_document_history",
+    "pattern": "admin/documents/document/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:documents_documentreviewrequest_add",
+    "pattern": "admin/documents/documentreviewrequest/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:documents_documentreviewrequest_change",
+    "pattern": "admin/documents/documentreviewrequest/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:documents_documentreviewrequest_changelist",
+    "pattern": "admin/documents/documentreviewrequest/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:documents_documentreviewrequest_delete",
+    "pattern": "admin/documents/documentreviewrequest/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:documents_documentreviewrequest_history",
+    "pattern": "admin/documents/documentreviewrequest/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.sites.index",
+    "name": "admin:index",
+    "pattern": "admin/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:jobs_externaljob_add",
+    "pattern": "admin/jobs/externaljob/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:jobs_externaljob_change",
+    "pattern": "admin/jobs/externaljob/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:jobs_externaljob_changelist",
+    "pattern": "admin/jobs/externaljob/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:jobs_externaljob_delete",
+    "pattern": "admin/jobs/externaljob/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:jobs_externaljob_history",
+    "pattern": "admin/jobs/externaljob/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:jobs_jobapplication_add",
+    "pattern": "admin/jobs/jobapplication/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:jobs_jobapplication_change",
+    "pattern": "admin/jobs/jobapplication/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:jobs_jobapplication_changelist",
+    "pattern": "admin/jobs/jobapplication/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:jobs_jobapplication_delete",
+    "pattern": "admin/jobs/jobapplication/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:jobs_jobapplication_history",
+    "pattern": "admin/jobs/jobapplication/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:jobs_jobmilestone_add",
+    "pattern": "admin/jobs/jobmilestone/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:jobs_jobmilestone_change",
+    "pattern": "admin/jobs/jobmilestone/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:jobs_jobmilestone_changelist",
+    "pattern": "admin/jobs/jobmilestone/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:jobs_jobmilestone_delete",
+    "pattern": "admin/jobs/jobmilestone/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:jobs_jobmilestone_history",
+    "pattern": "admin/jobs/jobmilestone/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:jobs_jobproposal_add",
+    "pattern": "admin/jobs/jobproposal/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:jobs_jobproposal_change",
+    "pattern": "admin/jobs/jobproposal/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:jobs_jobproposal_changelist",
+    "pattern": "admin/jobs/jobproposal/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:jobs_jobproposal_delete",
+    "pattern": "admin/jobs/jobproposal/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:jobs_jobproposal_history",
+    "pattern": "admin/jobs/jobproposal/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:jobs_jobrejection_add",
+    "pattern": "admin/jobs/jobrejection/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:jobs_jobrejection_change",
+    "pattern": "admin/jobs/jobrejection/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:jobs_jobrejection_changelist",
+    "pattern": "admin/jobs/jobrejection/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:jobs_jobrejection_delete",
+    "pattern": "admin/jobs/jobrejection/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:jobs_jobrejection_history",
+    "pattern": "admin/jobs/jobrejection/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:jobs_jobreview_add",
+    "pattern": "admin/jobs/jobreview/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:jobs_jobreview_change",
+    "pattern": "admin/jobs/jobreview/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:jobs_jobreview_changelist",
+    "pattern": "admin/jobs/jobreview/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:jobs_jobreview_delete",
+    "pattern": "admin/jobs/jobreview/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:jobs_jobreview_history",
+    "pattern": "admin/jobs/jobreview/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:jobs_legaljob_add",
+    "pattern": "admin/jobs/legaljob/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:jobs_legaljob_change",
+    "pattern": "admin/jobs/legaljob/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:jobs_legaljob_changelist",
+    "pattern": "admin/jobs/legaljob/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:jobs_legaljob_delete",
+    "pattern": "admin/jobs/legaljob/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:jobs_legaljob_history",
+    "pattern": "admin/jobs/legaljob/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:jobs_platformjob_add",
+    "pattern": "admin/jobs/platformjob/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:jobs_platformjob_change",
+    "pattern": "admin/jobs/platformjob/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:jobs_platformjob_changelist",
+    "pattern": "admin/jobs/platformjob/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:jobs_platformjob_delete",
+    "pattern": "admin/jobs/platformjob/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:jobs_platformjob_history",
+    "pattern": "admin/jobs/platformjob/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.sites.i18n_javascript",
+    "name": "admin:jsi18n",
+    "pattern": "admin/jsi18n/"
+  },
+  {
+    "callback": "django.contrib.admin.sites.login",
+    "name": "admin:login",
+    "pattern": "admin/login/"
+  },
+  {
+    "callback": "django.contrib.admin.sites.logout",
+    "name": "admin:logout",
+    "pattern": "admin/logout/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:marketplace_documenttemplate_add",
+    "pattern": "admin/marketplace/documenttemplate/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:marketplace_documenttemplate_change",
+    "pattern": "admin/marketplace/documenttemplate/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:marketplace_documenttemplate_changelist",
+    "pattern": "admin/marketplace/documenttemplate/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:marketplace_documenttemplate_delete",
+    "pattern": "admin/marketplace/documenttemplate/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:marketplace_documenttemplate_history",
+    "pattern": "admin/marketplace/documenttemplate/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:marketplace_templatepurchase_add",
+    "pattern": "admin/marketplace/templatepurchase/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:marketplace_templatepurchase_change",
+    "pattern": "admin/marketplace/templatepurchase/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:marketplace_templatepurchase_changelist",
+    "pattern": "admin/marketplace/templatepurchase/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:marketplace_templatepurchase_delete",
+    "pattern": "admin/marketplace/templatepurchase/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:marketplace_templatepurchase_history",
+    "pattern": "admin/marketplace/templatepurchase/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:messaging_message_add",
+    "pattern": "admin/messaging/message/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:messaging_message_change",
+    "pattern": "admin/messaging/message/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:messaging_message_changelist",
+    "pattern": "admin/messaging/message/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:messaging_message_delete",
+    "pattern": "admin/messaging/message/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:messaging_message_history",
+    "pattern": "admin/messaging/message/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:mfa_authenticator_add",
+    "pattern": "admin/mfa/authenticator/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:mfa_authenticator_change",
+    "pattern": "admin/mfa/authenticator/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:mfa_authenticator_changelist",
+    "pattern": "admin/mfa/authenticator/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:mfa_authenticator_delete",
+    "pattern": "admin/mfa/authenticator/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:mfa_authenticator_history",
+    "pattern": "admin/mfa/authenticator/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.sites.password_change",
+    "name": "admin:password_change",
+    "pattern": "admin/password_change/"
+  },
+  {
+    "callback": "django.contrib.admin.sites.password_change_done",
+    "name": "admin:password_change_done",
+    "pattern": "admin/password_change/done/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:payments_payment_add",
+    "pattern": "admin/payments/payment/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:payments_payment_change",
+    "pattern": "admin/payments/payment/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:payments_payment_changelist",
+    "pattern": "admin/payments/payment/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:payments_payment_delete",
+    "pattern": "admin/payments/payment/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:payments_payment_history",
+    "pattern": "admin/payments/payment/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:payments_payout_add",
+    "pattern": "admin/payments/payout/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:payments_payout_change",
+    "pattern": "admin/payments/payout/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:payments_payout_changelist",
+    "pattern": "admin/payments/payout/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:payments_payout_delete",
+    "pattern": "admin/payments/payout/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:payments_payout_history",
+    "pattern": "admin/payments/payout/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:payments_wallet_add",
+    "pattern": "admin/payments/wallet/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:payments_wallet_change",
+    "pattern": "admin/payments/wallet/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:payments_wallet_changelist",
+    "pattern": "admin/payments/wallet/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:payments_wallet_delete",
+    "pattern": "admin/payments/wallet/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:payments_wallet_history",
+    "pattern": "admin/payments/wallet/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:payments_wallettransaction_add",
+    "pattern": "admin/payments/wallettransaction/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:payments_wallettransaction_change",
+    "pattern": "admin/payments/wallettransaction/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:payments_wallettransaction_changelist",
+    "pattern": "admin/payments/wallettransaction/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:payments_wallettransaction_delete",
+    "pattern": "admin/payments/wallettransaction/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:payments_wallettransaction_history",
+    "pattern": "admin/payments/wallettransaction/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_clientrecommendation_add",
+    "pattern": "admin/profiles/clientrecommendation/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_clientrecommendation_change",
+    "pattern": "admin/profiles/clientrecommendation/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_clientrecommendation_changelist",
+    "pattern": "admin/profiles/clientrecommendation/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_clientrecommendation_delete",
+    "pattern": "admin/profiles/clientrecommendation/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_clientrecommendation_history",
+    "pattern": "admin/profiles/clientrecommendation/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_lawfirm_add",
+    "pattern": "admin/profiles/lawfirm/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_lawfirm_change",
+    "pattern": "admin/profiles/lawfirm/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_lawfirm_changelist",
+    "pattern": "admin/profiles/lawfirm/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_lawfirm_delete",
+    "pattern": "admin/profiles/lawfirm/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_lawfirm_history",
+    "pattern": "admin/profiles/lawfirm/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_lawfirmimage_add",
+    "pattern": "admin/profiles/lawfirmimage/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_lawfirmimage_change",
+    "pattern": "admin/profiles/lawfirmimage/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_lawfirmimage_changelist",
+    "pattern": "admin/profiles/lawfirmimage/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_lawfirmimage_delete",
+    "pattern": "admin/profiles/lawfirmimage/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_lawfirmimage_history",
+    "pattern": "admin/profiles/lawfirmimage/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_lawyerprofile_add",
+    "pattern": "admin/profiles/lawyerprofile/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_lawyerprofile_change",
+    "pattern": "admin/profiles/lawyerprofile/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_lawyerprofile_changelist",
+    "pattern": "admin/profiles/lawyerprofile/"
+  },
+  {
+    "callback": "profiles.admin.confirm_delete_ajax",
+    "name": "admin:profiles_lawyerprofile_confirm_delete_ajax",
+    "pattern": "admin/profiles/lawyerprofile/confirm-delete-ajax/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_lawyerprofile_delete",
+    "pattern": "admin/profiles/lawyerprofile/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_lawyerprofile_history",
+    "pattern": "admin/profiles/lawyerprofile/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_practicearea_add",
+    "pattern": "admin/profiles/practicearea/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_practicearea_change",
+    "pattern": "admin/profiles/practicearea/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_practicearea_changelist",
+    "pattern": "admin/profiles/practicearea/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_practicearea_delete",
+    "pattern": "admin/profiles/practicearea/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_practicearea_history",
+    "pattern": "admin/profiles/practicearea/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_profileview_add",
+    "pattern": "admin/profiles/profileview/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_profileview_change",
+    "pattern": "admin/profiles/profileview/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_profileview_changelist",
+    "pattern": "admin/profiles/profileview/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_profileview_delete",
+    "pattern": "admin/profiles/profileview/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_profileview_history",
+    "pattern": "admin/profiles/profileview/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_review_add",
+    "pattern": "admin/profiles/review/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_review_change",
+    "pattern": "admin/profiles/review/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_review_changelist",
+    "pattern": "admin/profiles/review/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_review_delete",
+    "pattern": "admin/profiles/review/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_review_history",
+    "pattern": "admin/profiles/review/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_savedlawyer_add",
+    "pattern": "admin/profiles/savedlawyer/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_savedlawyer_change",
+    "pattern": "admin/profiles/savedlawyer/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_savedlawyer_changelist",
+    "pattern": "admin/profiles/savedlawyer/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_savedlawyer_delete",
+    "pattern": "admin/profiles/savedlawyer/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_savedlawyer_history",
+    "pattern": "admin/profiles/savedlawyer/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_sponsorship_add",
+    "pattern": "admin/profiles/sponsorship/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_sponsorship_change",
+    "pattern": "admin/profiles/sponsorship/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_sponsorship_changelist",
+    "pattern": "admin/profiles/sponsorship/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_sponsorship_delete",
+    "pattern": "admin/profiles/sponsorship/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_sponsorship_history",
+    "pattern": "admin/profiles/sponsorship/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:profiles_testimonial_add",
+    "pattern": "admin/profiles/testimonial/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:profiles_testimonial_change",
+    "pattern": "admin/profiles/testimonial/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:profiles_testimonial_changelist",
+    "pattern": "admin/profiles/testimonial/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:profiles_testimonial_delete",
+    "pattern": "admin/profiles/testimonial/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:profiles_testimonial_history",
+    "pattern": "admin/profiles/testimonial/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:retainers_retainerplan_add",
+    "pattern": "admin/retainers/retainerplan/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:retainers_retainerplan_change",
+    "pattern": "admin/retainers/retainerplan/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:retainers_retainerplan_changelist",
+    "pattern": "admin/retainers/retainerplan/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:retainers_retainerplan_delete",
+    "pattern": "admin/retainers/retainerplan/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:retainers_retainerplan_history",
+    "pattern": "admin/retainers/retainerplan/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:retainers_retainersubscription_add",
+    "pattern": "admin/retainers/retainersubscription/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:retainers_retainersubscription_change",
+    "pattern": "admin/retainers/retainersubscription/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:retainers_retainersubscription_changelist",
+    "pattern": "admin/retainers/retainersubscription/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:retainers_retainersubscription_delete",
+    "pattern": "admin/retainers/retainersubscription/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:retainers_retainersubscription_history",
+    "pattern": "admin/retainers/retainersubscription/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:security_auditlog_add",
+    "pattern": "admin/security/auditlog/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:security_auditlog_change",
+    "pattern": "admin/security/auditlog/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:security_auditlog_changelist",
+    "pattern": "admin/security/auditlog/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:security_auditlog_delete",
+    "pattern": "admin/security/auditlog/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:security_auditlog_history",
+    "pattern": "admin/security/auditlog/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:security_blockedip_add",
+    "pattern": "admin/security/blockedip/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:security_blockedip_change",
+    "pattern": "admin/security/blockedip/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:security_blockedip_changelist",
+    "pattern": "admin/security/blockedip/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:security_blockedip_delete",
+    "pattern": "admin/security/blockedip/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:security_blockedip_history",
+    "pattern": "admin/security/blockedip/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:security_contenthash_add",
+    "pattern": "admin/security/contenthash/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:security_contenthash_change",
+    "pattern": "admin/security/contenthash/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:security_contenthash_changelist",
+    "pattern": "admin/security/contenthash/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:security_contenthash_delete",
+    "pattern": "admin/security/contenthash/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:security_contenthash_history",
+    "pattern": "admin/security/contenthash/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:security_panicalert_add",
+    "pattern": "admin/security/panicalert/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:security_panicalert_change",
+    "pattern": "admin/security/panicalert/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:security_panicalert_changelist",
+    "pattern": "admin/security/panicalert/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:security_panicalert_delete",
+    "pattern": "admin/security/panicalert/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:security_panicalert_history",
+    "pattern": "admin/security/panicalert/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:security_spamreport_add",
+    "pattern": "admin/security/spamreport/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:security_spamreport_change",
+    "pattern": "admin/security/spamreport/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:security_spamreport_changelist",
+    "pattern": "admin/security/spamreport/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:security_spamreport_delete",
+    "pattern": "admin/security/spamreport/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:security_spamreport_history",
+    "pattern": "admin/security/spamreport/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:security_userreport_add",
+    "pattern": "admin/security/userreport/add/"
+  },
+  {
+    "callback": "security.admin.change_view",
+    "name": "admin:security_userreport_change",
+    "pattern": "admin/security/userreport/<path:object_id>/change/"
+  },
+  {
+    "callback": "security.admin.changelist_view",
+    "name": "admin:security_userreport_changelist",
+    "pattern": "admin/security/userreport/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:security_userreport_delete",
+    "pattern": "admin/security/userreport/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:security_userreport_history",
+    "pattern": "admin/security/userreport/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:services_lawyerservice_add",
+    "pattern": "admin/services/lawyerservice/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:services_lawyerservice_change",
+    "pattern": "admin/services/lawyerservice/<path:object_id>/change/"
+  },
+  {
+    "callback": "services.admin.changelist_view",
+    "name": "admin:services_lawyerservice_changelist",
+    "pattern": "admin/services/lawyerservice/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:services_lawyerservice_delete",
+    "pattern": "admin/services/lawyerservice/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:services_lawyerservice_history",
+    "pattern": "admin/services/lawyerservice/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:services_service_add",
+    "pattern": "admin/services/service/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:services_service_change",
+    "pattern": "admin/services/service/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:services_service_changelist",
+    "pattern": "admin/services/service/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:services_service_delete",
+    "pattern": "admin/services/service/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:services_service_history",
+    "pattern": "admin/services/service/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:services_servicecategory_add",
+    "pattern": "admin/services/servicecategory/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:services_servicecategory_change",
+    "pattern": "admin/services/servicecategory/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:services_servicecategory_changelist",
+    "pattern": "admin/services/servicecategory/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:services_servicecategory_delete",
+    "pattern": "admin/services/servicecategory/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:services_servicecategory_history",
+    "pattern": "admin/services/servicecategory/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:services_serviceonboardingrequest_add",
+    "pattern": "admin/services/serviceonboardingrequest/add/"
+  },
+  {
+    "callback": "services.admin.approve_publish_view",
+    "name": "admin:services_serviceonboardingrequest_approve_publish",
+    "pattern": "admin/services/serviceonboardingrequest/<int:request_id>/approve-publish/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:services_serviceonboardingrequest_change",
+    "pattern": "admin/services/serviceonboardingrequest/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:services_serviceonboardingrequest_changelist",
+    "pattern": "admin/services/serviceonboardingrequest/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:services_serviceonboardingrequest_delete",
+    "pattern": "admin/services/serviceonboardingrequest/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:services_serviceonboardingrequest_history",
+    "pattern": "admin/services/serviceonboardingrequest/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:services_serviceprovideraccess_add",
+    "pattern": "admin/services/serviceprovideraccess/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:services_serviceprovideraccess_change",
+    "pattern": "admin/services/serviceprovideraccess/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:services_serviceprovideraccess_changelist",
+    "pattern": "admin/services/serviceprovideraccess/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:services_serviceprovideraccess_delete",
+    "pattern": "admin/services/serviceprovideraccess/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:services_serviceprovideraccess_history",
+    "pattern": "admin/services/serviceprovideraccess/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:sites_site_add",
+    "pattern": "admin/sites/site/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:sites_site_change",
+    "pattern": "admin/sites/site/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:sites_site_changelist",
+    "pattern": "admin/sites/site/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:sites_site_delete",
+    "pattern": "admin/sites/site/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:sites_site_history",
+    "pattern": "admin/sites/site/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:socialaccount_socialaccount_add",
+    "pattern": "admin/socialaccount/socialaccount/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:socialaccount_socialaccount_change",
+    "pattern": "admin/socialaccount/socialaccount/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:socialaccount_socialaccount_changelist",
+    "pattern": "admin/socialaccount/socialaccount/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:socialaccount_socialaccount_delete",
+    "pattern": "admin/socialaccount/socialaccount/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:socialaccount_socialaccount_history",
+    "pattern": "admin/socialaccount/socialaccount/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:socialaccount_socialapp_add",
+    "pattern": "admin/socialaccount/socialapp/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:socialaccount_socialapp_change",
+    "pattern": "admin/socialaccount/socialapp/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:socialaccount_socialapp_changelist",
+    "pattern": "admin/socialaccount/socialapp/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:socialaccount_socialapp_delete",
+    "pattern": "admin/socialaccount/socialapp/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:socialaccount_socialapp_history",
+    "pattern": "admin/socialaccount/socialapp/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:socialaccount_socialtoken_add",
+    "pattern": "admin/socialaccount/socialtoken/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:socialaccount_socialtoken_change",
+    "pattern": "admin/socialaccount/socialtoken/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:socialaccount_socialtoken_changelist",
+    "pattern": "admin/socialaccount/socialtoken/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:socialaccount_socialtoken_delete",
+    "pattern": "admin/socialaccount/socialtoken/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:socialaccount_socialtoken_history",
+    "pattern": "admin/socialaccount/socialtoken/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:users_badge_add",
+    "pattern": "admin/users/badge/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:users_badge_change",
+    "pattern": "admin/users/badge/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:users_badge_changelist",
+    "pattern": "admin/users/badge/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:users_badge_delete",
+    "pattern": "admin/users/badge/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:users_badge_history",
+    "pattern": "admin/users/badge/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.auth.admin.add_view",
+    "name": "admin:users_user_add",
+    "pattern": "admin/users/user/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:users_user_change",
+    "pattern": "admin/users/user/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:users_user_changelist",
+    "pattern": "admin/users/user/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:users_user_delete",
+    "pattern": "admin/users/user/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:users_user_history",
+    "pattern": "admin/users/user/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:users_userbadge_add",
+    "pattern": "admin/users/userbadge/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:users_userbadge_change",
+    "pattern": "admin/users/userbadge/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:users_userbadge_changelist",
+    "pattern": "admin/users/userbadge/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:users_userbadge_delete",
+    "pattern": "admin/users/userbadge/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:users_userbadge_history",
+    "pattern": "admin/users/userbadge/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.admin.options.add_view",
+    "name": "admin:users_usertrustlevel_add",
+    "pattern": "admin/users/usertrustlevel/add/"
+  },
+  {
+    "callback": "django.contrib.admin.options.change_view",
+    "name": "admin:users_usertrustlevel_change",
+    "pattern": "admin/users/usertrustlevel/<path:object_id>/change/"
+  },
+  {
+    "callback": "django.contrib.admin.options.changelist_view",
+    "name": "admin:users_usertrustlevel_changelist",
+    "pattern": "admin/users/usertrustlevel/"
+  },
+  {
+    "callback": "django.contrib.admin.options.delete_view",
+    "name": "admin:users_usertrustlevel_delete",
+    "pattern": "admin/users/usertrustlevel/<path:object_id>/delete/"
+  },
+  {
+    "callback": "django.contrib.admin.options.history_view",
+    "name": "admin:users_usertrustlevel_history",
+    "pattern": "admin/users/usertrustlevel/<path:object_id>/history/"
+  },
+  {
+    "callback": "django.contrib.contenttypes.views.shortcut",
+    "name": "admin:view_on_site",
+    "pattern": "admin/r/<path:content_type_id>/<path:object_id>/"
+  },
+  {
+    "callback": "admin_portal.views.admin_analytics_view",
+    "name": "admin_analytics",
+    "pattern": "portal/admin/analytics/"
+  },
+  {
+    "callback": "admin_portal.views.admin_appointments_view",
+    "name": "admin_appointments",
+    "pattern": "portal/admin/appointments/"
+  },
+  {
+    "callback": "admin_portal.views.admin_dashboard_view",
+    "name": "admin_dashboard",
+    "pattern": "portal/admin/"
+  },
+  {
+    "callback": "admin_portal.views.admin_lawfirms_view",
+    "name": "admin_lawfirms",
+    "pattern": "portal/admin/law-firms/"
+  },
+  {
+    "callback": "admin_portal.views.admin_login_view",
+    "name": "admin_login",
+    "pattern": "portal/admin/login/"
+  },
+  {
+    "callback": "admin_portal.views.admin_panic_alerts_view",
+    "name": "admin_panic_alerts",
+    "pattern": "portal/admin/alerts/"
+  },
+  {
+    "callback": "admin_portal.views.admin_payouts_view",
+    "name": "admin_payouts",
+    "pattern": "portal/admin/payouts/"
+  },
+  {
+    "callback": "admin_portal.views.admin_reports_view",
+    "name": "admin_reports",
+    "pattern": "portal/admin/reports/"
+  },
+  {
+    "callback": "admin_portal.views.admin_users_view",
+    "name": "admin_users",
+    "pattern": "portal/admin/users/"
+  },
+  {
+    "callback": "admin_portal.views.admin_verifications_view",
+    "name": "admin_verifications",
+    "pattern": "portal/admin/verifications/"
+  },
+  {
+    "callback": "bookings.views_appointments.advocate_accept_appointment_view",
+    "name": "advocate_accept_appointment",
+    "pattern": "appointments/<int:appointment_id>/accept-advocate/"
+  },
+  {
+    "callback": "content.views.advocate_agreement_view",
+    "name": "advocate_agreement",
+    "pattern": "legal/advocate-agreement/"
+  },
+  {
+    "callback": "profiles.views.dashboard.advocate_analytics_view",
+    "name": "advocate_analytics",
+    "pattern": "dashboard/analytics/"
+  },
+  {
+    "callback": "bookings.views_advocate.advocate_appointments_view",
+    "name": "advocate_appointments",
+    "pattern": "appointments/advocate/"
+  },
+  {
+    "callback": "bookings.views_appointments.advocate_cancel_appointment_view",
+    "name": "advocate_cancel_appointment",
+    "pattern": "appointments/<int:appointment_id>/cancel-advocate/"
+  },
+  {
+    "callback": "bookings.views_appointments.advocate_delete_appointment_view",
+    "name": "advocate_delete_appointment",
+    "pattern": "appointments/<int:appointment_id>/delete-advocate/"
+  },
+  {
+    "callback": "bookings.views_payments.advocate_earnings_view",
+    "name": "advocate_earnings",
+    "pattern": "advocate/earnings/"
+  },
+  {
+    "callback": "bookings.views_calendar_export.advocate_ical_feed",
+    "name": "advocate_ical_feed",
+    "pattern": "calendar/export.ics"
+  },
+  {
+    "callback": "accounts.views.auth.advocate_login_view",
+    "name": "advocate_login",
+    "pattern": "advocate/login/"
+  },
+  {
+    "callback": "accounts.views.onboarding.advocate_profile_setup_view",
+    "name": "advocate_profile_setup",
+    "pattern": "advocate/profile-setup/"
+  },
+  {
+    "callback": "accounts.views.auth.advocate_register_view",
+    "name": "advocate_register",
+    "pattern": "advocate/register/"
+  },
+  {
+    "callback": "marketplace.views.creator_asset_upload_view",
+    "name": "advocate_template_upload",
+    "pattern": "marketplace/upload/"
+  },
+  {
+    "callback": "profiles.views.directory.lawyer_directory_view",
+    "name": "advocates_directory",
+    "pattern": "advocates/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firms_directory_view",
+    "name": "agencies_directory",
+    "pattern": "agencies/directory/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firms_list_view",
+    "name": "agencies_list",
+    "pattern": "agencies/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firm_detail_view",
+    "name": "agency_detail",
+    "pattern": "agencies/<int:pk>/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firm_request_view",
+    "name": "agency_request",
+    "pattern": "agencies/request/"
+  },
+  {
+    "callback": "ai_assistant.views.chat_view",
+    "name": "ai_chat",
+    "pattern": "ai/chat/"
+  },
+  {
+    "callback": "ai_assistant.views.chat_api_view",
+    "name": "ai_chat_api",
+    "pattern": "web/ai/chat/"
+  },
+  {
+    "callback": "ai_assistant.views.chat_status_view",
+    "name": "ai_chat_status",
+    "pattern": "web/ai/chat/status/<uuid:session_id>/"
+  },
+  {
+    "callback": "documents.views.document_review_view",
+    "name": "ai_document_review",
+    "pattern": "ai/document-review/"
+  },
+  {
+    "callback": "documents.views.document_review_status",
+    "name": "ai_document_review_status",
+    "pattern": "ai/document-review/status/<int:request_id>/"
+  },
+  {
+    "callback": "api.views.api_docs_view",
+    "name": "api-docs",
+    "pattern": "api/v1/docs/"
+  },
+  {
+    "callback": "functools.partial",
+    "name": "api-v1:api-root",
+    "pattern": "api/v1/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:chat_status",
+    "pattern": "api/v1/ai/chat/<session_id>/status/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:chat_with_ai",
+    "pattern": "api/v1/ai/chat/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:create_booking",
+    "pattern": "api/v1/bookings/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:create_job",
+    "pattern": "api/v1/jobs/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:get_lawyer",
+    "pattern": "api/v1/lawyers/<int:lawyer_id>/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:get_me",
+    "pattern": "api/v1/auth/me/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:get_question",
+    "pattern": "api/v1/community/<int:question_id>/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:list_audit_log",
+    "pattern": "api/v1/audit/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:list_availability",
+    "pattern": "api/v1/bookings/availability/<lawyer_id>/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:list_bookings",
+    "pattern": "api/v1/bookings/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:list_jobs",
+    "pattern": "api/v1/jobs/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:list_lawyers",
+    "pattern": "api/v1/lawyers/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:list_messages",
+    "pattern": "api/v1/messages/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:list_notifications",
+    "pattern": "api/v1/notifications/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:list_questions",
+    "pattern": "api/v1/community/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:login",
+    "pattern": "api/v1/auth/login/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:login_legacy",
+    "pattern": "api/v1/auth/login/legacy/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:logout",
+    "pattern": "api/v1/auth/logout/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:mark_as_read",
+    "pattern": "api/v1/notifications/<int:notification_id>/read/"
+  },
+  {
+    "callback": "functools.partial",
+    "name": "api-v1:openapi-json",
+    "pattern": "api/v1/openapi.json"
+  },
+  {
+    "callback": "functools.partial",
+    "name": "api-v1:openapi-view",
+    "pattern": "api/v1/docs"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:refresh",
+    "pattern": "api/v1/auth/refresh/"
+  },
+  {
+    "callback": "ninja.operation.sync_view_wrapper",
+    "name": "api-v1:send_message",
+    "pattern": "api/v1/messages/send/"
+  },
+  {
+    "callback": "bookings.views_availability.api_available_slots",
+    "name": "api_available_slots",
+    "pattern": "web/lawyers/slots/"
+  },
+  {
+    "callback": "bookings.views_availability.delete_availability_slot_view",
+    "name": "api_delete_slot",
+    "pattern": "web/lawyers/slots/<int:slot_id>/delete/"
+  },
+  {
+    "callback": "jobs.views.listings.apply_job_view",
+    "name": "apply_job",
+    "pattern": "careers/apply/<int:job_id>/"
+  },
+  {
+    "callback": "bookings.views_appointments.appointment_detail_view",
+    "name": "appointment_detail",
+    "pattern": "appointments/<int:appointment_id>/detail/"
+  },
+  {
+    "callback": "content.views.article_detail_view",
+    "name": "article_detail",
+    "pattern": "articles/<slug:slug>/"
+  },
+  {
+    "callback": "content.views.article_list_view",
+    "name": "article_list",
+    "pattern": "articles/"
+  },
+  {
+    "callback": "community.views.ask_question_view",
+    "name": "ask_question",
+    "pattern": "questions/ask/"
+  },
+  {
+    "callback": "payments.views.asset_purchases.asset_purchase_callback",
+    "name": "asset_purchase_callback",
+    "pattern": "webhooks/mpesa/asset-purchase/"
+  },
+  {
+    "callback": "sitewide.views.pwa.assetlinks_view",
+    "name": "assetlinks",
+    "pattern": ".well-known/assetlinks.json"
+  },
+  {
+    "callback": "bookings.views_appointments.book_appointment_view",
+    "name": "book_appointment",
+    "pattern": "lawyers/<int:lawyer_id>/book/"
+  },
+  {
+    "callback": "bookings.views_appointments.book_appointment_view",
+    "name": "book_creator",
+    "pattern": "creators/<int:lawyer_id>/book/"
+  },
+  {
+    "callback": "content.views.booking_guide_view",
+    "name": "booking_guide",
+    "pattern": "info/booking-guide/"
+  },
+  {
+    "callback": "bookings.views_availability.calendar_view",
+    "name": "calendar",
+    "pattern": "appointments/calendar/"
+  },
+  {
+    "callback": "jobs.views.management.cancel_job_view",
+    "name": "cancel_job",
+    "pattern": "jobs/<int:job_id>/cancel/"
+  },
+  {
+    "callback": "jobs.views.listings.careers_view",
+    "name": "careers",
+    "pattern": "careers/"
+  },
+  {
+    "callback": "case_rooms.views.case_room_consulting_room_view",
+    "name": "case_room_consulting_room",
+    "pattern": "case-rooms/<int:room_id>/consulting/"
+  },
+  {
+    "callback": "case_rooms.views.case_room_detail_view",
+    "name": "case_room_detail",
+    "pattern": "case-rooms/<int:room_id>/"
+  },
+  {
+    "callback": "case_rooms.views.case_room_list_view",
+    "name": "case_room_list",
+    "pattern": "case-rooms/"
+  },
+  {
+    "callback": "case_rooms.views.case_room_offline_snapshot_view",
+    "name": "case_room_offline_snapshot",
+    "pattern": "case-rooms/<int:room_id>/offline-snapshot.json"
+  },
+  {
+    "callback": "case_rooms.views.case_room_pin_precedent_view",
+    "name": "case_room_pin_precedent",
+    "pattern": "case-rooms/<int:room_id>/precedents/pin/"
+  },
+  {
+    "callback": "case_rooms.views.case_room_search_precedents_view",
+    "name": "case_room_search_precedents",
+    "pattern": "case-rooms/<int:room_id>/precedents/search/"
+  },
+  {
+    "callback": "case_rooms.views.case_room_unpin_precedent_view",
+    "name": "case_room_unpin_precedent",
+    "pattern": "case-rooms/<int:room_id>/precedents/<int:precedent_id>/unpin/"
+  },
+  {
+    "callback": "bookings.views_appointments.checkout_view",
+    "name": "checkout",
+    "pattern": "appointments/<int:appointment_id>/checkout/"
+  },
+  {
+    "callback": "django_ckeditor_5.permissions._wrapped_view",
+    "name": "ck_editor_5_upload_file",
+    "pattern": "ckeditor5/image_upload/"
+  },
+  {
+    "callback": "bookings.views_appointments.client_appointments_view",
+    "name": "client_appointments",
+    "pattern": "appointments/client/"
+  },
+  {
+    "callback": "profiles.views.editing.client_edit_profile_view",
+    "name": "client_edit_profile",
+    "pattern": "dashboard/edit-profile/client/"
+  },
+  {
+    "callback": "accounts.views.auth.client_login_view",
+    "name": "client_login",
+    "pattern": "client/login/"
+  },
+  {
+    "callback": "content.views.client_protection_view",
+    "name": "client_protection",
+    "pattern": "legal/client-protection/"
+  },
+  {
+    "callback": "accounts.views.auth.client_register_view",
+    "name": "client_register",
+    "pattern": "client/register/"
+  },
+  {
+    "callback": "case_rooms.views.close_case_room_view",
+    "name": "close_case_room",
+    "pattern": "case-rooms/<int:room_id>/close/"
+  },
+  {
+    "callback": "case_rooms.views.close_case_room_view",
+    "name": "close_workroom",
+    "pattern": "workrooms/<int:room_id>/close/"
+  },
+  {
+    "callback": "jobs.views.management.complete_job_view",
+    "name": "complete_job",
+    "pattern": "jobs/<int:job_id>/complete/"
+  },
+  {
+    "callback": "accounts.views.auth.consultant_login_view",
+    "name": "consultant_login",
+    "pattern": "consultant/login/"
+  },
+  {
+    "callback": "accounts.views.onboarding.consultant_profile_setup_view",
+    "name": "consultant_profile_setup",
+    "pattern": "consultant/profile-setup/"
+  },
+  {
+    "callback": "accounts.views.auth.consultant_register_view",
+    "name": "consultant_register",
+    "pattern": "consultant/register/"
+  },
+  {
+    "callback": "messaging.views.conversation_view",
+    "name": "conversation",
+    "pattern": "messages/<int:user_id>/"
+  },
+  {
+    "callback": "case_rooms.views.create_case_room_view",
+    "name": "create_case_room",
+    "pattern": "case-rooms/create/"
+  },
+  {
+    "callback": "case_rooms.views.create_case_room_view",
+    "name": "create_workroom",
+    "pattern": "workrooms/create/"
+  },
+  {
+    "callback": "bookings.views_availability.api_available_slots",
+    "name": "creator_api_available_slots",
+    "pattern": "web/creators/slots/"
+  },
+  {
+    "callback": "bookings.views_availability.delete_availability_slot_view",
+    "name": "creator_api_delete_slot",
+    "pattern": "web/creators/slots/<int:slot_id>/delete/"
+  },
+  {
+    "callback": "marketplace.views.creator_asset_upload_view",
+    "name": "creator_asset_upload",
+    "pattern": "marketplace/upload/"
+  },
+  {
+    "callback": "profiles.views.detail.lawyer_detail_view",
+    "name": "creator_detail",
+    "pattern": "creators/<int:pk>/"
+  },
+  {
+    "callback": "accounts.views.auth.advocate_login_view",
+    "name": "creator_login",
+    "pattern": "creator/login/"
+  },
+  {
+    "callback": "accounts.views.onboarding.advocate_profile_setup_view",
+    "name": "creator_profile_setup",
+    "pattern": "creator/profile-setup/"
+  },
+  {
+    "callback": "accounts.views.auth.advocate_register_view",
+    "name": "creator_register",
+    "pattern": "creator/register/"
+  },
+  {
+    "callback": "retainers.views.retainer_plans_view",
+    "name": "creator_retainer_plans",
+    "pattern": "creators/<int:lawyer_id>/retainer/"
+  },
+  {
+    "callback": "profiles.views.detail.submit_recommendation_view",
+    "name": "creator_submit_recommendation",
+    "pattern": "creators/<int:pk>/recommend/"
+  },
+  {
+    "callback": "profiles.views.editing.toggle_save_lawyer_view",
+    "name": "creator_toggle_save",
+    "pattern": "creators/<int:pk>/toggle-save/"
+  },
+  {
+    "callback": "profiles.views.directory.lawyer_directory_view",
+    "name": "creators_directory",
+    "pattern": "creators/"
+  },
+  {
+    "callback": "community.views.daily_verdict_view",
+    "name": "daily_verdict",
+    "pattern": "daily-verdict/"
+  },
+  {
+    "callback": "profiles.views.dashboard.dashboard_view",
+    "name": "dashboard",
+    "pattern": "dashboard/"
+  },
+  {
+    "callback": "content.views.data_security_view",
+    "name": "data_security",
+    "pattern": "info/data-security/"
+  },
+  {
+    "callback": "community.views.decision_detail_view",
+    "name": "decision_detail",
+    "pattern": "wakili-hub/decision/"
+  },
+  {
+    "callback": "bookings.views_appointments.delete_appointment_view",
+    "name": "delete_appointment",
+    "pattern": "appointments/<int:appointment_id>/delete/"
+  },
+  {
+    "callback": "content.views.disclaimer_view",
+    "name": "disclaimer",
+    "pattern": "legal/disclaimer/"
+  },
+  {
+    "callback": "content.views.dispute_resolution_view",
+    "name": "dispute_resolution",
+    "pattern": "legal/dispute-resolution/"
+  },
+  {
+    "callback": "documents.views.document_delete_view",
+    "name": "document_delete",
+    "pattern": "secure/vault/<int:doc_id>/delete/"
+  },
+  {
+    "callback": "documents.views.document_detail_view",
+    "name": "document_detail",
+    "pattern": "secure/vault/<int:doc_id>/"
+  },
+  {
+    "callback": "documents.views.document_download_view",
+    "name": "document_download",
+    "pattern": "secure/vault/<int:doc_id>/download/"
+  },
+  {
+    "callback": "documents.views.document_list_view",
+    "name": "document_list",
+    "pattern": "secure/vault/"
+  },
+  {
+    "callback": "documents.views.document_rename_view",
+    "name": "document_rename",
+    "pattern": "secure/vault/<int:doc_id>/rename/"
+  },
+  {
+    "callback": "documents.views.document_share_view",
+    "name": "document_share",
+    "pattern": "secure/vault/<int:doc_id>/share/"
+  },
+  {
+    "callback": "documents.views.document_shared_view",
+    "name": "document_shared",
+    "pattern": "secure/vault/shared/<str:token>/"
+  },
+  {
+    "callback": "documents.views.document_shared_download_view",
+    "name": "document_shared_download",
+    "pattern": "secure/vault/shared/<str:token>/download/"
+  },
+  {
+    "callback": "documents.views.document_unshare_view",
+    "name": "document_unshare",
+    "pattern": "secure/vault/<int:doc_id>/share/revoke/"
+  },
+  {
+    "callback": "documents.views.document_upload_view",
+    "name": "document_upload",
+    "pattern": "secure/vault/upload/"
+  },
+  {
+    "callback": "jobs.views.management.edit_job_view",
+    "name": "edit_job",
+    "pattern": "jobs/<int:job_id>/edit/"
+  },
+  {
+    "callback": "profiles.views.editing.edit_profile_view",
+    "name": "edit_profile",
+    "pattern": "dashboard/edit-profile/"
+  },
+  {
+    "callback": "admin_portal.views.escrow_dashboard_view",
+    "name": "escrow_dashboard",
+    "pattern": "portal/admin/escrow/"
+  },
+  {
+    "callback": "admin_portal.views.escrow_milestone_action_view",
+    "name": "escrow_milestone_action",
+    "pattern": "portal/admin/escrow/milestone-action/"
+  },
+  {
+    "callback": "profiles.views.firm.firm_assign_case_view",
+    "name": "firm_assign_case",
+    "pattern": "dashboard/firm/assign/"
+  },
+  {
+    "callback": "profiles.views.firm.firm_dashboard_view",
+    "name": "firm_dashboard",
+    "pattern": "dashboard/firm/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firms_list_view",
+    "name": "firm_list",
+    "pattern": "agencies/"
+  },
+  {
+    "callback": "profiles.views.firm.firm_manage_profile_view",
+    "name": "firm_manage_profile",
+    "pattern": "dashboard/firm/profile/"
+  },
+  {
+    "callback": "payments.views.escrow.fund_milestone_view",
+    "name": "fund_milestone",
+    "pattern": "milestones/<int:milestone_id>/fund/"
+  },
+  {
+    "callback": "community.views.get_legal_updates",
+    "name": "get_legal_updates",
+    "pattern": "web/legal-updates/"
+  },
+  {
+    "callback": "community.views.get_new_jobs_count",
+    "name": "get_new_jobs_count",
+    "pattern": "web/jobs/count/"
+  },
+  {
+    "callback": "community.views.get_notifications",
+    "name": "get_notifications",
+    "pattern": "web/notifications/"
+  },
+  {
+    "callback": "community.views.get_notifications_badge",
+    "name": "get_notifications_badge",
+    "pattern": "web/notifications/badge/"
+  },
+  {
+    "callback": "community.views.get_notifications",
+    "name": "get_unread_notifications",
+    "pattern": "web/notifications/unread/"
+  },
+  {
+    "callback": "profiles.views.detail.get_user_card_view",
+    "name": "get_user_card",
+    "pattern": "web/user-card/<str:username>/"
+  },
+  {
+    "callback": "community.views.get_user_status",
+    "name": "get_user_status",
+    "pattern": "web/user/status/"
+  },
+  {
+    "callback": "allauth.socialaccount.providers.oauth2.views.view",
+    "name": "google_callback",
+    "pattern": "accounts/google/login/callback/"
+  },
+  {
+    "callback": "allauth.socialaccount.providers.oauth2.views.view",
+    "name": "google_callback",
+    "pattern": "accounts/google/login/callback/"
+  },
+  {
+    "callback": "allauth.socialaccount.providers.oauth2.views.view",
+    "name": "google_login",
+    "pattern": "accounts/google/login/"
+  },
+  {
+    "callback": "allauth.socialaccount.providers.oauth2.views.view",
+    "name": "google_login",
+    "pattern": "accounts/google/login/"
+  },
+  {
+    "callback": "allauth.socialaccount.providers.google.views.view",
+    "name": "google_login_by_token",
+    "pattern": "accounts/google/login/token/"
+  },
+  {
+    "callback": "allauth.socialaccount.providers.google.views.view",
+    "name": "google_login_by_token",
+    "pattern": "accounts/google/login/token/"
+  },
+  {
+    "callback": "sitewide.views.health.health_check_view",
+    "name": "health_check",
+    "pattern": "health/"
+  },
+  {
+    "callback": "sitewide.views.general.home_view",
+    "name": "home",
+    "pattern": ""
+  },
+  {
+    "callback": "content.views.how_payments_work_view",
+    "name": "how_payments_work",
+    "pattern": "info/how-payments-work/"
+  },
+  {
+    "callback": "messaging.views.inbox_view",
+    "name": "inbox",
+    "pattern": "messages/"
+  },
+  {
+    "callback": "payments.views.sponsorship.initiate_sponsorship_view",
+    "name": "initiate_sponsorship",
+    "pattern": "advocate/promote/pay/"
+  },
+  {
+    "callback": "jobs.views.listings.job_detail_view",
+    "name": "job_detail",
+    "pattern": "jobs/<int:job_id>/"
+  },
+  {
+    "callback": "payments.views.escrow.job_milestones_view",
+    "name": "job_milestones",
+    "pattern": "jobs/<int:job_id>/milestones/"
+  },
+  {
+    "callback": "jobs.views.listings.jobs_list_view",
+    "name": "jobs_list",
+    "pattern": "jobs/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firm_detail_view",
+    "name": "law_firm_detail",
+    "pattern": "agencies/<int:pk>/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firm_request_view",
+    "name": "law_firm_request",
+    "pattern": "agencies/request/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firms_directory_view",
+    "name": "law_firms_directory",
+    "pattern": "agencies/directory/"
+  },
+  {
+    "callback": "profiles.views.directory.law_firms_list_view",
+    "name": "law_firms_list",
+    "pattern": "agencies/"
+  },
+  {
+    "callback": "profiles.views.detail.lawyer_detail_view",
+    "name": "lawyer_detail",
+    "pattern": "lawyers/<int:pk>/"
+  },
+  {
+    "callback": "profiles.views.directory.lawyer_directory_view",
+    "name": "lawyer_directory",
+    "pattern": "lawyers/"
+  },
+  {
+    "callback": "community.views.leaderboard_view",
+    "name": "leaderboard",
+    "pattern": "daily-verdict/leaderboard/"
+  },
+  {
+    "callback": "content.views.legal_faq_view",
+    "name": "legal_faq",
+    "pattern": "legal/faq/"
+  },
+  {
+    "callback": "jobs.views.listings.jobs_list_view",
+    "name": "legal_jobs",
+    "pattern": "jobs/"
+  },
+  {
+    "callback": "accounts.views.auth.logout_view",
+    "name": "logout",
+    "pattern": "logout/"
+  },
+  {
+    "callback": "bookings.views_availability.manage_availability_view",
+    "name": "manage_availability",
+    "pattern": "advocate/availability/"
+  },
+  {
+    "callback": "jobs.views.proposals.manage_proposal_view",
+    "name": "manage_proposal",
+    "pattern": "proposals/<int:proposal_id>/<str:action>/"
+  },
+  {
+    "callback": "retainers.views.advocate_manage_retainer_plans_view",
+    "name": "manage_retainer_plans",
+    "pattern": "advocate/retainer/manage/"
+  },
+  {
+    "callback": "services.views.manage_services_view",
+    "name": "manage_services",
+    "pattern": "services/manage/"
+  },
+  {
+    "callback": "sitewide.views.pwa.manifest_view",
+    "name": "manifest",
+    "pattern": "manifest.json"
+  },
+  {
+    "callback": "community.views.mark_all_notifications_read_view",
+    "name": "mark_all_notifications_read",
+    "pattern": "notifications/mark-all-read/"
+  },
+  {
+    "callback": "community.views.mark_all_notifications_read_view",
+    "name": "mark_all_notifications_read",
+    "pattern": "web/notifications/mark-all-read/"
+  },
+  {
+    "callback": "bookings.views_advocate.mark_appointment_complete_view",
+    "name": "mark_appointment_complete",
+    "pattern": "appointments/<int:appointment_id>/complete/"
+  },
+  {
+    "callback": "community.views.mark_notification_read_view",
+    "name": "mark_notification_read",
+    "pattern": "notifications/<int:pk>/read/"
+  },
+  {
+    "callback": "allauth.mfa.totp.views.view",
+    "name": "mfa_activate_totp",
+    "pattern": "accounts/2fa/totp/activate/"
+  },
+  {
+    "callback": "allauth.mfa.base.views.view",
+    "name": "mfa_authenticate",
+    "pattern": "accounts/2fa/authenticate/"
+  },
+  {
+    "callback": "allauth.mfa.totp.views.view",
+    "name": "mfa_deactivate_totp",
+    "pattern": "accounts/2fa/totp/deactivate/"
+  },
+  {
+    "callback": "allauth.mfa.recovery_codes.views.view",
+    "name": "mfa_download_recovery_codes",
+    "pattern": "accounts/2fa/recovery-codes/download/"
+  },
+  {
+    "callback": "allauth.mfa.recovery_codes.views.view",
+    "name": "mfa_generate_recovery_codes",
+    "pattern": "accounts/2fa/recovery-codes/generate/"
+  },
+  {
+    "callback": "allauth.mfa.base.views.view",
+    "name": "mfa_index",
+    "pattern": "accounts/2fa/"
+  },
+  {
+    "callback": "allauth.mfa.base.views.view",
+    "name": "mfa_reauthenticate",
+    "pattern": "accounts/2fa/reauthenticate/"
+  },
+  {
+    "callback": "allauth.mfa.recovery_codes.views.view",
+    "name": "mfa_view_recovery_codes",
+    "pattern": "accounts/2fa/recovery-codes/"
+  },
+  {
+    "callback": "allauth.socialaccount.providers.oauth2.views.view",
+    "name": "microsoft_callback",
+    "pattern": "accounts/microsoft/login/callback/"
+  },
+  {
+    "callback": "allauth.socialaccount.providers.oauth2.views.view",
+    "name": "microsoft_login",
+    "pattern": "accounts/microsoft/login/"
+  },
+  {
+    "callback": "jobs.views.proposals.my_proposals_view",
+    "name": "my_proposals",
+    "pattern": "my-proposals/"
+  },
+  {
+    "callback": "retainers.views.my_retainers_view",
+    "name": "my_retainers",
+    "pattern": "dashboard/my-retainers/"
+  },
+  {
+    "callback": "marketplace.views.my_template_library_view",
+    "name": "my_template_library",
+    "pattern": "marketplace/library/"
+  },
+  {
+    "callback": "community.views.notifications_view",
+    "name": "notifications",
+    "pattern": "notifications/"
+  },
+  {
+    "callback": "sitewide.views.pwa.offline_view",
+    "name": "offline",
+    "pattern": "offline/"
+  },
+  {
+    "callback": "accounts.views.password_reset.password_reset_request_view",
+    "name": "password_reset",
+    "pattern": "password-reset/"
+  },
+  {
+    "callback": "accounts.views.password_reset.password_reset_complete_view",
+    "name": "password_reset_complete",
+    "pattern": "password-reset/complete/"
+  },
+  {
+    "callback": "accounts.views.password_reset.password_reset_confirm_view",
+    "name": "password_reset_confirm",
+    "pattern": "password-reset/confirm/<uidb64>/<token>/"
+  },
+  {
+    "callback": "accounts.views.password_reset.password_reset_done_view",
+    "name": "password_reset_done",
+    "pattern": "password-reset/done/"
+  },
+  {
+    "callback": "bookings.views_payments.payment_callback_view",
+    "name": "payment_callback",
+    "pattern": "webhooks/mpesa/appointment/"
+  },
+  {
+    "callback": "payments.views.wallet.payment_history_view",
+    "name": "payment_history",
+    "pattern": "payments/history/"
+  },
+  {
+    "callback": "content.views.payout_guide_view",
+    "name": "payout_guide",
+    "pattern": "info/payout-guide/"
+  },
+  {
+    "callback": "jobs.views.management.post_job_view",
+    "name": "post_job",
+    "pattern": "jobs/post/"
+  },
+  {
+    "callback": "jobs.views.management.post_job_view",
+    "name": "post_project",
+    "pattern": "projects/post/"
+  },
+  {
+    "callback": "content.views.privacy_view",
+    "name": "privacy_policy",
+    "pattern": "legal/privacy/"
+  },
+  {
+    "callback": "jobs.views.listings.job_detail_view",
+    "name": "project_detail",
+    "pattern": "projects/<int:job_id>/"
+  },
+  {
+    "callback": "jobs.views.proposals.submit_proposal_view",
+    "name": "project_submit_proposal",
+    "pattern": "projects/<int:job_id>/propose/"
+  },
+  {
+    "callback": "jobs.views.listings.jobs_list_view",
+    "name": "projects_list",
+    "pattern": "projects/"
+  },
+  {
+    "callback": "payments.views.sponsorship.promote_profile_view",
+    "name": "promote_profile",
+    "pattern": "advocate/promote/"
+  },
+  {
+    "callback": "security.protected_media.protected_lawyers_media_view",
+    "name": "protected_lawyers_media",
+    "pattern": "media/lawyers/documents/<path:path>"
+  },
+  {
+    "callback": "security.protected_media.protected_reports_media_view",
+    "name": "protected_reports_media",
+    "pattern": "media/reports/<path:path>"
+  },
+  {
+    "callback": "profiles.views.detail.public_profile_view",
+    "name": "public_profile",
+    "pattern": "profile/<str:username>/"
+  },
+  {
+    "callback": "community.views.questions_list_view",
+    "name": "qa_home",
+    "pattern": "qa/"
+  },
+  {
+    "callback": "community.views.question_detail_view",
+    "name": "question_detail",
+    "pattern": "questions/<int:pk>/"
+  },
+  {
+    "callback": "community.views.questions_list_view",
+    "name": "questions_list",
+    "pattern": "questions/"
+  },
+  {
+    "callback": "sitewide.views.health.readiness_check_view",
+    "name": "readiness_check",
+    "pattern": "ready/"
+  },
+  {
+    "callback": "jobs.views.proposals.reject_job_view",
+    "name": "reject_job",
+    "pattern": "jobs/<int:job_id>/reject/"
+  },
+  {
+    "callback": "payments.views.escrow.release_funds_view",
+    "name": "release_funds",
+    "pattern": "milestones/<int:milestone_id>/release/"
+  },
+  {
+    "callback": "security.views.report_user_view",
+    "name": "report_user",
+    "pattern": "report/user/<int:user_id>/"
+  },
+  {
+    "callback": "community.views.repost_question_api",
+    "name": "repost_question",
+    "pattern": "questions/<int:pk>/spread/"
+  },
+  {
+    "callback": "bookings.views_payments.request_payout_view",
+    "name": "request_payout",
+    "pattern": "advocate/payout/request/"
+  },
+  {
+    "callback": "payments.views.escrow.request_release_view",
+    "name": "request_release",
+    "pattern": "milestones/<int:milestone_id>/request-release/"
+  },
+  {
+    "callback": "bookings.views_appointments.reschedule_appointment_view",
+    "name": "reschedule_appointment",
+    "pattern": "appointments/<int:appointment_id>/reschedule/"
+  },
+  {
+    "callback": "accounts.views.verification.resend_verification_view",
+    "name": "resend_verification",
+    "pattern": "resend-verification/"
+  },
+  {
+    "callback": "retainers.views.retainer_plans_view",
+    "name": "retainer_plans",
+    "pattern": "lawyers/<int:lawyer_id>/retainer/"
+  },
+  {
+    "callback": "jobs.views.management.review_job_view",
+    "name": "review_job",
+    "pattern": "jobs/<int:job_id>/review/"
+  },
+  {
+    "callback": "content.views.robots_view",
+    "name": "robots_txt",
+    "pattern": "robots.txt"
+  },
+  {
+    "callback": "community.feeds.LatestQuestionsFeed",
+    "name": "rss_feed",
+    "pattern": "feed/rss/"
+  },
+  {
+    "callback": "profiles.views.editing.saved_lawyers_view",
+    "name": "saved_creators",
+    "pattern": "dashboard/saved-creators/"
+  },
+  {
+    "callback": "profiles.views.editing.saved_lawyers_view",
+    "name": "saved_lawyers",
+    "pattern": "dashboard/saved-lawyers/"
+  },
+  {
+    "callback": "messaging.views.send_message_view",
+    "name": "send_message",
+    "pattern": "messages/<int:user_id>/send/"
+  },
+  {
+    "callback": "services.views.service_detail_view",
+    "name": "service_detail",
+    "pattern": "services/<slug:slug>/"
+  },
+  {
+    "callback": "sitewide.views.pwa.service_worker_view",
+    "name": "service_worker",
+    "pattern": "sw.js"
+  },
+  {
+    "callback": "services.views.services_index_view",
+    "name": "services",
+    "pattern": "services/"
+  },
+  {
+    "callback": "sitewide.views.diagnostic.simple_test_view",
+    "name": "simple_test",
+    "pattern": "diagnostic/simple-test/"
+  },
+  {
+    "callback": "bookings.views_payments.simulate_callback_view",
+    "name": "simulate_callback",
+    "pattern": "dev/simulate-callback/"
+  },
+  {
+    "callback": "content.views.sitemap_view",
+    "name": "sitemap_xml",
+    "pattern": "sitemap.xml"
+  },
+  {
+    "callback": "community.views.wakili_hub_view",
+    "name": "skill_hub",
+    "pattern": "skill-hub/"
+  },
+  {
+    "callback": "community.views.wakili_hub_like_counts_view",
+    "name": "skill_hub_like_counts",
+    "pattern": "web/skill-hub/like-counts/"
+  },
+  {
+    "callback": "community.views.wakili_hub_post_partial_view",
+    "name": "skill_hub_post_partial",
+    "pattern": "web/skill-hub/posts/<int:pk>/"
+  },
+  {
+    "callback": "community.views.get_legal_updates",
+    "name": "skill_hub_updates",
+    "pattern": "web/skill-hub/updates/"
+  },
+  {
+    "callback": "allauth.socialaccount.views.view",
+    "name": "socialaccount_connections",
+    "pattern": "accounts/3rdparty/"
+  },
+  {
+    "callback": "allauth.socialaccount.views.view",
+    "name": "socialaccount_login_cancelled",
+    "pattern": "accounts/3rdparty/login/cancelled/"
+  },
+  {
+    "callback": "allauth.socialaccount.views.view",
+    "name": "socialaccount_login_error",
+    "pattern": "accounts/3rdparty/login/error/"
+  },
+  {
+    "callback": "allauth.socialaccount.views.view",
+    "name": "socialaccount_signup",
+    "pattern": "accounts/3rdparty/signup/"
+  },
+  {
+    "callback": "payments.views.sponsorship.sponsorship_callback_view",
+    "name": "sponsorship_callback",
+    "pattern": "webhooks/mpesa/sponsorship/"
+  },
+  {
+    "callback": "jobs.views.proposals.submit_proposal_view",
+    "name": "submit_proposal",
+    "pattern": "jobs/<int:job_id>/propose/"
+  },
+  {
+    "callback": "profiles.views.detail.submit_recommendation_view",
+    "name": "submit_recommendation",
+    "pattern": "lawyers/<int:pk>/recommend/"
+  },
+  {
+    "callback": "bookings.views_appointments.submit_review_view",
+    "name": "submit_review",
+    "pattern": "appointments/<int:appointment_id>/review/"
+  },
+  {
+    "callback": "community.views.submit_verdict_view",
+    "name": "submit_verdict",
+    "pattern": "daily-verdict/<int:trivia_id>/submit/"
+  },
+  {
+    "callback": "retainers.views.subscribe_retainer_view",
+    "name": "subscribe_retainer",
+    "pattern": "retainer/<int:plan_id>/subscribe/"
+  },
+  {
+    "callback": "marketplace.views.template_detail_view",
+    "name": "template_detail",
+    "pattern": "marketplace/<int:pk>/"
+  },
+  {
+    "callback": "marketplace.views.template_download_view",
+    "name": "template_download",
+    "pattern": "marketplace/<int:pk>/download/"
+  },
+  {
+    "callback": "marketplace.views.template_list_view",
+    "name": "template_list",
+    "pattern": "marketplace/"
+  },
+  {
+    "callback": "marketplace.views.template_purchase_view",
+    "name": "template_purchase",
+    "pattern": "marketplace/<int:pk>/purchase/"
+  },
+  {
+    "callback": "sitewide.views.diagnostic.template_test_view",
+    "name": "template_test",
+    "pattern": "diagnostic/template-test/"
+  },
+  {
+    "callback": "content.views.terms_view",
+    "name": "terms_of_service",
+    "pattern": "legal/terms/"
+  },
+  {
+    "callback": "django.views.generic.base.view",
+    "name": "test_404",
+    "pattern": "test/404/"
+  },
+  {
+    "callback": "django.views.generic.base.view",
+    "name": "test_500",
+    "pattern": "test/500/"
+  },
+  {
+    "callback": "community.views.toggle_question_upvote",
+    "name": "toggle_question_upvote",
+    "pattern": "questions/<int:pk>/upvote/"
+  },
+  {
+    "callback": "profiles.views.editing.toggle_save_lawyer_view",
+    "name": "toggle_save_lawyer",
+    "pattern": "lawyers/<int:pk>/toggle-save/"
+  },
+  {
+    "callback": "community.views.toggle_save_question_view",
+    "name": "toggle_save_question",
+    "pattern": "questions/<int:pk>/save/"
+  },
+  {
+    "callback": "security.views.trigger_panic_button",
+    "name": "trigger_panic",
+    "pattern": "portal/lawyer/panic/"
+  },
+  {
+    "callback": "community.views.upvote_answer_view",
+    "name": "upvote_answer",
+    "pattern": "answers/<int:pk>/upvote/"
+  },
+  {
+    "callback": "content.views.verification_process_view",
+    "name": "verification_process",
+    "pattern": "verification-process/"
+  },
+  {
+    "callback": "accounts.views.verification.verify_email_view",
+    "name": "verify_email",
+    "pattern": "verify-email/<str:token>/"
+  },
+  {
+    "callback": "bookings.views_appointments.video_call_view",
+    "name": "video_call",
+    "pattern": "appointments/<int:appointment_id>/join/"
+  },
+  {
+    "callback": "community.views.wakili_hub_view",
+    "name": "wakili_hub",
+    "pattern": "wakili-hub/"
+  },
+  {
+    "callback": "community.views.wakili_hub_like_counts_view",
+    "name": "wakili_hub_like_counts",
+    "pattern": "web/wakili-hub/like-counts/"
+  },
+  {
+    "callback": "community.views.wakili_hub_post_partial_view",
+    "name": "wakili_hub_post_partial",
+    "pattern": "web/wakili-hub/posts/<int:pk>/"
+  },
+  {
+    "callback": "payments.views.wallet.wallet_view",
+    "name": "wallet",
+    "pattern": "dashboard/wallet/"
+  },
+  {
+    "callback": "jobs.views.proposals.withdraw_proposal_view",
+    "name": "withdraw_proposal",
+    "pattern": "proposals/<int:proposal_id>/withdraw/"
+  },
+  {
+    "callback": "case_rooms.views.case_room_detail_view",
+    "name": "workroom_detail",
+    "pattern": "workrooms/<int:room_id>/"
+  },
+  {
+    "callback": "case_rooms.views.case_room_list_view",
+    "name": "workroom_list",
+    "pattern": "workrooms/"
+  }
+]

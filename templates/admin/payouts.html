@@ -1,0 +1,67 @@
+{% extends 'admin/base_admin.html' %}
+{% load humanize %}
+
+{% block header %}Manage Payouts{% endblock %}
+
+{% block content %}
+<div class="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="text-gray-400 text-xs uppercase bg-gray-750 border-b border-gray-700">
+                    <th class="px-6 py-3 font-medium">Creator</th>
+                    <th class="px-6 py-3 font-medium">Amount</th>
+                    <th class="px-6 py-3 font-medium">M-Pesa Number</th>
+                    <th class="px-6 py-3 font-medium">Status</th>
+                    <th class="px-6 py-3 font-medium">Date</th>
+                    <th class="px-6 py-3 font-medium text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-700">
+                {% for payout in payouts %}
+                <tr class="hover:bg-gray-750/50">
+                    <td class="px-6 py-4">
+                        <div class="font-medium text-white">{{ payout.creator.user.get_full_name }}</div>
+                        <div class="text-xs text-blue-400">@{{ payout.creator.user.username }}</div>
+                    </td>
+                    <td class="px-6 py-4 font-mono text-white">
+                        KES {{ payout.amount|intcomma }}
+                    </td>
+                    <td class="px-6 py-4 text-gray-300">
+                        {{ payout.mpesa_number }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if payout.status == 'PENDING' %}
+                        <span class="px-2 py-1 bg-yellow-900/50 text-yellow-500 rounded-full text-xs font-medium">Pending</span>
+                        {% elif payout.status == 'PROCESSED' %}
+                        <span class="px-2 py-1 bg-green-900/50 text-green-500 rounded-full text-xs font-medium">Processed</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-red-900/50 text-red-500 rounded-full text-xs font-medium">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-400">
+                        {{ payout.created_at|date:"M d, H:i" }}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        {% if payout.status == 'PENDING' %}
+                        <form method="POST" class="inline-flex gap-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="payout_id" value="{{ payout.id }}">
+                            <button type="submit" name="action" value="approve" class="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded text-xs transition-colors" onclick="return confirm('Approve this payout? This action cannot be undone.')">
+                                Approve
+                            </button>
+                            <button type="submit" name="action" value="reject" class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs transition-colors" onclick="return confirm('Reject this payout?')">
+                                Reject
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="text-gray-600 text-xs">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

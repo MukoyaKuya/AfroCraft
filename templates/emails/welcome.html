@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #0A66C2; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+        .button { display: inline-block; padding: 10px 20px; background-color: #0A66C2; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Hello, Karibu Ujuzi.Space!</h1>
+        </div>
+        <div class="content">
+            <p>Hi {{ user.first_name }},</p>
+            <p>Thank you for joining Ujuzi.Space. We're excited to have you on board.</p>
+            <p>You can now browse our directory of top-rated digital creators, join discussions on SkillHub, and book sessions.</p>
+            <p style="text-align: center; margin-top: 30px;">
+                <a href="{{ site_url|default:'https://ujuzi.space' }}/client/login/" class="button">Login to your Account</a>
+            </p>
+        </div>
+        <div class="footer">
+            <p>&copy; 2026 Ujuzi.Space. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

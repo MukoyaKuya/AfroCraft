@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load media_filters %}
+
+{% block title %}Appointment Details | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-3 md:py-4">
+    <!-- Back Link -->
+    <a href="{% if is_client %}{% url 'client_appointments' %}{% else %}{% url 'creator_appointments' %}{% endif %}" class="inline-flex items-center gap-2 text-gray-500 hover:text-gray-900 text-sm mb-3 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Back to appointments
+    </a>
+
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-[0_16px_42px_rgba(10,102,194,0.08)] overflow-hidden">
+        <!-- Header -->
+        <div class="px-5 py-4 bg-gradient-to-r from-[#0A66C2] to-[#084f96] text-white flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-blue-100">Appointment #{{ appointment.id }}</p>
+                <h1 class="mt-0.5 text-xl font-extrabold tracking-tight">Appointment Details</h1>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase shadow-sm
+                {% if appointment.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                {% elif appointment.status == 'CONFIRMED' %}bg-green-100 text-green-800
+                {% elif appointment.status == 'COMPLETED' %}bg-blue-100 text-blue-800
+                {% elif appointment.status == 'CANCELLED' %}bg-red-100 text-red-800
+                {% endif %}">
+                {{ appointment.get_status_display }}
+            </span>
+        </div>
+
+        <div class="p-4 space-y-3">
+            <!-- Participants -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                    <p class="text-[10px] text-slate-500 font-extrabold uppercase tracking-wide mb-2">Client</p>
+                    <div class="flex items-center gap-3">
+                        <img src="{{ appointment.client|profile_image_or_default }}"
+                             alt="{{ appointment.client.get_full_name|default:appointment.client.username }}"
+                             class="w-10 h-10 rounded-xl object-cover border border-gray-200">
+                        <div class="min-w-0">
+                            <p class="font-extrabold text-gray-900 truncate">{{ appointment.client.get_full_name|default:appointment.client.username }}</p>
+                            <p class="text-sm text-gray-500">{{ appointment.client.email }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                    <p class="text-[10px] text-slate-500 font-extrabold uppercase tracking-wide mb-2">Creator</p>
+                    <div class="flex items-center gap-3">
+                        <img src="{{ appointment.creator.user|profile_image_or_default }}" class="w-10 h-10 rounded-xl object-cover border border-gray-200">
+                        <div class="min-w-0">
+                            <p class="font-extrabold text-gray-900 truncate">{{ appointment.creator.user.get_full_name|default:appointment.creator.user.username }}</p>
+                            <p class="text-sm text-gray-500">{{ appointment.creator.get_skill_category_display }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Date</p>
+                        <p class="mt-1 font-extrabold text-gray-900">{{ appointment.date|date:"D, M j, Y" }}</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Session</p>
+                        <p class="mt-1 font-extrabold text-gray-900">{{ appointment.time|time:"g:i A" }}</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Duration</p>
+                        <p class="mt-1 font-extrabold text-gray-900">30 Minutes</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Booked at</p>
+                        <p class="mt-1 font-extrabold text-gray-900">{{ appointment.created_at|date:"M j, Y" }}</p>
+                        <p class="text-sm font-bold text-slate-500">{{ appointment.created_at|date:"g:i A" }}</p>
+                    </div>
+            </div>
+
+            <!-- Message -->
+            {% if appointment.message %}
+            <div>
+                <p class="text-[10px] text-slate-500 font-extrabold uppercase tracking-wide mb-1">Client Message</p>
+                <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-gray-800 text-sm italic shadow-sm">
+                    "{{ appointment.message }}"
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Meeting Links -->
+            {% if appointment.meeting_link and appointment.status == 'CONFIRMED' %}
+            <div>
+                <p class="text-[10px] text-slate-500 font-extrabold uppercase tracking-wide mb-2">Meeting Links</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <a href="{{ appointment.meeting_link }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-700">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        Join Video Call
+                    </a>
+
+                    {% with creator_whatsapp=appointment.creator.phone|phone_to_whatsapp %}
+                    <a href="{% if creator_whatsapp %}https://web.whatsapp.com/send?phone={{ creator_whatsapp }}&text=Hello%2C%20I%20am%20joining%20our%20Ujuzi.Space%20appointment%20for%20{{ appointment.date|date:'M j, Y' }}%20at%20{{ appointment.time|time:'g:i A' }}.{% else %}https://web.whatsapp.com/{% endif %}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-bold text-emerald-700 transition-colors hover:border-emerald-500 hover:bg-emerald-100">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.14 6.44 2.14 11.9c0 1.74.46 3.44 1.32 4.94L2 22l5.3-1.39a9.88 9.88 0 004.74 1.21h.01c5.46 0 9.9-4.44 9.9-9.9S17.5 2 12.04 2zm5.77 14.13c-.24.67-1.38 1.28-1.93 1.36-.49.07-1.11.1-1.79-.11-.41-.13-.94-.31-1.61-.6-2.84-1.23-4.69-4.1-4.83-4.29-.14-.19-1.15-1.53-1.15-2.92s.73-2.07.99-2.36c.26-.29.57-.36.76-.36h.55c.17.01.41-.06.64.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.75 1.24 1.61 2.01 1.1.98 2.03 1.29 2.32 1.43.29.14.46.12.63-.07.19-.22.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.7-.17 1.37z"/></svg>
+                        Join WhatsApp Web
+                    </a>
+                    {% endwith %}
+
+                    <a href="https://meet.google.com/new" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-700 transition-colors hover:border-blue-400 hover:bg-blue-50">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path fill="#00832D" d="M3 6.5A2.5 2.5 0 015.5 4H14v16H5.5A2.5 2.5 0 013 17.5v-11z"/><path fill="#00AC47" d="M14 9.2l4.86-3.55A1.35 1.35 0 0121 6.74v10.52a1.35 1.35 0 01-2.14 1.09L14 14.8V9.2z"/><path fill="#0066DA" d="M14 4v5.2H3V6.5A2.5 2.5 0 015.5 4H14z"/><path fill="#FFBA00" d="M3 14.8h11V20H5.5A2.5 2.5 0 013 17.5v-2.7z"/></svg>
+                        Join Google Meet
+                    </a>
+
+                    <a href="https://zoom.us/join" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm font-bold text-blue-700 transition-colors hover:border-blue-500 hover:bg-blue-100">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C6.76 2.5 2.5 6.76 2.5 12S6.76 21.5 12 21.5s9.5-4.26 9.5-9.5S17.24 2.5 12 2.5zm-1.1 12.76H7.07a1.8 1.8 0 01-1.8-1.8V9.19c0-.38.31-.69.69-.69h3.83a1.8 1.8 0 011.8 1.8v4.27c0 .38-.31.69-.69.69zm6.83-.36l-3.18-2.22v-1.36l3.18-2.22c.41-.28.97.01.97.51v4.78c0 .5-.56.79-.97.51z"/></svg>
+                        Join Zoom
+                    </a>
+                </div>
+                <p class="mt-2 text-[11px] text-gray-500">Use a shared meeting code if one was provided outside Ujuzi.Space.</p>
+            </div>
+            {% endif %}
+
+            <!-- Payment Info -->
+            {% if appointment.payment %}
+            <div class="border-t border-gray-100 pt-6">
+                <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-3">Payment</p>
+                <div class="flex items-center justify-between bg-gray-50 rounded-xl p-4">
+                    <div>
+                        <p class="font-bold text-gray-900">KES {{ appointment.payment.amount|intcomma }}</p>
+                        <p class="text-xs text-gray-500">{{ appointment.payment.transaction_code }}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold
+                        {% if appointment.payment.status == 'COMPLETED' %}bg-green-100 text-green-700
+                        {% elif appointment.payment.status == 'PENDING' %}bg-yellow-100 text-yellow-700
+                        {% else %}bg-red-100 text-red-700{% endif %}">
+                        {{ appointment.payment.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Review -->
+            {% if appointment.has_review %}
+            <div class="border-t border-gray-100 pt-6">
+                <p class="text-xs text-gray-400 font-medium uppercase tracking-wide mb-3">Review</p>
+                <div class="bg-yellow-50 rounded-xl p-4 border border-yellow-100">
+                    <div class="flex items-center gap-1 mb-2">
+                        {% for i in "12345" %}
+                        <svg class="w-4 h-4 {% if forloop.counter <= appointment.review.rating %}text-yellow-400{% else %}text-gray-300{% endif %}" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        {% endfor %}
+                    </div>
+                    <p class="text-sm text-gray-700">{{ appointment.review.comment }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Actions Footer -->
+        <div class="px-4 py-3 bg-white border-t border-gray-100 flex flex-wrap items-center gap-2">
+            {% if is_client %}
+                {% if appointment.status == 'PENDING' %}
+                <a href="{% url 'checkout' appointment.id %}" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-lg transition-colors">Pay Now</a>
+                {% endif %}
+                {% if appointment.status == 'CONFIRMED' %}
+                <a href="{% url 'reschedule_appointment' appointment.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-colors">Reschedule</a>
+                {% endif %}
+                {% if appointment.status == 'PENDING' or appointment.status == 'CONFIRMED' %}
+                <form action="{% url 'delete_appointment' appointment.id %}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to cancel this appointment?')">
+                    {% csrf_token %}
+                    <button type="submit" class="px-4 py-2 border border-red-300 text-red-600 hover:bg-red-50 text-sm font-bold rounded-lg transition-colors">Cancel</button>
+                </form>
+                {% endif %}
+                {% if appointment.status == 'COMPLETED' and not appointment.has_review %}
+                <a href="{% url 'submit_review' appointment.id %}" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-colors">Leave Review</a>
+                {% endif %}
+            {% endif %}
+
+            {% if is_creator %}
+                <a href="{% url 'conversation' user_id=appointment.client.pk %}"
+                   class="inline-flex items-center gap-2 px-4 py-2 bg-[#0A66C2] hover:bg-[#084f96] text-white text-sm font-bold rounded-lg transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4.255-.949L3 20l1.395-3.72A7.29 7.29 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                    </svg>
+                    Message Client
+                </a>
+                {% if appointment.status == 'CONFIRMED' %}
+                <button type="button" onclick="document.getElementById('complete-modal').classList.remove('hidden')"
+                    class="px-4 py-2 bg-[#0A66C2] hover:bg-[#084f96] text-white text-sm font-bold rounded-lg transition-colors">
+                    Mark Complete
+                </button>
+                {% endif %}
+                {% if appointment.status == 'PENDING' %}
+                <button type="button" onclick="document.getElementById('accept-modal').classList.remove('hidden')"
+                    class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-lg transition-colors">
+                    Accept Appointment
+                </button>
+                {% endif %}
+                {% if appointment.status == 'PENDING' or appointment.status == 'CONFIRMED' %}
+                <button type="button" onclick="document.getElementById('cancel-modal').classList.remove('hidden')" class="px-4 py-2 border border-red-300 text-red-600 hover:bg-red-50 text-sm font-bold rounded-lg transition-colors">Cancel Appointment</button>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Complete Appointment Modal -->
+<div id="complete-modal" class="fixed inset-0 z-50 hidden p-4">
+    <button type="button" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onclick="document.getElementById('complete-modal').classList.add('hidden')" aria-label="Close"></button>
+    <div class="relative left-1/2 top-1/2 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_28px_80px_rgba(15,23,42,0.26)]">
+        <div class="border-b border-blue-500/20 bg-gradient-to-r from-[#0A66C2] to-[#084f96] px-6 py-5 text-white">
+            <div class="flex items-start gap-4">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-blue-100">Complete appointment</p>
+                    <h3 class="mt-1 text-2xl font-extrabold text-white">Mark work as complete?</h3>
+                    <p class="mt-1 text-sm leading-5 text-blue-50">This will close the session and notify the client automatically.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-6 py-5">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="flex items-center gap-3">
+                    <img src="{{ appointment.client|profile_image_or_default }}"
+                         alt="{{ appointment.client.get_full_name|default:appointment.client.username }}"
+                         class="h-11 w-11 rounded-2xl border border-slate-200 object-cover">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-slate-950">{{ appointment.client.get_full_name|default:appointment.client.username }}</p>
+                        <p class="text-sm text-slate-500">{{ appointment.client.email }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+                    <div class="rounded-xl bg-white p-3">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Date</p>
+                        <p class="mt-1 font-extrabold text-slate-950">{{ appointment.date|date:"D, M j, Y" }}</p>
+                    </div>
+                    <div class="rounded-xl bg-white p-3">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Session</p>
+                        <p class="mt-1 font-extrabold text-slate-950">{{ appointment.time|time:"g:i A" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button" onclick="document.getElementById('complete-modal').classList.add('hidden')"
+                    class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50">
+                    Go Back
+                </button>
+                <form action="{% url 'mark_appointment_complete' appointment.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="w-full rounded-xl bg-[#0A66C2] px-4 py-2.5 text-sm font-extrabold text-white shadow-sm shadow-blue-600/20 hover:bg-[#084f96] sm:w-auto">
+                        Mark Complete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accept Appointment Modal -->
+<div id="accept-modal" class="fixed inset-0 z-50 hidden p-4">
+    <button type="button" class="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onclick="document.getElementById('accept-modal').classList.add('hidden')" aria-label="Close"></button>
+    <div class="relative left-1/2 top-1/2 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+        <div class="border-b border-slate-100 bg-emerald-50 px-6 py-5">
+            <div class="flex items-start gap-4">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-700">Confirm appointment</p>
+                    <h3 class="mt-1 text-2xl font-extrabold text-slate-950">Accept this appointment?</h3>
+                    <p class="mt-1 text-sm leading-5 text-slate-600">The client will be able to proceed with the confirmed session flow.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-6 py-5">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="flex items-center gap-3">
+                    <img src="{{ appointment.client|profile_image_or_default }}"
+                         alt="{{ appointment.client.get_full_name|default:appointment.client.username }}"
+                         class="h-11 w-11 rounded-full border border-slate-200 object-cover">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-slate-950">{{ appointment.client.get_full_name|default:appointment.client.username }}</p>
+                        <p class="text-sm text-slate-500">{{ appointment.client.email }}</p>
+                    </div>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
+                    <div class="rounded-xl bg-white p-3">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Date</p>
+                        <p class="mt-1 font-extrabold text-slate-950">{{ appointment.date|date:"D, M j, Y" }}</p>
+                    </div>
+                    <div class="rounded-xl bg-white p-3">
+                        <p class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Session time</p>
+                        <p class="mt-1 font-extrabold text-slate-950">{{ appointment.time|time:"g:i A" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button" onclick="document.getElementById('accept-modal').classList.add('hidden')"
+                    class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-extrabold text-slate-700 hover:bg-slate-50">
+                    Go Back
+                </button>
+                <form action="{% url 'creator_accept_appointment' appointment.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700 sm:w-auto">
+                        Accept Appointment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancellation Modal -->
+<div id="cancel-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center flex z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Cancel Appointment</h3>
+        <p class="text-sm text-gray-500 mb-4">Please provide a reason for cancelling this appointment. This will be sent to the client.</p>
+        
+        <form action="{% url 'creator_cancel_appointment' appointment.id %}" method="POST">
+            {% csrf_token %}
+            <textarea name="reason" rows="3" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500/20 focus:border-red-500 text-sm mb-4 transition-all shadow-sm resize-none" placeholder="Enter reason here..."></textarea>
+            
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="document.getElementById('cancel-modal').classList.add('hidden')" class="px-4 py-2.5 text-gray-700 hover:bg-gray-100 text-sm font-bold rounded-lg transition-colors">Go Back</button>
+                <button type="submit" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-lg transition-colors shadow-sm shadow-red-600/20">Send & Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

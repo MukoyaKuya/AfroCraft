@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8 safe-area-pb">
+    <!-- Header -->
+    <div class="mb-8">
+        <div class="flex items-center gap-2 mb-2 text-sm text-gray-500">
+            <a href="{% url 'jobs_list' %}" class="hover:text-gray-900">Jobs</a>
+            <span>/</span>
+            <a href="{% url 'job_detail' job.id %}" class="hover:text-gray-900">{{ job.title }}</a>
+            <span>/</span>
+            <span>Milestones</span>
+        </div>
+        <div class="flex justify-between items-start">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Project Milestones</h1>
+                <p class="text-gray-600">Manage payments and deliverables securely</p>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p class="text-xs text-gray-500 uppercase tracking-wide">Total Budget</p>
+                    <p class="text-xl font-bold text-gray-900">KES {{ job.budget_min|default:"-" }} - {{ job.budget_max|default:"-" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content: Milestones List -->
+        <div class="lg:col-span-2 space-y-6">
+
+            {% if job.milestones.all %}
+                <div class="space-y-4">
+                {% for m in job.milestones.all %}
+                    <div class="bg-white border rounded-xl p-6 shadow-sm {% if m.status == 'RELEASED' %}border-green-200 bg-green-50/30{% elif m.status == 'FUNDED' %}border-blue-200 bg-blue-50/30{% else %}border-gray-200{% endif %}">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="font-semibold text-gray-900 text-lg">{{ m.title }}</h3>
+                                <p class="text-sm text-gray-500">Due: {{ m.due_date|default:"Flexible" }}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold
+                                {% if m.status == 'PENDING' %}bg-gray-100 text-gray-600
+                                {% elif m.status == 'FUNDED' %}bg-blue-100 text-blue-700
+                                {% elif m.status == 'SUBMITTED' %}bg-yellow-100 text-yellow-700
+                                {% elif m.status == 'RELEASED' %}bg-green-100 text-green-700
+                                {% else %}bg-red-100 text-red-700{% endif %}">
+                                {{ m.get_status_display }}
+                            </span>
+                        </div>
+
+                        <div class="flex justify-between items-end">
+                            <div>
+                                <p class="text-2xl font-bold text-gray-900">KES {{ m.amount }}</p>
+                                <p class="text-xs text-gray-500 mt-1">Status: {{ m.status }}</p>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="flex gap-2">
+                                <!-- CLIENT ACTIONS -->
+                                {% if user == job.client %}
+                                    {% if m.status == 'PENDING' %}
+                                    <form method="post" action="{% url 'fund_milestone' m.id %}" class="flex gap-2">
+                                        {% csrf_token %}
+                                        <input type="tel" name="phone_number" inputmode="numeric" placeholder="2547XXXXXXXX" class="w-32 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                                        <button type="submit" class="px-4 py-2 bg-[#0A66C2] text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition">
+                                            Fund Now
+                                        </button>
+                                    </form>
+                                    {% elif m.status == 'SUBMITTED' or m.status == 'FUNDED' %}
+                                    <form method="post" action="{% url 'release_funds' m.id %}" onsubmit="return confirm('Release funds to creator? This cannot be undone.');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition">
+                                            Approve & Release
+                                        </button>
+                                    </form>
+                                    {% endif %}
+
+                                <!-- CREATOR ACTIONS -->
+                                {% elif user == job.assigned_to %}
+                                    {% if m.status == 'FUNDED' %}
+                                    <form method="post" action="{% url 'request_release' m.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="px-4 py-2 bg-yellow-500 text-white rounded-lg text-sm font-medium hover:bg-yellow-600 transition">
+                                            Request Release
+                                        </button>
+                                    </form>
+                                    {% elif m.status == 'PENDING' %}
+                                        <span class="text-sm text-gray-500 italic">Waiting for funding...</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="bg-white border border-gray-200 rounded-xl p-12 text-center">
+                    <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900">No Milestones Yet</h3>
+                    <p class="text-gray-500 mt-2">Break down the job into funded milestones to ensure security.</p>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Sidebar: Add Milestone (Client Only) -->
+        <div class="lg:col-span-1">
+            {% if user == job.client %}
+            <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm sticky top-24">
+                <h3 class="font-semibold text-gray-900 mb-4">Add New Milestone</h3>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                            <input type="text" name="title" required placeholder="e.g. First Draft" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Amount (KES)</label>
+                            <input type="number" name="amount" required step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Due Date (Optional)</label>
+                            <input type="date" name="due_date" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 bg-gray-900 text-white rounded-lg font-medium hover:bg-gray-800 transition shadow-sm">
+                            Create Milestone
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <!-- Creator View -->
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-6 sticky top-24">
+                <h3 class="font-semibold text-blue-900 mb-2">Escrow Protection</h3>
+                <p class="text-sm text-blue-800 leading-relaxed">
+                    Funds in "Funded" status are held securely by Ujuzi.Space. Do not start work on a milestone until it is marked as Funded.
+                </p>
+                <div class="mt-4 pt-4 border-t border-blue-100">
+                    <a href="{% url 'wallet' %}" class="grid grid-cols-1 text-center py-2 bg-white border border-blue-200 rounded-lg text-blue-700 text-sm font-medium hover:bg-blue-50 transition">
+                        View My Wallet
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

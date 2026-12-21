@@ -1,0 +1,156 @@
+/* User admin change form: compact, readable account management workspace. */
+body.change-form.model-user #content-main {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+body.change-form.model-user form > div {
+    display: grid;
+    gap: 16px;
+}
+
+body.change-form.model-user .module {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.change-form.model-user .module h2,
+body.change-form.model-user .inline-group h2 {
+    margin: 0 !important;
+    padding: 14px 18px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+}
+
+body.change-form.model-user .module .description {
+    margin: 0 !important;
+    padding: 12px 18px 0 !important;
+    color: #64748b !important;
+    font-size: 12px !important;
+}
+
+body.change-form.model-user .form-row {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 14px 18px !important;
+}
+
+body.change-form.model-user .form-row > div {
+    min-width: 0 !important;
+}
+
+body.change-form.model-user .form-row > div > .flex-container:not(.form-multiline),
+body.change-form.model-user .form-row .form-multiline > div > .flex-container:not(.checkbox-row) {
+    display: grid !important;
+    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) !important;
+    gap: 18px !important;
+    align-items: start !important;
+    width: 100% !important;
+}
+
+body.change-form.model-user .form-row .form-multiline {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
+    gap: 18px 28px !important;
+    width: 100% !important;
+}
+
+body.change-form.model-user .form-row .form-multiline > div {
+    min-width: 0 !important;
+}
+
+body.change-form.model-user .form-row .form-multiline > div > .flex-container:not(.checkbox-row) {
+    grid-template-columns: minmax(110px, 140px) minmax(0, 1fr) !important;
+}
+
+body.change-form.model-user .form-row .flex-container > label {
+    margin: 10px 0 0 !important;
+}
+
+body.change-form.model-user .form-row input[type="text"],
+body.change-form.model-user .form-row input[type="email"],
+body.change-form.model-user .form-row input[type="password"],
+body.change-form.model-user .form-row input[type="number"],
+body.change-form.model-user .form-row input[type="url"],
+body.change-form.model-user .form-row input[type="tel"],
+body.change-form.model-user .form-row select,
+body.change-form.model-user .form-row textarea {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 680px !important;
+    min-width: 0 !important;
+}
+
+body.change-form.model-user .form-row .readonly {
+    min-width: 0 !important;
+    max-width: 680px !important;
+    overflow-wrap: anywhere !important;
+}
+
+body.change-form.model-user .form-row.field-is_identity_verified,
+body.change-form.model-user .form-row.field-is_email_verified,
+body.change-form.model-user .form-row.field-is_active,
+body.change-form.model-user .form-row.field-is_staff,
+body.change-form.model-user .form-row.field-is_superuser {
+    align-items: center !important;
+}
+
+body.change-form.model-user .checkbox-row {
+    display: flex !important;
+    gap: 10px !important;
+    align-items: center !important;
+}
+
+body.change-form.model-user .checkbox-row label {
+    margin: 0 !important;
+    text-transform: none !important;
+}
+
+body.change-form.model-user .help,
+body.change-form.model-user p.help {
+    max-width: 680px !important;
+    margin: 7px 0 0 !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+}
+
+body.change-form.model-user .inline-group {
+    margin: 0 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    background: #fff !important;
+}
+
+body.change-form.model-user .submit-row {
+    position: static !important;
+    margin: 0 0 24px !important;
+    padding: 12px 16px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05) !important;
+}
+
+@media (max-width: 900px) {
+    body.change-form.model-user .form-row > div > .flex-container:not(.form-multiline),
+    body.change-form.model-user .form-row .form-multiline,
+    body.change-form.model-user .form-row .form-multiline > div > .flex-container:not(.checkbox-row) {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+    }
+
+    body.change-form.model-user .form-row .flex-container > label {
+        margin-top: 0 !important;
+    }
+}

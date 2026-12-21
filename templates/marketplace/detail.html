@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load media_filters %}
+
+{% block title %}{{ template.title }} | Ujuzi.Space Marketplace{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10">
+    <a href="{% url 'template_list' %}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#0A66C2] mb-8 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Back to Marketplace
+    </a>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="md:col-span-2 space-y-6">
+            <!-- Preview -->
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl h-52 flex items-center justify-center overflow-hidden">
+                {% if template.preview_image %}
+                <img src="{{ template.preview_image.url }}" class="w-full h-full object-cover rounded-2xl">
+                {% else %}
+                <div class="text-center">
+                    <svg class="w-16 h-16 text-[#0A66C2]/30 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <p class="text-sm font-semibold text-[#0A66C2]/60">{{ template.get_category_display }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">{{ template.get_category_display }}</span>
+                <h1 class="text-2xl font-black text-gray-900 mt-2 mb-3">{{ template.title }}</h1>
+                <p class="text-gray-600 leading-relaxed">{{ template.description }}</p>
+
+                <div class="flex items-center gap-4 mt-5 pt-5 border-t border-gray-100">
+                    <img src="{{ template.author|profile_image_or_default }}" class="w-10 h-10 rounded-full object-cover border border-gray-200">
+                    <div>
+                        <p class="font-semibold text-gray-900 text-sm">{{ template.author.user.get_full_name }}</p>
+                        <p class="text-xs text-gray-400">
+                            {% if template.author.is_verified %}Verified creator{% else %}Creator{% endif %}
+                            · {{ template.author.get_city_display }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 sticky top-6">
+                <div class="text-center mb-5">
+                    <span class="text-4xl font-black text-gray-900">{% if template.price > 0 %}KES {{ template.price|floatformat:0 }}{% else %}FREE{% endif %}</span>
+                    {% if template.price > 0 %}<span class="block text-xs text-gray-400 mt-1">One-time purchase</span>{% endif %}
+                </div>
+                <div class="space-y-2 text-sm text-gray-600 mb-5">
+                    <div class="flex items-center gap-2"><svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Instant download</div>
+                    <div class="flex items-center gap-2"><svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Created by a verified creator</div>
+                    <div class="flex items-center gap-2"><svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> Editable PDF/DOCX</div>
+                    <div class="flex items-center gap-2"><svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg> {{ template.sales_count }} purchase{{ template.sales_count|pluralize }}</div>
+                </div>
+
+                {% if already_purchased %}
+                <a href="{% url 'template_download' template.pk %}"
+                   class="block w-full text-center py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm transition-colors mb-3">
+                    Download Template
+                </a>
+                <p class="text-xs text-center text-gray-400">You own this template</p>
+                {% elif request.user.is_authenticated %}
+                <a href="{% url 'template_purchase' template.pk %}"
+                   class="block w-full text-center py-3 rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white font-bold text-sm transition-colors shadow hover:shadow-blue-200">
+                    {% if template.price > 0 %}Buy via M-Pesa{% else %}Get for Free{% endif %}
+                </a>
+                {% else %}
+                <a href="{% url 'client_login' %}?next={{ request.path }}"
+                   class="block w-full text-center py-3 rounded-xl bg-gray-900 hover:bg-gray-700 text-white font-bold text-sm transition-colors">
+                    Sign in to Purchase
+                </a>
+                {% endif %}
+                <a href="{% url 'creator_detail' template.author.pk %}" class="block text-center text-sm text-[#0A66C2] hover:underline mt-4">
+                    View author's profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

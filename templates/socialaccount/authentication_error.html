@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}{% trans "Social Network Login Failure" %} | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#F3F2EF] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm">
+        <!-- Logo & Header -->
+        <div class="text-center mb-6">
+            <img src="{% static 'images/ujuzi-space-logo.svg' %}" alt="Ujuzi.Space" class="h-16 mx-auto mb-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-600">
+                {% trans "Connection Error" %}
+            </span>
+        </div>
+
+        <!-- Error Card -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-8 text-center">
+            <!-- Icon -->
+            <div class="mb-6 flex justify-center">
+                <div class="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center border border-red-100">
+                    <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <h1 class="text-xl font-bold text-gray-900 mb-3">
+                {% trans "Third-Party Login Failure" %}
+            </h1>
+            
+            <p class="text-xs text-gray-500 mb-8 leading-relaxed">
+                {% trans "An error occurred while attempting to login via your third-party account. This usually happens due to a session timeout or a configuration issue." %}
+            </p>
+
+            <!-- Actions -->
+            <div class="space-y-3">
+                <a href="{% url 'account_login' %}" 
+                   class="block w-full py-3 bg-[#0A66C2] hover:bg-[#004182] text-white font-bold rounded-xl transition-all shadow-md transform hover:-translate-y-0.5">
+                    {% trans "Try Again" %}
+                </a>
+                
+                <a href="{% url 'home' %}" 
+                   class="block w-full py-3 bg-gray-50 hover:bg-gray-100 text-gray-600 font-medium rounded-xl transition-all border border-gray-200">
+                    {% trans "Back to Home" %}
+                </a>
+            </div>
+
+            <!-- Support -->
+            <div class="mt-8 pt-6 border-t border-gray-50 text-[10px]">
+                <p class="text-gray-400">
+                    {% trans "Persistent issue?" %} 
+                    <a href="mailto:{{ PLATFORM_EMAIL }}" class="text-blue-500 hover:underline font-bold">{% trans "Contact Support" %}</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+            Ujuzi.Space &copy; {% now "Y" %}
+        </div>
+    </div>
+</div>
+{% endblock %}

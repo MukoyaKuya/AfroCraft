@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Template Library | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-black text-gray-900">My Template Library</h1>
+            <p class="text-gray-500 mt-1">{{ purchases|length }} template{{ purchases|length|pluralize }} owned</p>
+        </div>
+        <a href="{% url 'template_list' %}" class="text-sm text-[#0A66C2] hover:underline font-medium">Browse more</a>
+    </div>
+
+    {% if purchases %}
+    <div class="space-y-4">
+        {% for purchase in purchases %}
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-5">
+            <div class="w-14 h-14 bg-gradient-to-br from-blue-50 to-indigo-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <svg class="w-7 h-7 text-[#0A66C2]/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+                <h3 class="font-bold text-gray-900 truncate">{{ purchase.template.title }}</h3>
+                <p class="text-xs text-gray-400 mt-0.5">{{ purchase.template.get_category_display }} · Purchased {{ purchase.created_at|date:"M j, Y" }}</p>
+                {% if purchase.amount_paid == 0 %}
+                <span class="text-xs text-green-600 font-semibold">Free</span>
+                {% else %}
+                <span class="text-xs text-gray-500">KES {{ purchase.amount_paid|floatformat:0 }}</span>
+                {% endif %}
+            </div>
+            <a href="{% url 'template_download' purchase.template.pk %}"
+               class="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 bg-[#0A66C2] hover:bg-[#004182] text-white text-sm font-bold rounded-xl transition-colors shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Download
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-24 text-gray-400">
+        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-5">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <p class="font-semibold text-gray-600">Your library is empty</p>
+        <p class="text-sm text-gray-400 mt-1">Browse templates and download your first digital asset.</p>
+        <a href="{% url 'template_list' %}" class="inline-block mt-6 px-6 py-2.5 bg-[#0A66C2] text-white font-bold rounded-full text-sm hover:bg-[#004182] transition-colors">
+            Browse Marketplace
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

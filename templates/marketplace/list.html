@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load media_filters %}
+
+{% block title %}Templates & Resources | Ujuzi.Space{% endblock %}
+{% block meta_description %}Discover practical templates and resources from Ujuzi.Space creators.{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+
+    <!-- Hero -->
+    <div class="flex items-start justify-between flex-wrap gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-black text-gray-900">Templates & Resources</h1>
+            <p class="text-gray-500 mt-2">Discover useful resources shared by independent professionals.</p>
+        </div>
+        {% if request.user.is_authenticated and request.user.role != 'CLIENT' %}
+        <a href="{% url 'creator_asset_upload' %}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white font-bold text-sm rounded-xl hover:bg-gray-700 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Upload Template
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Filters -->
+    <form method="GET" class="flex flex-wrap gap-3 mb-8">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search templates..."
+               class="flex-1 min-w-48 px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0A66C2]">
+        <select name="cat" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0A66C2] bg-white">
+            <option value="">All Categories</option>
+            {% for value, label in categories %}
+            <option value="{{ value }}" {% if current_cat == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0A66C2] bg-white">
+            <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Popular</option>
+            <option value="newest"  {% if sort == 'newest'  %}selected{% endif %}>Newest First</option>
+            <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low → High</option>
+            <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High → Low</option>
+        </select>
+        <button type="submit" class="px-5 py-2.5 bg-[#0A66C2] text-white text-sm font-bold rounded-xl hover:bg-[#004182] transition-colors">Search</button>
+    </form>
+
+    <!-- Grid -->
+    {% if templates.object_list %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        {% for tmpl in templates %}
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden group">
+            <!-- Preview thumbnail -->
+            <div class="h-40 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center relative overflow-hidden">
+                {% if tmpl.preview_image %}
+                <img src="{{ tmpl.preview_image.url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                {% else %}
+                <div class="text-center p-4">
+                    <svg class="w-12 h-12 text-[#0A66C2]/30 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span class="text-xs text-[#0A66C2]/60 font-bold uppercase tracking-wider">{{ tmpl.get_category_display }}</span>
+                </div>
+                {% endif %}
+                {% if tmpl.price == 0 %}
+                <span class="absolute top-3 left-3 bg-green-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">FREE</span>
+                {% endif %}
+                {% if tmpl.pk in purchased_ids %}
+                <span class="absolute top-3 right-3 bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">Owned</span>
+                {% endif %}
+            </div>
+
+            <div class="p-5 flex flex-col flex-1">
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{{ tmpl.get_category_display }}</p>
+                <h3 class="font-bold text-gray-900 leading-snug mb-2 line-clamp-2">{{ tmpl.title }}</h3>
+                <p class="text-xs text-gray-500 line-clamp-2 flex-1 leading-relaxed">{{ tmpl.description }}</p>
+
+                <div class="flex items-center gap-3 mt-4 pt-4 border-t border-gray-50">
+                    <img src="{{ tmpl.author|profile_image_or_default }}" class="w-7 h-7 rounded-full object-cover border border-gray-200">
+                    <span class="text-xs text-gray-500 flex-1 truncate">{{ tmpl.author.user.get_full_name }}</span>
+                    <span class="text-sm font-black text-gray-900">{% if tmpl.price > 0 %}KES {{ tmpl.price|floatformat:0 }}{% else %}Free{% endif %}</span>
+                </div>
+
+                <a href="{% url 'template_detail' tmpl.pk %}"
+                   class="mt-3 block w-full text-center py-2.5 rounded-xl text-sm font-bold transition-colors {% if tmpl.pk in purchased_ids %}bg-green-50 text-green-700 border border-green-100{% else %}bg-[#0A66C2] hover:bg-[#004182] text-white{% endif %}">
+                    {% if tmpl.pk in purchased_ids %}Download Template{% else %}View Details{% endif %}
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if templates.has_other_pages %}
+    <div class="flex items-center justify-center gap-1">
+        {% if templates.has_previous %}
+        <a href="?page={{ templates.previous_page_number }}&q={{ search_query }}&cat={{ current_cat }}&sort={{ sort }}"
+           class="px-4 py-2 border border-gray-200 rounded-xl text-sm hover:bg-gray-50 transition-colors">Previous</a>
+        {% endif %}
+        <span class="px-4 py-2 text-sm text-gray-500">Page {{ templates.number }} of {{ templates.paginator.num_pages }}</span>
+        {% if templates.has_next %}
+        <a href="?page={{ templates.next_page_number }}&q={{ search_query }}&cat={{ current_cat }}&sort={{ sort }}"
+           class="px-4 py-2 border border-gray-200 rounded-xl text-sm hover:bg-gray-50 transition-colors">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-24 text-gray-400">
+        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-5">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <p class="font-semibold text-gray-600">No templates found</p>
+        <p class="text-sm text-gray-400 mt-1">Try a different search or category filter.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

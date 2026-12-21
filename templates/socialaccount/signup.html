@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load socialaccount %}
+{% load static %}
+
+{% block title %}{% trans "Complete Registration" %} | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#F3F2EF] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm">
+        <!-- Logo & Header -->
+        <div class="text-center mb-6">
+            <img src="{% static 'images/ujuzi-space-logo.svg' %}" alt="Ujuzi.Space" class="h-16 mx-auto mb-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-600">
+                {% trans "Account Completion" %}
+            </span>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">
+                    {% trans "Almost There!" %}
+                </h2>
+                <p class="text-xs text-gray-500 leading-relaxed px-4">
+                    {% blocktrans with provider_name=account.get_provider.name %}Connect your {{ provider_name }} account. Just one last step to complete your profile.{% endblocktrans %}
+                </p>
+            </div>
+
+            <form class="space-y-6" id="signup_form" method="post" action="{% url 'socialaccount_signup' %}">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    {% for field in form %}
+                    <div>
+                        <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-gray-700 mb-1.5">
+                            {{ field.label }}
+                        </label>
+                        <input type="{{ field.field.widget.input_type|default:'text' }}" 
+                               name="{{ field.name }}" 
+                               id="{{ field.id_for_label }}"
+                               {% if field.value %}value="{{ field.value }}"{% endif %}
+                               class="appearance-none block w-full px-3 py-3 border border-gray-200 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent transition-all sm:text-sm bg-gray-50 focus:bg-white"
+                               placeholder="Enter {{ field.label|lower }}">
+                        {% if field.errors %}
+                        <p class="mt-2 text-xs text-red-600">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <p class="text-xs text-center text-gray-500 leading-relaxed">
+                    {% trans "By completing signup, you agree to Ujuzi.Space’s" %}
+                    <a href="{% url 'terms_of_service' %}" class="font-semibold text-[#0A66C2] underline underline-offset-2 hover:text-[#004182]">{% trans "Terms of Service" %}</a>
+                    {% trans "and" %}
+                    <a href="{% url 'privacy_policy' %}" class="font-semibold text-[#0A66C2] underline underline-offset-2 hover:text-[#004182]">{% trans "Privacy Policy" %}</a>.
+                </p>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition-all shadow-md transform hover:-translate-y-0.5">
+                        {% trans "Complete Sign Up" %}
+                    </button>
+                </div>
+                
+                <div class="text-center">
+                    <a href="{% url 'client_login' %}" class="text-xs font-medium text-gray-500 hover:text-gray-800 transition-colors">
+                        {% trans "Cancel" %}
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <div class="mt-8 text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+            Ujuzi.Space &copy; {% now "Y" %}
+        </div>
+    </div>
+</div>
+{% endblock %}

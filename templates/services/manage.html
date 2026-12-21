@@ -1,0 +1,320 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Service Assignments | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<main class="min-h-screen bg-[#f8fafc] py-8 text-slate-950">
+  <div class="mx-auto max-w-[1100px] px-5 sm:px-8">
+    <header class="mb-6 rounded-[8px] border border-slate-200 bg-white p-6 shadow-sm">
+      <span class="inline-flex rounded-full bg-orange-50 px-3 py-1 text-[12px] font-black uppercase tracking-[0] text-[#f97316]">Admin managed</span>
+      <h1 class="mt-4 text-[28px] font-black tracking-[0] text-slate-950">My Service Assignments</h1>
+      <p class="mt-2 max-w-[760px] text-[14px] font-medium leading-7 text-slate-600">
+        Ujuzi.Space admins onboard creators to services after verification. Your active assignments appear on public service pages with the pricing and description approved by the admin team.
+      </p>
+    </header>
+
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+      {% for message in messages %}
+      <div class="rounded-[8px] border border-orange-100 bg-orange-50 p-4 text-[14px] font-bold text-orange-800">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="mb-6 grid gap-4 rounded-[8px] border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-[minmax(0,1fr)_220px]">
+      <div>
+        <h2 class="text-[18px] font-black text-slate-950">Service access</h2>
+        <p class="mt-1 text-[13px] font-medium leading-6 text-slate-600">
+          Your default marketplace access includes {{ service_access.free_service_limit }} active services. Extra slots are controlled by admin after payment or approval.
+        </p>
+      </div>
+      <div class="rounded-[8px] bg-slate-50 p-4">
+        <span class="block text-[11px] font-bold uppercase text-slate-400">Active slots</span>
+        <strong class="mt-1 block text-[22px] font-black text-slate-950">
+          {{ service_access.active_assignment_count }} / {% if service_access.can_use_unlimited_services %}Unlimited{% else %}{{ service_access.service_limit }}{% endif %}
+        </strong>
+        {% if not service_access.can_use_unlimited_services and service_access.service_limit %}
+        <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+          {% widthratio service_access.active_assignment_count service_access.service_limit 100 as slot_pct %}
+          <div class="h-full rounded-full {% if slot_pct|add:0 >= 100 %}bg-rose-500{% elif slot_pct|add:0 >= 75 %}bg-amber-500{% else %}bg-[#f97316]{% endif %}" style="width: {% if slot_pct|add:0 > 100 %}100{% else %}{{ slot_pct }}{% endif %}%;"></div>
+        </div>
+        {% endif %}
+        {% if service_access.extra_service_slots %}
+        <span class="mt-2 block text-[12px] font-bold text-emerald-700">+{{ service_access.extra_service_slots }} paid extra slot{{ service_access.extra_service_slots|pluralize }}</span>
+        {% else %}
+        <span class="mt-2 block text-[12px] font-semibold text-slate-500">Request more services through admin approval.</span>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="rounded-[8px] border border-slate-200 bg-white shadow-sm">
+      <div class="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-[18px] font-black text-slate-950">Assigned services</h2>
+          <p class="mt-1 text-[13px] font-medium text-slate-500">These are the services currently controlled by admin approval.</p>
+        </div>
+        <button type="button" data-open-service-modal class="inline-flex h-10 items-center justify-center rounded-[6px] bg-[#f97316] px-4 text-[13px] font-black text-white transition hover:bg-[#d94712]">
+          Register a Service
+        </button>
+      </div>
+
+      {% if assigned_services %}
+      <div class="divide-y divide-slate-100">
+        {% for offering in assigned_services %}
+        <article class="grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_180px]">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-[16px] font-black text-slate-950">{{ offering.service.name }}</h3>
+              {% if offering.is_active %}
+              <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-black text-emerald-700">Public</span>
+              {% else %}
+              <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-black text-slate-500">Paused</span>
+              {% endif %}
+            </div>
+            <p class="mt-2 text-[13px] font-medium leading-6 text-slate-600">{{ offering.custom_description|default:offering.service.description }}</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              {% if offering.delivery_time_label %}
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">{{ offering.delivery_time_label }}</span>
+              {% endif %}
+              {% for tag in offering.service_tags|slice:":4" %}
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">{{ tag }}</span>
+              {% endfor %}
+            </div>
+            <a href="{% url 'service_detail' offering.service.slug %}" class="mt-3 inline-flex text-[13px] font-black text-[#f97316] hover:text-[#d94712]">View public page</a>
+          </div>
+          <div class="rounded-[8px] bg-slate-50 p-4">
+            <span class="block text-[11px] font-bold uppercase text-slate-400">Admin price</span>
+            <strong class="mt-1 block text-[20px] font-black text-[#f97316]">KSh {{ offering.price|floatformat:0 }}</strong>
+            <span class="mt-2 block text-[12px] font-semibold text-slate-500">Updated {{ offering.updated_at|date:"M j, Y" }}</span>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="p-10 text-center">
+        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-orange-50 text-[#f97316]">
+          <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1m-8 0h8m-8 0H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3m-8 6h8"></path></svg>
+        </span>
+        <h2 class="mt-4 text-[18px] font-black text-slate-950">No assigned services yet</h2>
+        <p class="mx-auto mt-2 max-w-[560px] text-[14px] font-medium leading-7 text-slate-600">
+          Once an admin assigns you to a service, it will appear here and on the public service page if active.
+        </p>
+        <button type="button" data-open-service-modal class="mt-5 inline-flex h-10 items-center justify-center rounded-[6px] bg-[#f97316] px-5 text-[13px] font-black text-white transition hover:bg-[#d94712]">Register a Service</button>
+      </div>
+      {% endif %}
+    </section>
+
+    <section id="request-service" class="mt-6 scroll-mt-24 rounded-[8px] border border-slate-200 bg-white shadow-sm">
+      <div class="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-[18px] font-black text-slate-950">Service onboarding requests</h2>
+          <p class="mt-1 text-[13px] font-medium text-slate-500">Choose a service you want to offer, then admins review and publish approved assignments.</p>
+        </div>
+        <button type="button" data-open-service-modal class="inline-flex h-10 items-center justify-center rounded-[6px] bg-[#f97316] px-4 text-[13px] font-black text-white transition hover:bg-[#d94712]">
+          Register a Service
+        </button>
+      </div>
+
+      {% if pending_requests %}
+      <div class="border-b border-slate-100 bg-orange-50/60 p-5">
+        <h3 class="text-[13px] font-black uppercase text-orange-700">Pending requests</h3>
+        <div class="mt-3 grid gap-3 md:grid-cols-2">
+          {% for request in pending_requests %}
+          <div class="rounded-[8px] border border-orange-100 bg-white p-4">
+            <strong class="block text-[14px] font-black text-slate-950">
+              {% if request.service_id %}{{ request.service.name }}{% else %}Other: {{ request.requested_service_name }}{% endif %}
+            </strong>
+            <span class="mt-1 block text-[12px] font-bold text-slate-500">Requested {{ request.created_at|date:"M j, Y" }}</span>
+            {% if request.requested_price %}
+            <span class="mt-2 inline-flex rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-black text-orange-700">KSh {{ request.requested_price|floatformat:0 }}</span>
+            {% endif %}
+            {% if request.status == "NEEDS_PAYMENT" %}
+            <span class="mt-2 inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-700">Needs payment/admin unlock</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="grid gap-4 p-5 md:grid-cols-3">
+        <div class="rounded-[8px] border border-slate-100 bg-slate-50 p-4">
+          <span class="block text-[12px] font-black uppercase text-slate-400">Step 1</span>
+          <strong class="mt-2 block text-[15px] font-black text-slate-950">Pick a service</strong>
+          <p class="mt-1 text-[13px] font-medium leading-6 text-slate-600">Select a catalog service or choose Other for a service admins have not listed yet.</p>
+        </div>
+        <div class="rounded-[8px] border border-slate-100 bg-slate-50 p-4">
+          <span class="block text-[12px] font-black uppercase text-slate-400">Step 2</span>
+          <strong class="mt-2 block text-[15px] font-black text-slate-950">Add your offer</strong>
+          <p class="mt-1 text-[13px] font-medium leading-6 text-slate-600">Share a suggested price, experience, deliverables, or timelines.</p>
+        </div>
+        <div class="rounded-[8px] border border-slate-100 bg-slate-50 p-4">
+          <span class="block text-[12px] font-black uppercase text-slate-400">Step 3</span>
+          <strong class="mt-2 block text-[15px] font-black text-slate-950">Admin publishes</strong>
+          <p class="mt-1 text-[13px] font-medium leading-6 text-slate-600">Approved requests become public service assignments on Ujuzi.Space.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="service-request-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/55 px-4 py-6 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="service-request-title">
+      <div class="max-h-[92vh] w-full max-w-[760px] overflow-y-auto rounded-[8px] bg-white shadow-2xl">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-100 p-5">
+          <div>
+            <span class="inline-flex rounded-full bg-orange-50 px-3 py-1 text-[11px] font-black uppercase text-[#f97316]">Service onboarding</span>
+            <h2 id="service-request-title" class="mt-3 text-[22px] font-black text-slate-950">Register a service</h2>
+            <p class="mt-1 text-[13px] font-medium leading-6 text-slate-600">Tell admins what you want to offer. You can pick an existing service or request a new one.</p>
+          </div>
+          <button type="button" data-close-service-modal class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900" aria-label="Close service request">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+
+        <form method="POST" class="p-5">
+          {% csrf_token %}
+          <fieldset>
+            <legend class="text-[13px] font-black uppercase text-slate-500">Choose service type</legend>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              {% for service in available_services %}
+              <label class="cursor-pointer">
+                <input type="radio" name="service_id" value="{{ service.pk }}" class="peer sr-only" required data-service-choice>
+                <span class="block min-h-[96px] rounded-[8px] border border-slate-200 bg-white p-4 transition peer-checked:border-[#f97316] peer-checked:bg-orange-50 peer-focus-visible:ring-2 peer-focus-visible:ring-[#f97316]">
+                  <span class="block text-[14px] font-black text-slate-950">{{ service.name }}</span>
+                  <span class="mt-1 block text-[12px] font-semibold leading-5 text-slate-500">{{ service.description|truncatechars:86 }}</span>
+                </span>
+              </label>
+              {% endfor %}
+              <label class="cursor-pointer">
+                <input type="radio" name="service_id" value="__other__" class="peer sr-only" required data-service-choice data-other-service>
+                <span class="block min-h-[96px] rounded-[8px] border border-dashed border-slate-300 bg-slate-50 p-4 transition peer-checked:border-[#f97316] peer-checked:bg-orange-50 peer-focus-visible:ring-2 peer-focus-visible:ring-[#f97316]">
+                  <span class="block text-[14px] font-black text-slate-950">Other service</span>
+                  <span class="mt-1 block text-[12px] font-semibold leading-5 text-slate-500">Request a service that is not yet in the Ujuzi.Space catalog.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div id="custom-service-panel" class="mt-4 hidden rounded-[8px] border border-orange-100 bg-orange-50 p-4">
+            <label class="block">
+              <span class="mb-1.5 block text-[13px] font-bold text-slate-700">Service name</span>
+              <input type="text" name="requested_service_name" maxlength="160" placeholder="Example: Data protection compliance" class="h-11 w-full rounded-[7px] border border-orange-100 text-[13px] font-bold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+            </label>
+          </div>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
+            <label class="block">
+              <span class="mb-1.5 block text-[13px] font-bold text-slate-700">Suggested price</span>
+              <input type="number" name="requested_price" min="0" step="1" placeholder="KSh" class="h-11 w-full rounded-[7px] border border-slate-200 text-[13px] font-bold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+            </label>
+            <label class="block">
+              <span class="mb-1.5 block text-[13px] font-bold text-slate-700">Message</span>
+              <input type="text" name="message" placeholder="Experience, deliverables, or timelines..." class="h-11 w-full rounded-[7px] border border-slate-200 text-[13px] font-semibold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+            </label>
+          </div>
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_160px]">
+            <label class="block">
+              <span class="mb-1.5 block text-[13px] font-bold text-slate-700">Minimum delivery</span>
+              <input type="number" name="requested_delivery_time_min" min="0" step="1" placeholder="2" class="h-11 w-full rounded-[7px] border border-slate-200 text-[13px] font-bold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+            </label>
+            <label class="block">
+              <span class="mb-1.5 block text-[13px] font-bold text-slate-700">Maximum delivery</span>
+              <input type="number" name="requested_delivery_time_max" min="0" step="1" placeholder="4" class="h-11 w-full rounded-[7px] border border-slate-200 text-[13px] font-bold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+            </label>
+            <label class="block">
+              <span class="mb-1.5 block text-[13px] font-bold text-slate-700">Unit</span>
+              <select name="requested_delivery_time_unit" class="h-11 w-full rounded-[7px] border border-slate-200 bg-white text-[13px] font-bold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+                {% for val, label in delivery_units %}
+                <option value="{{ val }}">{{ label|capfirst }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+
+          <label class="mt-4 block">
+            <span class="mb-1.5 block text-[13px] font-bold text-slate-700">Service tags</span>
+            <input type="text" name="requested_tags" placeholder="Contracts, NDAs, Employment" class="h-11 w-full rounded-[7px] border border-slate-200 text-[13px] font-semibold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+          </label>
+
+          <div class="mt-5 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+            <button type="button" data-close-service-modal class="inline-flex h-11 items-center justify-center rounded-[7px] border border-slate-200 bg-white px-5 text-[13px] font-black text-slate-700 transition hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="inline-flex h-11 items-center justify-center rounded-[7px] bg-[#f97316] px-5 text-[13px] font-black text-white transition hover:bg-[#d94712]">Send request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script nonce="{{ request.csp_nonce }}">
+  document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("service-request-modal");
+    const customPanel = document.getElementById("custom-service-panel");
+    const customInput = customPanel ? customPanel.querySelector("input[name='requested_service_name']") : null;
+    const serviceChoices = document.querySelectorAll("input[name='service_id']");
+    const openButtons = document.querySelectorAll("[data-open-service-modal]");
+    const closeButtons = document.querySelectorAll("[data-close-service-modal]");
+
+    if (!modal) {
+      return;
+    }
+
+    function updateCustomPanel() {
+      const selected = document.querySelector("input[name='service_id']:checked");
+      const isOther = selected && selected.value === "__other__";
+      if (customPanel) {
+        customPanel.classList.toggle("hidden", !isOther);
+      }
+      if (customInput) {
+        customInput.required = Boolean(isOther);
+        if (!isOther) {
+          customInput.value = "";
+        }
+      }
+    }
+
+    function openModal() {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.classList.add("overflow-hidden");
+      updateCustomPanel();
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    openButtons.forEach(function (button) {
+      button.addEventListener("click", openModal);
+    });
+
+    closeButtons.forEach(function (button) {
+      button.addEventListener("click", closeModal);
+    });
+
+    serviceChoices.forEach(function (choice) {
+      choice.addEventListener("change", updateCustomPanel);
+    });
+
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+
+    if (window.location.hash === "#request-service") {
+      openModal();
+    }
+  });
+</script>
+{% endblock %}

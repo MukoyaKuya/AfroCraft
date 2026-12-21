@@ -1,0 +1,73 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upload Document | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12">
+
+    <div class="mb-8">
+        <a href="{% url 'document_list' %}" class="text-sm text-gray-500 hover:text-blue-600 flex items-center mb-4">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            Back to Documents
+        </a>
+        <h1 class="text-3xl font-bold text-gray-900">Upload Document</h1>
+        <p class="text-gray-500 mt-2">Files are encrypted and stored securely.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="bg-red-50 text-red-700 p-4 rounded-xl mb-6">
+                {{ form.errors }}
+            </div>
+            {% endif %}
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Document Title</label>
+                {{ form.title }}
+                <p class="text-xs text-gray-500 mt-1">e.g., "Employment Contract 2024" or "Evidence ID #44"</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                <div class="relative">
+                    {{ form.category }}
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
+                        <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"></path></svg>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Notes (Optional)</label>
+                {{ form.description }}
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Attach File</label>
+                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-xl hover:bg-gray-50 transition-colors cursor-pointer relative">
+                    <div class="space-y-1 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <div class="text-sm text-gray-600">
+                            {{ form.file }}
+                        </div>
+                        <p class="text-xs text-gray-500">PDF, JPG, PNG, DOCX up to 10MB</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-6">
+                <button type="submit" class="bg-[#0A66C2] text-white px-8 py-3 rounded-xl font-medium hover:bg-blue-700 transition shadow-sm shadow-blue-100 w-full sm:w-auto">
+                    Securely Upload
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

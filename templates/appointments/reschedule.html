@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reschedule Appointment | Ujuzi.Space{% endblock %}
+
+{% block extra_css %}
+<style>
+    .calendar-day {
+        height: 2.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        cursor: pointer;
+        transition: all 0.12s ease;
+        user-select: none;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #0f172a;
+    }
+    .calendar-day:hover:not(.disabled) {
+        background: #dbeafe;
+        color: #0A66C2;
+    }
+    .calendar-day.today {
+        border: 1.5px solid #f97316;
+        color: #ea580c;
+    }
+    .calendar-day.selected {
+        background: #0A66C2 !important;
+        color: #fff !important;
+        border-color: #0A66C2;
+    }
+    .calendar-day.disabled {
+        opacity: 0.28;
+        cursor: not-allowed;
+    }
+    .slot-button {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        color: #334155;
+        transition: all 0.12s ease;
+    }
+    .slot-button:hover {
+        border-color: #0A66C2;
+        background: #eff6ff;
+        color: #0A66C2;
+    }
+    .slot-button.selected {
+        background: #0A66C2;
+        border-color: #0A66C2;
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-[#F3F2EF] py-4 px-4 sm:px-6 text-slate-900">
+    <div class="max-w-4xl mx-auto">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Compact current booking strip -->
+            <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h1 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[#0A66C2]"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        Reschedule
+                    </h1>
+                    <span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-[10px] font-bold">{{ appointment.get_status_display }}</span>
+                </div>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                    <span><span class="text-slate-400">Creator</span> <strong class="text-slate-900">{{ creator.user.get_full_name }}</strong></span>
+                    <span><span class="text-slate-400">Now</span> <strong class="text-slate-900">{{ appointment.date|date:"D, M j" }} · {{ appointment.time|time:"g:i A" }}</strong></span>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5">
+                <p class="text-xs text-slate-500 mb-3">Pick a new date and time. Your booking stays paid.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 md:gap-5 items-start">
+                    <!-- Calendar: 3/5 width -->
+                    <div class="md:col-span-3 min-w-0">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2 class="text-sm font-bold text-slate-900" id="currentMonthYear"></h2>
+                            <div class="flex gap-1">
+                                <button type="button" onclick="prevMonth()" class="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Previous month">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                                </button>
+                                <button type="button" onclick="nextMonth()" class="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Next month">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5 mb-1.5 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+                            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5" id="calendarDays"></div>
+                    </div>
+
+                    <!-- Slots: 2/5 width, always fills its column -->
+                    <div class="md:col-span-2 min-w-0 md:border-l border-t md:border-t-0 border-slate-100 pt-3 md:pt-0 md:pl-5">
+                        <div class="hidden" id="slotContainer">
+                            <h3 class="text-xs font-bold text-slate-900 mb-2" id="selectedDateDisplay">Select a time</h3>
+                            <div id="slotList" class="grid grid-cols-2 gap-1.5 overflow-y-auto max-h-[280px] content-start"></div>
+                            <form method="POST" id="bookingForm" class="mt-3 pt-3 border-t border-slate-100 hidden">
+                                {% csrf_token %}
+                                <input type="hidden" name="slot_key" id="selectedSlotKey">
+                                <button type="submit" class="w-full py-2 bg-[#0A66C2] hover:bg-[#084f96] text-white rounded-lg text-sm font-bold transition-colors">
+                                    Confirm reschedule
+                                </button>
+                            </form>
+                        </div>
+                        <div id="emptyState" class="flex flex-col items-center justify-center text-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-slate-400 py-10 px-3 min-h-[220px]">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="mb-2 opacity-50"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <p class="text-xs text-slate-500 leading-snug">Select a date to see available times here</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-slate-100">
+                    <a href="{% url 'client_appointments' %}" class="text-slate-500 hover:text-[#0A66C2] text-xs font-medium transition-colors">&larr; Back to appointments</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ request.csp_nonce }}">
+    let currentDate = new Date();
+    let selectedDate = null;
+    const creatorId = "{{ creator.id }}";
+    const appointmentId = "{{ appointment.id }}";
+    const slotsApiUrl = "{{ slots_api_url }}";
+
+    function renderCalendar() {
+        const daysContainer = document.getElementById('calendarDays');
+        const monthYearDisp = document.getElementById('currentMonthYear');
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        monthYearDisp.innerText = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(currentDate);
+        daysContainer.innerHTML = '';
+        const firstDayIndex = firstDay === 0 ? 6 : firstDay - 1;
+        for (let i = 0; i < firstDayIndex; i++) {
+            daysContainer.appendChild(document.createElement('div'));
+        }
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateObj = new Date(year, month, day);
+            const dayEl = document.createElement('div');
+            dayEl.classList.add('calendar-day');
+            dayEl.innerText = day;
+            if (dateObj < today) {
+                dayEl.classList.add('disabled');
+            } else {
+                dayEl.onclick = () => selectDate(dateObj, dayEl);
+            }
+            if (dateObj.toDateString() === today.toDateString()) dayEl.classList.add('today');
+            if (selectedDate && dateObj.toDateString() === selectedDate.toDateString()) dayEl.classList.add('selected');
+            daysContainer.appendChild(dayEl);
+        }
+    }
+
+    async function selectDate(date, element) {
+        selectedDate = date;
+        document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+        element.classList.add('selected');
+        document.getElementById('emptyState').classList.add('hidden');
+        document.getElementById('slotContainer').classList.remove('hidden');
+        document.getElementById('bookingForm').classList.add('hidden');
+        document.getElementById('selectedSlotKey').value = '';
+        document.getElementById('selectedDateDisplay').innerText = date.toLocaleDateString('en-US', {
+            weekday: 'short', month: 'short', day: 'numeric'
+        });
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const dateStr = `${year}-${month}-${day}`;
+        const slotList = document.getElementById('slotList');
+        slotList.innerHTML = '<div class="py-6 text-center"><div class="animate-spin inline-block w-5 h-5 border-2 border-current border-t-transparent text-[#0A66C2] rounded-full"></div></div>';
+
+        try {
+            const url = `${slotsApiUrl}?creator_id=${encodeURIComponent(creatorId)}&date=${encodeURIComponent(dateStr)}&exclude_appointment=${encodeURIComponent(appointmentId)}`;
+            const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const data = await response.json();
+            slotList.innerHTML = '';
+            slotList.className = 'grid grid-cols-2 gap-1.5 overflow-y-auto max-h-[280px] content-start';
+            if (data.slots && data.slots.length > 0) {
+                data.slots.forEach(slot => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.classList.add('slot-button', 'w-full', 'py-2', 'rounded-lg', 'text-center', 'font-semibold', 'text-xs');
+                    btn.innerText = slot.display_time;
+                    btn.onclick = () => selectSlot(slot.slot_key || slot.id, btn);
+                    slotList.appendChild(btn);
+                });
+            } else {
+                slotList.innerHTML = '<div class="col-span-2 text-center py-8 text-slate-500 text-xs rounded-lg border border-dashed border-slate-200 bg-slate-50"><p>No slots available on this date</p></div>';
+            }
+        } catch (error) {
+            slotList.innerHTML = '<div class="text-red-600 text-xs text-center py-4">Failed to load slots. Please try again.</div>';
+        }
+    }
+
+    function selectSlot(slotKey, element) {
+        document.querySelectorAll('.slot-button').forEach(b => b.classList.remove('selected'));
+        element.classList.add('selected');
+        document.getElementById('selectedSlotKey').value = slotKey;
+        document.getElementById('bookingForm').classList.remove('hidden');
+    }
+
+    function nextMonth() {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        renderCalendar();
+    }
+
+    function prevMonth() {
+        const now = new Date();
+        if (currentDate.getMonth() === now.getMonth() && currentDate.getFullYear() === now.getFullYear()) return;
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        renderCalendar();
+    }
+
+    renderCalendar();
+</script>
+{% endblock %}

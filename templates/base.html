@@ -1,0 +1,396 @@
+{% load static %}{% load media_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}Ujuzi.Space connects African clients with talented digital creators and independent professionals.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}African freelancers, digital services, creators, projects, skills marketplace{% endblock %}">
+    <title>{% block title %}Ujuzi.Space | African Digital Marketplace{% endblock %}</title>
+
+    <!-- Preconnect to external resources for faster loading -->
+    <link rel="dns-prefetch" href="https://storage.googleapis.com">
+    <link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+    <link rel="dns-prefetch" href="https://api.dicebear.com">
+    <link rel="preconnect" href="https://api.dicebear.com" crossorigin>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0A66C2">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ujuzi.Space">
+    <meta name="application-name" content="Ujuzi.Space">
+    <link rel="stylesheet" href="{% static 'css/brand_wordmark.css' %}?v=20260928-ujuzi-space">
+    <meta name="msapplication-TileColor" content="#0A66C2">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- PWA Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/icons/icon-192x192.png' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/icons/icon-96x96.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/icons/icon-72x72.png' %}">
+
+    <!-- Preload critical resources -->
+    <link rel="preload" href="{% static 'images/afrocraft-hero-creators.png' %}" as="image" type="image/png">
+    
+    <link rel="stylesheet" href="{% static 'vendor/tailwind/tailwind.min.css' %}">
+    <script src="{% static 'vendor/htmx/htmx.min.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+    <style>
+        :root {
+            --mobile-bottom-nav-height: 4.75rem;
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        /* Smooth Accordion Animation */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.4s ease-out, opacity 0.4s ease;
+            opacity: 0;
+        }
+        .accordion-content.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .accordion-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Party Popper Animation */
+        @keyframes party-popper {
+            0% { transform: scale(1) rotate(0deg); }
+            20% { transform: scale(1.4) rotate(-15deg); }
+            40% { transform: scale(1.4) rotate(15deg); }
+            60% { transform: scale(1.4) rotate(-15deg); }
+            80% { transform: scale(1.4) rotate(15deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .animate-party-popper {
+            animation: party-popper 1.2s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        /* Hide Scrollbar for filter chips */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Button Loading State */
+        .btn-loading {
+            position: relative;
+            color: transparent !important;
+            pointer-events: none;
+        }
+        .btn-loading::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 1.25em;
+            height: 1.25em;
+            margin-left: -0.625em;
+            margin-top: -0.625em;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Safe area padding for mobile devices with notch */
+        .safe-area-pb {
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
+
+        /* Mobile nav spacing - add padding at bottom so content isn't hidden */
+        @media (max-width: 767px) {
+            body {
+                padding-bottom: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom, 0) + 0.75rem);
+            }
+
+            .mobile-bottom-nav {
+                min-height: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom, 0));
+            }
+
+            .mobile-bottom-nav > div {
+                height: var(--mobile-bottom-nav-height);
+                min-height: var(--mobile-bottom-nav-height);
+            }
+
+            .mobile-bottom-nav a {
+                min-width: 0;
+                overflow: visible;
+            }
+
+            .mobile-bottom-nav img {
+                display: block;
+            }
+
+            .floating-messaging-widget {
+                bottom: calc(var(--mobile-bottom-nav-height) + env(safe-area-inset-bottom, 0) + 0.85rem) !important;
+                max-width: calc(100vw - 2rem);
+            }
+
+            .floating-chat-window {
+                width: min(20rem, calc(100vw - 2rem));
+                max-height: calc(100vh - var(--mobile-bottom-nav-height) - 2rem);
+            }
+        }
+
+        /* Mobile Filter Drawer */
+        .mobile-filter-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .mobile-filter-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .mobile-filter-drawer {
+            transform: translateY(100%);
+            transition: transform 0.3s ease-out;
+        }
+
+
+        .mobile-filter-overlay.open .mobile-filter-drawer {
+            transform: translateY(0);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-[#F3F2EF] text-gray-900 min-h-screen flex flex-col">
+
+    {% block navbar %}
+    {% include 'components/navbar.html' %}
+    {% endblock %}
+
+    {% include 'components/mobile_nav.html' %}
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 mt-6">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl mb-4 {% if message.tags == 'error' %}bg-red-50 text-red-700{% elif message.tags == 'success' %}bg-green-50 text-green-700{% else %}bg-blue-50 text-blue-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    {% block footer %}
+    {% include 'components/footer.html' %}
+    {% endblock %}
+
+    {% block extra_js %}
+    <script nonce="{{ request.csp_nonce }}">
+        // Form Submission Loading State
+        document.addEventListener('submit', function(e) {
+            if (e.defaultPrevented) return;
+            const form = e.target;
+            // Use e.submitter to identify the clicked button
+            const submitBtn = e.submitter || form.querySelector('button[type="submit"]');
+
+            if (submitBtn && !submitBtn.classList.contains('no-loader')) {
+                if (form.checkValidity()) {
+                    // Set fixed width to prevent collapsing when text becomes transparent
+                    submitBtn.style.minWidth = submitBtn.offsetWidth + 'px';
+                    submitBtn.classList.add('btn-loading');
+                }
+            }
+        });
+
+        // Handle Back Button (restore state if page loaded from BFCache)
+        window.addEventListener('pageshow', function(event) {
+            const loadingBtns = document.querySelectorAll('.btn-loading');
+            loadingBtns.forEach(btn => {
+                btn.classList.remove('btn-loading');
+                btn.style.minWidth = '';
+            });
+        });
+
+        // Global Password Visibility Toggle
+        document.addEventListener('click', function(e) {
+            const button = e.target.closest('.password-toggle');
+            if (!button) return;
+            const targetId = button.dataset.target;
+            const input = targetId ? document.getElementById(targetId) : button.closest('.relative')?.querySelector('input');
+            if (!input) return;
+
+            const isVisible = input.type === 'text';
+            input.type = isVisible ? 'password' : 'text';
+            button.setAttribute('aria-pressed', String(!isVisible));
+            button.setAttribute('aria-label', isVisible ? 'Show password' : 'Hide password');
+            const eyeOpen = button.querySelector('.eye-open');
+            const eyeClosed = button.querySelector('.eye-closed');
+            if (eyeOpen) eyeOpen.classList.toggle('hidden', !isVisible);
+            if (eyeClosed) eyeClosed.classList.toggle('hidden', isVisible);
+        });
+
+        function toggleSaveCreator(creatorId, button) {
+            fetch(`/creators/${creatorId}/toggle-save/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.saved) {
+                    button.classList.remove('bg-white', 'border-gray-200', 'text-gray-400', 'hover:text-red-500', 'hover:border-red-200');
+                    button.classList.add('bg-red-50', 'border-red-200', 'text-red-500');
+                    button.querySelector('svg').setAttribute('fill', 'currentColor');
+                    button.title = 'Unsave';
+                } else {
+                    button.classList.remove('bg-red-50', 'border-red-200', 'text-red-500');
+                    button.classList.add('bg-white', 'border-gray-200', 'text-gray-400', 'hover:text-red-500', 'hover:border-red-200');
+                    button.querySelector('svg').setAttribute('fill', 'none');
+                    button.title = 'Save';
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('ServiceWorker registered:', registration.scope);
+
+                        // Check for updates periodically
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // New update available - could show a notification here
+                                    console.log('New version available');
+                                }
+                            });
+                        });
+                    })
+                    .catch((error) => {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+    {% endblock %}
+
+    {% if user.is_authenticated %}
+    <!-- Floating Messages Widget -->
+    <div class="floating-messaging-widget fixed bottom-5 md:bottom-6 z-40 flex flex-col print:hidden {% if request.resolver_match.url_name == 'conversation' %}left-4 md:left-8 items-start{% else %}right-4 md:right-8 items-end{% endif %}">
+
+        <!-- Chat Window (Collapsed by default) -->
+        <div id="floating-chat-window" class="floating-chat-window hidden bg-white w-80 shadow-2xl rounded-t-xl border border-gray-200 overflow-hidden transition-all duration-300 transform {% if request.resolver_match.url_name == 'conversation' %}origin-bottom-left{% else %}origin-bottom-right{% endif %}">
+            <!-- Header -->
+            <div class="bg-[#0A66C2] p-3 flex justify-between items-center cursor-pointer hover:bg-[#004182] transition-colors" onclick="toggleChatWindow()">
+                <div class="flex items-center gap-2">
+                    <div class="relative">
+                        <img src="{{ user|profile_image_or_default }}" class="w-8 h-8 rounded-full border border-white">
+                        <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#0A66C2]"></div>
+                    </div>
+                    <span class="text-white font-bold text-sm">Messaging</span>
+                </div>
+                <div class="flex items-center gap-3 text-white/80">
+                    <button class="hover:text-white"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg></button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="h-96 overflow-y-auto bg-white border-x border-gray-200">
+                 <!-- Loading State -->
+                 <div id="floating-chat-list" class="flex flex-col h-full">
+                     <div class="flex flex-col items-center justify-center h-full text-center p-6 space-y-4">
+                         <div class="bg-blue-50 p-4 rounded-full">
+                            <svg class="w-8 h-8 text-[#0A66C2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                         </div>
+                         <div>
+                             <h4 class="font-bold text-gray-900">Your Inbox</h4>
+                             <p class="text-xs text-gray-500 mt-1">Connect with clients and creators directly.</p>
+                         </div>
+                         <a href="{% url 'inbox' %}" class="px-6 py-2 bg-[#0A66C2] hover:bg-[#004182] text-white text-sm font-bold rounded-full transition-colors shadow-sm">
+                             Open Messenger
+                         </a>
+                     </div>
+                 </div>
+            </div>
+        </div>
+
+        <!-- Floating Toggle Button -->
+        <button id="floating-chat-btn"
+                type="button"
+                onclick="toggleChatWindow()"
+                aria-label="Open messaging"
+                title="Open messaging"
+                class="relative mt-3 h-16 w-16 rounded-full bg-white p-1.5 shadow-[0_10px_30px_rgba(15,23,42,0.22)] ring-1 ring-gray-200 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_35px_rgba(10,102,194,0.28)] hover:ring-[#0A66C2]/40 focus:outline-none focus:ring-4 focus:ring-[#0A66C2]/20 active:scale-95">
+            <img src="{{ user|profile_image_or_default }}"
+                 alt="{{ user.get_full_name|default:user.username }}"
+                 class="h-full w-full rounded-full object-cover ring-2 ring-white">
+            <span class="absolute bottom-1 right-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-green-500 shadow-sm" aria-label="Online"></span>
+            <span id="floating-badge" class="hidden absolute -right-1 -top-1 min-w-5 h-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white shadow-md ring-2 ring-white">0</span>
+        </button>
+
+    </div>
+
+    <script nonce="{{ request.csp_nonce }}">
+        function toggleChatWindow() {
+            const win = document.getElementById('floating-chat-window');
+            const btn = document.getElementById('floating-chat-btn');
+
+            if (win.classList.contains('hidden')) {
+                win.classList.remove('hidden');
+                btn.classList.add('hidden'); // Hide the pill button when open
+            } else {
+                win.classList.add('hidden');
+                btn.classList.remove('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+             // Poll for Badge (Unified with global poll if available, or standalone)
+             setInterval(() => {
+                 fetch('{% url "get_user_status" %}', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                 .then(r => r.json())
+                 .then(d => {
+                     const b = document.getElementById('floating-badge');
+                     if (b) {
+                         if (d.msg_count > 0) {
+                             b.textContent = d.msg_count;
+                            b.classList.remove('hidden');
+                            b.classList.add('flex');
+                        } else {
+                            b.classList.add('hidden');
+                            b.classList.remove('flex');
+                        }
+                     }
+                 })
+                 .catch(() => {});
+             }, 10000);
+        });
+    </script>
+    {% endif %}
+
+    <script nonce="{{ request.csp_nonce }}">
+        // ── PWA Service Worker Registration ────────────────────────
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('SW Registered'))
+                    .catch(err => console.log('SW Registration Failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

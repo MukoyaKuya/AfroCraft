@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    body { background-color: #F3F2EF; }
+    .auth-card {
+        background: #ffffff;
+        border-radius: 1.25rem;
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.02);
+    }
+    .input-focus-ring:focus {
+        box-shadow: 0 0 0 4px rgba(10, 102, 194, 0.1);
+        border-color: #0A66C2;
+    }
+    .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+</style>
+{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8">
+    
+    <!-- Branding & Header -->
+    <div class="text-center mb-8">
+        <a href="{% url 'home' %}" class="inline-block transform hover:scale-105 transition-transform mb-4 ujuzi-wordmark ujuzi-wordmark--large">
+            {% include 'components/brand_wordmark.html' %}
+        </a>
+        
+        <!-- Role Badge (Overridable) -->
+        <div class="mb-2">
+            {% block role_badge_content %}
+            {% if role_badge %}
+            <span class="role-badge {% if role_color == 'emerald' %}bg-emerald-50 text-emerald-700{% elif role_color == 'orange' %}bg-orange-50 text-orange-700{% else %}bg-blue-50 text-[#0A66C2]{% endif %}">
+                {% if role_icon %}
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                    {{ role_icon|safe }}
+                </svg>
+                {% endif %}
+                {{ role_badge }}
+            </span>
+            {% endif %}
+            {% endblock %}
+        </div>
+    </div>
+
+    <!-- The Auth Card -->
+    <div class="w-full max-w-[440px]">
+        <div class="auth-card p-8 sm:p-10">
+            
+            <div class="mb-10 text-center">
+                <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mb-2 tracking-tight">{% block entrance_title %}{% endblock %}</h2>
+                <p class="text-sm text-gray-500 font-medium leading-relaxed px-4">{% block entrance_subtitle %}{% endblock %}</p>
+            </div>
+
+            {% if messages %}
+            <div class="mb-8 space-y-3">
+                {% for message in messages %}
+                <div class="p-4 rounded-xl flex items-center gap-3 text-xs font-bold {% if message.tags == 'error' %}bg-red-50 text-red-600 border border-red-100{% else %}bg-blue-50 text-[#0A66C2] border border-blue-100{% endif %}">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block entrance_content %}{% endblock %}
+
+        </div>
+
+        <!-- Links Below Card -->
+        <div class="mt-8 text-center px-4">
+            {% block entrance_footer_links %}{% endblock %}
+            
+            <div class="mt-8 pt-8 border-t border-gray-200/50">
+                <p class="text-[10px] text-gray-400 uppercase tracking-[0.15em] font-black">
+                    &copy; {% now 'Y' %} Ujuzi.Space Platform &bull; Professional Edition
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

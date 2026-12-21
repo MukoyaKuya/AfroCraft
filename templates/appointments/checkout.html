@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load media_filters %}
+{% load static %}
+
+{% block title %}Checkout | Ujuzi.Space{% endblock %}
+
+{% block content %}
+    <div class="bg-[#f3f2ef] min-h-[calc(100vh-64px)] py-5">
+        <div class="max-w-6xl mx-auto px-4 w-full">
+
+            <!-- Compact Header & Stepper Row -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#0A66C2]">Secure checkout</p>
+                    <h1 class="mt-1 text-2xl font-extrabold text-slate-900 tracking-tight">Complete Payment</h1>
+                    <p class="text-slate-500 text-sm">Pay securely through M-Pesa Express.</p>
+                </div>
+
+                <!-- Compact Stepper -->
+                <div class="flex items-center space-x-3">
+                    <div class="flex items-center gap-1.5 opacity-60">
+                        <div class="w-6 h-6 rounded-full border border-slate-300 text-slate-500 flex items-center justify-center font-bold text-xs bg-white">1</div>
+                        <span class="text-xs font-medium text-slate-500">Details</span>
+                    </div>
+                    <div class="w-8 h-[1px] bg-slate-200"></div>
+                    <div class="flex items-center gap-1.5">
+                        <div class="w-6 h-6 rounded-full bg-[#0A66C2] text-white flex items-center justify-center font-bold text-xs shadow-sm">2</div>
+                        <span class="text-xs font-bold text-[#0A66C2]">Payment</span>
+                    </div>
+                    <div class="w-8 h-[1px] bg-slate-200"></div>
+                    <div class="flex items-center gap-1.5 opacity-40">
+                        <div class="w-6 h-6 rounded-full border border-slate-300 text-slate-500 flex items-center justify-center font-bold text-xs bg-white">3</div>
+                        <span class="text-xs font-medium text-slate-500">Confirm</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-[0_18px_50px_rgba(15,23,42,0.08)] border border-slate-200 overflow-hidden flex flex-col md:flex-row min-h-[500px]">
+
+                <!-- Order Summary (Sidebar) -->
+                <div class="md:w-[320px] bg-gradient-to-b from-slate-50 to-blue-50/40 p-6 border-b md:border-b-0 md:border-l border-slate-100 flex flex-col flex-shrink-0 md:order-last">
+                    <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider mb-5">Order Summary</h3>
+
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="{{ appointment.creator|profile_image_or_default }}" class="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm">
+                        <div>
+                            <p class="text-base font-bold text-slate-900 line-clamp-1">{{ appointment.creator.user.get_full_name }}</p>
+                            <p class="text-xs text-slate-500 uppercase tracking-wide">{{ appointment.service_title }}</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-5 border-t border-slate-200/60 mb-auto">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Date</span>
+                            <span class="font-bold text-slate-900">{{ appointment.date|date:"M j, Y" }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Time</span>
+                            <span class="font-bold text-slate-900">{{ appointment.time|time:"g:i A" }}</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-500">Duration</span>
+                            <span class="font-bold text-slate-900">{{ appointment.duration_minutes }} Minutes</span>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-200">
+                        <div class="flex justify-between items-end">
+                            <span class="text-xs font-bold text-slate-500 mb-1 uppercase tracking-wide">Total Due</span>
+                            <span class="text-2xl font-extrabold text-slate-900">KES {{ appointment.amount_due|floatformat:0|intcomma }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Form (Main) -->
+                <div class="flex-1 p-5 md:p-8 flex flex-col justify-center md:order-first">
+                    <div class="mb-5">
+                        <h2 class="text-xl font-extrabold text-slate-900">Payment Method</h2>
+                        <p class="text-xs text-slate-500 mt-1">Select how you'd like to pay</p>
+                    </div>
+
+                    <form method="POST" class="space-y-6">
+                        {% csrf_token %}
+
+                        <!-- Selected Method Display -->
+                        <div class="p-4 border border-emerald-200 bg-emerald-50 rounded-2xl flex items-center justify-between mb-6 shadow-sm">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 rounded-2xl bg-white border border-emerald-100 flex items-center justify-center p-2 shadow-sm">
+                                    <img src="{% static 'images/mpesa-logo.webp' %}" alt="M-Pesa" class="max-h-10 w-auto object-contain">
+                                </div>
+                                <div>
+                                    <p class="text-lg font-bold text-slate-900">M-Pesa Express</p>
+                                    <p class="text-sm text-emerald-700 font-semibold">Fast STK push to your phone</p>
+                                </div>
+                            </div>
+                            <div class="w-6 h-6 rounded-full border-[6px] border-emerald-500 bg-white shadow-sm"></div>
+                        </div>
+
+                        <div class="space-y-2">
+                             <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wide">M-Pesa Phone Number</label>
+                             <div class="relative">
+                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none border-r border-gray-100 pr-2">
+                                     <span class="text-xs font-bold text-slate-500">+254</span>
+                                 </div>
+                                 <input type="tel" name="phone_number" placeholder="7XXXXXXXX" required
+                                        class="w-full pl-16 pr-4 py-3 border border-slate-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-[#0A66C2] outline-none transition-all text-sm font-medium text-slate-900 placeholder:text-slate-300">
+                             </div>
+                             <p class="text-[10px] text-slate-400">Enter the number to receive the payment prompt.</p>
+                        </div>
+
+                        <div class="bg-slate-50 text-[11px] p-4 rounded-2xl border border-slate-100 space-y-2">
+                            <div class="flex justify-between items-center text-slate-500">
+                                <span>Service Fee</span>
+                                <span class="font-medium text-slate-900">KES {{ appointment.amount_due|floatformat:0|intcomma }}</span>
+                            </div>
+                            <div class="flex justify-between items-center text-slate-500">
+                                <span class="flex items-center gap-1">
+                                    Platform Fee
+                                    <svg class="w-2.5 h-2.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" title="Handles M-Pesa fees, video hosting, and security."><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </span>
+                                <span class="font-medium text-slate-900">Inc.</span>
+                            </div>
+                            <div class="pt-2 border-t border-gray-200/60 flex justify-between items-center text-slate-900 font-bold">
+                                <span>Total to Pay</span>
+                                <span>KES {{ appointment.amount_due|floatformat:0|intcomma }}</span>
+                            </div>
+                        </div>
+
+                        {% if debug %}
+                        <div class="bg-amber-50 text-amber-900 text-[10px] p-2 rounded border border-amber-100 flex gap-2 items-center">
+                            <span class="text-sm">⚠️</span>
+                            <p class="font-medium">Sandbox Mode: No real funds will be deducted.</p>
+                        </div>
+                        {% endif %}
+
+                        <div class="pt-4 flex items-center justify-between">
+                            <div class="flex flex-col gap-1">
+                                <div class="flex items-center gap-1.5 opacity-60">
+                                    <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+                                    <span class="text-[10px] text-slate-500 font-medium">M-Pesa payment status is recorded in your account</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 opacity-40">
+                                    <svg class="w-3 h-3 text-slate-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"></path></svg>
+                                    <a href="{% url 'how_payments_work' %}" target="_blank" class="text-[9px] text-slate-500 hover:text-slate-900 underline">Payment information</a>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="group flex items-center justify-center gap-2 bg-[#0A66C2] hover:bg-[#084f96] text-white font-bold py-3 px-6 rounded-xl transition-all shadow-md shadow-blue-900/10 hover:shadow-blue-900/20 active:translate-y-0.5 text-sm">
+                                <span>Pay Securely</span>
+                                <svg class="w-4 h-4 text-blue-100 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

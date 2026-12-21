@@ -1,0 +1,44 @@
+# Git files
+.git
+.gitignore
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+env/
+.venv/
+*.venv/
+
+# Local development files
+.env
+db.sqlite3
+db.sqlite3-journal
+*.log
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local media (will be stored in GCS)
+media/
+
+# Documentation (not needed in production)
+docs/
+
+# Test files
+*.test.py
+tests/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node modules (if any)
+node_modules/

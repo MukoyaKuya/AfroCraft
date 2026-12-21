@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Document Vault | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-9rem)] bg-[#f6f7f5]">
+    <div class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <nav class="mb-4 text-sm" aria-label="Breadcrumb">
+            <ol class="flex items-center gap-2 text-slate-500">
+                <li>
+                    <a href="{% url 'dashboard' %}" class="font-medium transition hover:text-[#0A66C2]">Dashboard</a>
+                </li>
+                <li aria-hidden="true">
+                    <svg class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"></path>
+                    </svg>
+                </li>
+                <li class="font-semibold text-slate-900">Secure Vault</li>
+            </ol>
+        </nav>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="min-w-0">
+                    <h1 class="text-2xl font-black leading-tight text-slate-950 sm:text-3xl">Document Vault</h1>
+                </div>
+
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Stored</span>
+                            <span class="ml-2 text-sm font-black text-slate-950">{{ total_documents }}</span>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Shown</span>
+                            <span class="ml-2 text-sm font-black text-slate-950">{{ filtered_count }}</span>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">AI</span>
+                            <span class="ml-2 text-sm font-black text-slate-950">{{ ai_processed_count }}</span>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Shared</span>
+                            <span class="ml-2 text-sm font-black text-slate-950">{{ shared_count }}</span>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'document_upload' %}" class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#0A66C2] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#084f98] focus:outline-none focus:ring-4 focus:ring-blue-100">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L8 8m4-4 4 4M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
+                        </svg>
+                        Upload New
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                <div class="flex gap-2 overflow-x-auto pb-1 xl:flex-wrap xl:overflow-visible xl:pb-0">
+                    <a href="{% url 'document_list' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}" class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition {% if not current_cat %}bg-slate-950 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-950{% endif %}">
+                        All
+                    </a>
+                    {% for code, label in categories %}
+                    <a href="?cat={{ code }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition {% if current_cat == code %}bg-slate-950 text-white shadow-sm{% else %}text-slate-600 hover:bg-slate-100 hover:text-slate-950{% endif %}">
+                        {{ label }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <form action="" method="GET" class="w-full xl:max-w-sm">
+                    {% if current_cat %}
+                    <input type="hidden" name="cat" value="{{ current_cat }}">
+                    {% endif %}
+                    <label for="vault-search" class="sr-only">Search files</label>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"></path>
+                        </svg>
+                        <input id="vault-search" type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search by title..." class="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#0A66C2] focus:bg-white focus:ring-4 focus:ring-blue-100">
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-sm font-bold uppercase tracking-wide text-slate-500">{{ current_cat_label }}</p>
+                <h2 class="mt-1 text-xl font-black text-slate-950">
+                    {% if search_query %}Results for "{{ search_query }}"{% else %}Your documents{% endif %}
+                </h2>
+            </div>
+            {% if documents %}
+            <p class="text-sm font-medium text-slate-500">{{ filtered_count }} document{{ filtered_count|pluralize }} available</p>
+            {% endif %}
+        </div>
+
+        {% if documents %}
+        <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {% for doc in documents %}
+            <article class="group relative flex min-h-[19rem] flex-col overflow-visible rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg">
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 p-5">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0A66C2]">
+                            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 0v5h5"></path>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="truncate text-base font-black text-slate-950" title="{{ doc.title }}">{{ doc.title }}</p>
+                            <p class="mt-1 text-xs font-bold uppercase tracking-wide text-slate-500">{{ doc.get_category_display }}</p>
+                        </div>
+                    </div>
+
+                    <details class="relative z-10 shrink-0">
+                        <summary class="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                            <span class="sr-only">Document actions</span>
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6h.01M12 12h.01M12 18h.01"></path>
+                            </svg>
+                        </summary>
+                        <div class="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-2 shadow-xl">
+                            <a href="{% url 'document_detail' doc.id %}" class="block px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">View details</a>
+                            <a href="{% url 'document_download' doc.id %}" download class="block px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Download</a>
+                            <form method="POST" action="{% url 'document_delete' doc.id %}" class="vault-delete-form" data-document-title="{{ doc.title }}">
+                                {% csrf_token %}
+                                <button type="button" class="open-vault-delete-modal block w-full px-4 py-2 text-left text-sm font-semibold text-red-600 hover:bg-red-50">Delete</button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="flex flex-1 flex-col p-5">
+                    {% if doc.description %}
+                    <p class="line-clamp-3 text-sm leading-6 text-slate-600">{{ doc.description }}</p>
+                    {% else %}
+                    <p class="text-sm leading-6 text-slate-500">No notes added yet.</p>
+                    {% endif %}
+
+                    {% if doc.is_ai_processed %}
+                    <div class="mt-5 rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                        <div class="mb-2 flex items-center gap-2 text-emerald-700">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <span class="text-xs font-black uppercase tracking-wide">AI insight</span>
+                        </div>
+                        <p class="line-clamp-3 text-sm leading-6 text-slate-700">{{ doc.ai_summary|default:"Analysis complete." }}</p>
+                        {% if doc.ai_metadata.dates %}
+                        <div class="mt-3 flex flex-wrap gap-1.5">
+                            {% for date in doc.ai_metadata.dates %}
+                            <span class="rounded-md bg-white px-2 py-1 text-[11px] font-bold text-slate-600">{{ date }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="mt-5 flex items-center gap-3 rounded-xl border border-amber-100 bg-amber-50/80 p-4 text-amber-800">
+                        <div class="flex space-x-1">
+                            <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-amber-500"></span>
+                            <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-amber-500 [animation-delay:120ms]"></span>
+                            <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-amber-500 [animation-delay:240ms]"></span>
+                        </div>
+                        <span class="text-xs font-bold uppercase tracking-wide">AI analysis pending</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-5 text-xs font-bold text-slate-500">
+                        <span>{{ doc.upload_date|date:"M d, Y" }}</span>
+                        <span>{{ doc.file_size }}</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 border-t border-slate-100">
+                    <a href="{% url 'document_detail' doc.id %}" class="flex h-12 items-center justify-center gap-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50 hover:text-[#0A66C2]">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"></path>
+                        </svg>
+                        Details
+                    </a>
+                    <a href="{% url 'document_download' doc.id %}" class="flex h-12 items-center justify-center gap-2 border-l border-slate-100 text-sm font-bold text-slate-700 transition hover:bg-slate-50 hover:text-[#0A66C2]">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 3h7m0 0v7m0-7L10 14m-1-7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path>
+                        </svg>
+                        Open
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <section class="mt-5 overflow-hidden rounded-2xl border border-dashed border-slate-300 bg-white">
+            <div class="mx-auto max-w-2xl px-6 py-16 text-center">
+                <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                    <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414A1 1 0 0 1 19 9.414V19a2 2 0 0 1-2 2z"></path>
+                    </svg>
+                </div>
+                {% if total_documents %}
+                <h3 class="mt-6 text-xl font-black text-slate-950">No matching documents</h3>
+                <p class="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
+                    Try a different search term or switch categories to widen the list.
+                </p>
+                <a href="{% url 'document_list' %}" class="mt-8 inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">
+                    Clear filters
+                </a>
+                {% else %}
+                <h3 class="mt-6 text-xl font-black text-slate-950">No documents yet</h3>
+                <p class="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
+                    Upload your first project file and it will appear here with category, date, file size, and AI status.
+                </p>
+                <a href="{% url 'document_upload' %}" class="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0A66C2] px-5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-[#084f98]">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 16V4m0 0L8 8m4-4 4 4M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1"></path>
+                    </svg>
+                    Upload Your First Document
+                </a>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+
+<div id="vault-delete-modal" class="fixed inset-0 z-[100] hidden items-center justify-center px-4 py-6" role="dialog" aria-modal="true" aria-labelledby="vault-delete-modal-title">
+    <div class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" data-close-vault-delete-modal></div>
+    <div class="relative w-full max-w-md overflow-hidden rounded-2xl border border-red-100 bg-white shadow-2xl">
+        <div class="p-6">
+            <div class="mb-5 flex items-start gap-4">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h2 id="vault-delete-modal-title" class="text-lg font-black text-slate-950">Delete document?</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-600">
+                        This will permanently remove <span id="vault-delete-document-title" class="font-bold text-slate-900">this document</span> from your vault.
+                    </p>
+                </div>
+            </div>
+            <div class="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                This action cannot be undone.
+            </div>
+        </div>
+        <div class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50 px-6 py-4 sm:flex-row sm:justify-end">
+            <button type="button" data-close-vault-delete-modal class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100">
+                Cancel
+            </button>
+            <button type="button" id="confirm-vault-delete" class="inline-flex h-11 items-center justify-center rounded-xl bg-red-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-100">
+                Delete permanently
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script nonce="{{ request.csp_nonce }}">
+const vaultDeleteModal = document.getElementById('vault-delete-modal');
+const vaultDeleteTitle = document.getElementById('vault-delete-document-title');
+const confirmVaultDelete = document.getElementById('confirm-vault-delete');
+let activeVaultDeleteForm = null;
+let activeVaultDeleteButton = null;
+
+function openVaultDeleteModal(form, button) {
+    activeVaultDeleteForm = form;
+    activeVaultDeleteButton = button;
+    if (vaultDeleteTitle) {
+        vaultDeleteTitle.textContent = form.dataset.documentTitle || 'this document';
+    }
+    vaultDeleteModal?.classList.remove('hidden');
+    vaultDeleteModal?.classList.add('flex');
+    confirmVaultDelete?.focus();
+}
+
+function closeVaultDeleteModal() {
+    vaultDeleteModal?.classList.add('hidden');
+    vaultDeleteModal?.classList.remove('flex');
+    activeVaultDeleteButton?.focus();
+}
+
+document.querySelectorAll('.open-vault-delete-modal').forEach((button) => {
+    button.addEventListener('click', function() {
+        const form = this.closest('.vault-delete-form');
+        if (form) openVaultDeleteModal(form, this);
+    });
+});
+
+document.querySelectorAll('[data-close-vault-delete-modal]').forEach((el) => {
+    el.addEventListener('click', closeVaultDeleteModal);
+});
+
+confirmVaultDelete?.addEventListener('click', function() {
+    this.disabled = true;
+    this.textContent = 'Deleting...';
+    activeVaultDeleteForm?.submit();
+});
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && vaultDeleteModal && !vaultDeleteModal.classList.contains('hidden')) {
+        closeVaultDeleteModal();
+    }
+});
+</script>
+{% endblock %}

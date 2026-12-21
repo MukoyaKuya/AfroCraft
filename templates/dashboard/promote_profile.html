@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Promote Profile | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-4">
+    <!-- Header -->
+    <div class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-gray-900">Boost Your Visibility</h1>
+        <p class="text-gray-500 mt-2">Promote your creator profile in discovery and help more clients find your work.</p>
+    </div>
+
+    {% if active_sponsorship %}
+    <div class="bg-gradient-to-r from-emerald-500 to-green-600 rounded-2xl p-6 text-white mb-8 shadow-lg">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="font-medium opacity-90 text-sm">ACTIVE PLAN</p>
+                <h2 class="text-2xl font-bold mt-1">{{ active_sponsorship.tier }} Boost</h2>
+                <p class="mt-2 text-sm opacity-90">
+                    Expires on {{ active_sponsorship.expiry|date:"F j, Y" }}
+                    ({{ active_sponsorship.days_left }} days left)
+                </p>
+            </div>
+            <div class="bg-white/20 p-3 rounded-full">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Pricing Plans -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 relative">
+        <!-- Decoration -->
+        <div class="absolute -top-6 -bottom-6 left-1/2 w-px bg-gray-200 hidden md:block transform -translate-x-1/2"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white px-2 text-gray-400 font-bold text-sm hidden md:block">
+            OR
+        </div>
+
+        <!-- Weekly Plan -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-8 hover:shadow-xl transition-shadow relative overflow-hidden group">
+            <h3 class="text-xl font-bold text-gray-900">Weekly Boost</h3>
+            <div class="mt-4 flex items-baseline">
+                <span class="text-4xl font-extrabold text-[#0A66C2]">KES 1,000</span>
+                <span class="ml-1 text-gray-500 font-medium">/ 7 days</span>
+            </div>
+            <p class="mt-4 text-gray-600 text-sm">Perfect for short-term visibility boosts during busy seasons.</p>
+
+            <ul class="mt-6 space-y-4 text-sm text-gray-600">
+                <li class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Top tier placement in directory
+                </li>
+                <li class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    "Promoted" badge on profile card
+                </li>
+                <li class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Priority support
+                </li>
+            </ul>
+
+            <button onclick="openPayment('WEEKLY', 1000)"
+                    class="mt-8 w-full bg-white text-[#0A66C2] border border-[#0A66C2] hover:bg-blue-50 font-bold py-3 rounded-xl transition-colors">
+                Select Weekly
+            </button>
+        </div>
+
+        <!-- Monthly Plan -->
+        <div class="bg-white rounded-2xl border-2 border-[#0A66C2] p-8 hover:shadow-xl transition-shadow relative overflow-hidden ring-4 ring-blue-50">
+            <div class="absolute top-0 right-0 bg-[#0A66C2] text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl uppercase tracking-wider">
+                Most Popular
+            </div>
+
+            <h3 class="text-xl font-bold text-gray-900">Monthly Boost</h3>
+            <div class="mt-4 flex items-baseline">
+                <span class="text-4xl font-extrabold text-[#0A66C2]">KES 3,000</span>
+                <span class="ml-1 text-gray-500 font-medium">/ 30 days</span>
+            </div>
+            <p class="mt-4 text-gray-600 text-sm">Best value for sustained visibility and continuous client flow.</p>
+
+            <ul class="mt-6 space-y-4 text-sm text-gray-600">
+                <li class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Everything in Weekly
+                </li>
+                <li class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    <b>Save 25%</b> compared to weekly
+                </li>
+                <li class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Monthly performance report
+                </li>
+            </ul>
+
+            <button onclick="openPayment('MONTHLY', 3000)"
+                    class="mt-8 w-full bg-[#0A66C2] hover:bg-[#004182] text-white font-bold py-3 rounded-xl transition-colors shadow-lg shadow-blue-500/25">
+                Select Monthly
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="payment-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl transform transition-all scale-100 p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-gray-900">Confirm Payment</h3>
+            <button onclick="closePayment()" class="text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <p class="text-sm text-gray-500 mb-6">You are about to purchase the <span id="modal-tier-name" class="font-bold text-gray-900"></span> for <span id="modal-amount" class="font-bold text-[#0A66C2]"></span>.</p>
+
+        <form method="POST" action="{% url 'initiate_sponsorship' %}" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="tier" id="form-tier">
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">M-Pesa Phone Number</label>
+                <input type="tel" name="phone_number" required value="{{ profile.phone|default:'' }}"
+                       class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent bg-gray-50 focus:bg-white"
+                       placeholder="0700 000 000">
+                <p class="text-xs text-gray-500 mt-1">We'll send an M-Pesa prompt to this number.</p>
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-[#0A66C2] hover:bg-[#004182] text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-blue-500/25">
+                Pay with M-Pesa
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script nonce="{{ request.csp_nonce }}">
+    const modal = document.getElementById('payment-modal');
+    const tierName = document.getElementById('modal-tier-name');
+    const tierAmount = document.getElementById('modal-amount');
+    const tierInput = document.getElementById('form-tier');
+
+    function openPayment(tier, amount) {
+        tierName.textContent = tier === 'WEEKLY' ? 'Weekly Boost' : 'Monthly Boost';
+        tierAmount.textContent = `KES ${amount.toLocaleString()}`;
+        tierInput.value = tier;
+        modal.classList.remove('hidden');
+    }
+
+    function closePayment() {
+        modal.classList.add('hidden');
+    }
+</script>
+{% endblock %}

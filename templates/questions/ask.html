@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ask on SkillHub | Ujuzi.Space{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/skillhub.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ujuzi-container-single">
+    <!-- Header -->
+    <div class="form-header">
+        <a href="{% url 'skill_hub' %}" class="btn-ghost" style="margin-left: -12px; margin-bottom: 16px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Back to SkillHub
+        </a>
+        <h1>Start a SkillHub Discussion</h1>
+        <p>Get expert answers and insights from verified creators in our community</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card" style="padding: 32px;">
+        <form method="POST" enctype="multipart/form-data" id="questionForm">
+            {% csrf_token %}
+
+            <!-- Title -->
+            <div class="form-group">
+                <label class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    Question Title
+                </label>
+                <input type="text" name="title" required value="{{ title|default:'' }}"
+                       class="form-control" id="titleInput" maxlength="200"
+                       placeholder="e.g., How do you structure a scalable design system in Figma?">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <p class="form-text">Be specific and concise</p>
+                    <span class="character-counter" id="titleCounter">0 / 200</span>
+                </div>
+            </div>
+
+            <!-- Skill Category -->
+            <div class="form-group">
+                <label class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                    Skill Category
+                    <span style="color: var(--text-secondary); font-weight: 400; font-size: 12px;">(Optional)</span>
+                </label>
+                <select name="skill_category" class="form-control">
+                    <option value="">Select a category</option>
+                    <option value="WEB_DEV">Web & App Development</option>
+                    <option value="UI_UX">UI/UX & Product Design</option>
+                    <option value="GRAPHIC_DESIGN">Graphic & Brand Identity</option>
+                    <option value="CONTENT_WRITING">Content & Copywriting</option>
+                    <option value="DIGITAL_MARKETING">Digital Marketing & SEO</option>
+                    <option value="VIDEO_ANIMATION">Video Editing & Animation</option>
+                    <option value="AI_DATA">AI, Machine Learning & Data</option>
+                    <option value="AUDIO_MUSIC">Audio & Music Production</option>
+                    <option value="BUSINESS_CONSULTING">Business & Growth Consulting</option>
+                    <option value="COMMERCIAL">E-Commerce & Digital Business</option>
+                    <option value="VIRTUAL_ASSISTANCE">Virtual Assistance & Operations</option>
+                    <option value="CYBERSECURITY">Cybersecurity & Cloud</option>
+                </select>
+                <p class="form-text">Helps creators find your question</p>
+            </div>
+
+            <!-- Content -->
+            <div class="form-group">
+                <label class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Details
+                </label>
+                <textarea name="content" rows="8" required id="contentInput" maxlength="2000"
+                          class="form-control"
+                          placeholder="Provide context about your situation. Include relevant dates, facts, and any steps you've already taken. The more details you provide, the better answers you'll receive.">{{ content|default:'' }}</textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <p class="form-text">Minimum 50 characters recommended</p>
+                    <span class="character-counter" id="contentCounter">0 / 2000</span>
+                </div>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="form-group">
+                <label class="form-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    Attach Image
+                    <span style="color: var(--text-secondary); font-weight: 400; font-size: 12px;">(Optional)</span>
+                </label>
+                
+                <div class="image-upload-area" id="uploadArea">
+                    <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <div class="upload-text">Click to upload or drag and drop</div>
+                    <div class="upload-hint">JPEG or PNG • Max 5MB</div>
+                    <input type="file" name="image" accept="image/jpeg,image/png" id="imageInput" style="display: none;">
+                </div>
+                
+                <div id="imagePreview" style="display: none;">
+                    <div class="image-preview-container">
+                        <img id="preview" alt="Image preview">
+                        <button type="button" class="remove-image" id="removeImage" title="Remove image">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {% if error %}
+            <div style="background: rgba(220, 38, 38, 0.1); color: #dc2626; padding: 14px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; display: flex; align-items: center; gap: 10px; border: 1px solid rgba(220, 38, 38, 0.2);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                Post Question
+            </button>
+        </form>
+    </div>
+
+    <!-- Guidelines -->
+    <div class="card tips-card" style="padding: 24px;">
+        <h3>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+            Tips for getting the best answers
+        </h3>
+        <ul class="tips-list">
+            <li>Be clear and specific about your question or project context</li>
+            <li>Include relevant tools, frameworks, or design details</li>
+            <li>Mention what approaches you have already tried</li>
+            <li>Avoid sharing sensitive personal or client information publicly</li>
+            <li>Choose the most relevant skill category to reach specialists</li>
+        </ul>
+    </div>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+// Character counters
+const titleInput = document.getElementById('titleInput');
+const contentInput = document.getElementById('contentInput');
+const titleCounter = document.getElementById('titleCounter');
+const contentCounter = document.getElementById('contentCounter');
+
+function updateCounter(input, counter, max) {
+    const length = input.value.length;
+    counter.textContent = `${length} / ${max}`;
+    
+    // Update counter color based on length
+    counter.classList.remove('warning', 'error');
+    if (length > max * 0.9) {
+        counter.classList.add('error');
+    } else if (length > max * 0.75) {
+        counter.classList.add('warning');
+    }
+}
+
+titleInput.addEventListener('input', () => updateCounter(titleInput, titleCounter, 200));
+contentInput.addEventListener('input', () => updateCounter(contentInput, contentCounter, 2000));
+
+// Initialize counters
+updateCounter(titleInput, titleCounter, 200);
+updateCounter(contentInput, contentCounter, 2000);
+
+// Image upload functionality
+const uploadArea = document.getElementById('uploadArea');
+const imageInput = document.getElementById('imageInput');
+const imagePreview = document.getElementById('imagePreview');
+const preview = document.getElementById('preview');
+const removeImageBtn = document.getElementById('removeImage');
+
+// Click to upload
+uploadArea.addEventListener('click', () => imageInput.click());
+
+// Drag and drop
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('drag-over');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+    uploadArea.classList.remove('drag-over');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('drag-over');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        imageInput.files = files;
+        handleImageSelect(files[0]);
+    }
+});
+
+// File input change
+imageInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        handleImageSelect(file);
+    }
+});
+
+function handleImageSelect(file) {
+    // Validate file type
+    if (!file.type.match('image/jpeg') && !file.type.match('image/png')) {
+        alert('Please select a JPEG or PNG image');
+        return;
+    }
+    
+    // Validate file size (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        alert('Image size must be less than 5MB');
+        return;
+    }
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        preview.src = e.target.result;
+        uploadArea.style.display = 'none';
+        imagePreview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+// Remove image
+removeImageBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    imageInput.value = '';
+    uploadArea.style.display = 'block';
+    imagePreview.style.display = 'none';
+});
+
+// Form validation
+const questionForm = document.getElementById('questionForm');
+const submitBtn = document.getElementById('submitBtn');
+
+questionForm.addEventListener('submit', (e) => {
+    const title = titleInput.value.trim();
+    const content = contentInput.value.trim();
+    
+    if (title.length < 10) {
+        e.preventDefault();
+        alert('Please provide a more descriptive title (at least 10 characters)');
+        titleInput.focus();
+        return;
+    }
+    
+    if (content.length < 50) {
+        e.preventDefault();
+        alert('Please provide more details about your question (at least 50 characters)');
+        contentInput.focus();
+        return;
+    }
+    
+    // Disable submit button to prevent double submission
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; animation: spin 1s linear infinite;">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 6v6l4 2"></path>
+        </svg>
+        Posting...
+    `;
+});
+</script>
+
+<style>
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+</style>
+{% endblock %}

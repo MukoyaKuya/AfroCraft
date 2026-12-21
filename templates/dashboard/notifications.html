@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load media_filters %}
+
+{% block title %}Notifications | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 pb-12">
+    <!-- Top Navigation -->
+    <div class="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <a href="{% url 'dashboard' %}" class="text-2xl font-bold text-[#0A66C2]">Ujuzi.Space</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <img src="{{ user|profile_image_or_default }}" class="h-8 w-8 rounded-full bg-gray-100 object-cover">
+                        <span class="text-sm font-medium text-gray-700 hidden sm:block">{{ user.get_full_name }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-8 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Notifications</h1>
+                <p class="text-gray-500 mt-1">Stay updated with your activity</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            {% if notifications %}
+                <div class="divide-y divide-gray-100">
+                    {% for notification in notifications %}
+                    <div class="p-4 hover:bg-gray-50 transition-colors {% if not notification.is_read %}bg-blue-50/50 cursor-pointer{% endif %}"
+                         {% if not notification.is_read %}onclick="handleNotificationClick(event, {{ notification.pk }}, '{{ notification.link|default:'' }}')"{% endif %}>
+                        <div class="flex items-start gap-4">
+                            <div class="flex-shrink-0 mt-1">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-[#0A66C2]">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-gray-900">
+                                    {{ notification.message }}
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1">
+                                    {{ notification.created_at|timesince }} ago
+                                </p>
+                                {% if notification.link %}
+                                <a href="{{ notification.link }}"
+                                   {% if not notification.is_read %}onclick="event.stopPropagation(); markAsReadAndNavigate({{ notification.pk }}, '{{ notification.link }}')"{% endif %}
+                                   class="inline-flex items-center gap-1 mt-2 text-sm text-[#0A66C2] hover:underline font-medium z-10 relative">
+                                    View Details
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% if not notification.is_read %}
+                            <button onclick="markAsRead(this, {{ notification.pk }})" class="flex-shrink-0 text-xs font-medium text-gray-400 hover:text-[#0A66C2]">
+                                Mark as read
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-medium text-gray-900">No notifications</h3>
+                    <p class="text-gray-500 mt-1">You're all caught up!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+function markAsRead(btn, id) {
+    event.stopPropagation(); // Prevent triggering the card click
+    fetch(`/notifications/${id}/read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const card = btn.closest('.p-4');
+            card.classList.remove('bg-blue-50/50', 'cursor-pointer');
+            card.removeAttribute('onclick'); // Remove click handler
+            btn.remove();
+        }
+    });
+}
+
+function handleNotificationClick(event, id, url) {
+    // If clicking a link or button, let the element's own handler work
+    if (event.target.tagName === 'A' || event.target.tagName === 'BUTTON' || event.target.closest('a')) {
+        return; // Let the link/button handle itself
+    }
+
+    event.preventDefault();
+
+    fetch(`/notifications/${id}/read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const card = event.currentTarget;
+            card.classList.remove('bg-blue-50/50', 'cursor-pointer');
+            card.removeAttribute('onclick');
+
+            const btn = card.querySelector('button');
+            if (btn) btn.remove();
+
+            if (url) {
+                window.location.href = url;
+            }
+        }
+    });
+}
+
+function markAsReadAndNavigate(id, url) {
+    event.preventDefault();
+
+    fetch(`/notifications/${id}/read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Navigate regardless of success (the link should still work)
+        window.location.href = url;
+    })
+    .catch(() => {
+        // On error, still navigate
+        window.location.href = url;
+    });
+}
+</script>
+{% endblock %}

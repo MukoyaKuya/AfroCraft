@@ -1,0 +1,398 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ agency.name }} | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="bg-[#F8FAFC] min-h-screen font-['Plus_Jakarta_Sans',sans-serif] antialiased text-slate-900 pb-24">
+    <!-- Sophisticated Breadcrumb -->
+    <div class="border-b border-gray-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-2xs">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-13 flex items-center text-xs font-semibold text-slate-400">
+            <a href="{% url 'home' %}" class="hover:text-[#0A66C2] transition-colors">Home</a>
+            <span class="mx-3 text-slate-300">/</span>
+            <a href="{% url 'agencies_list' %}" class="hover:text-[#0A66C2] transition-colors">Agencies & Studios</a>
+            <span class="mx-3 text-slate-300">/</span>
+            <span class="text-slate-800 font-bold truncate">{{ agency.name }}</span>
+        </nav>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+            
+            <!-- Left Column: Hero & Content Sections (~70%) -->
+            <div class="flex-1 min-w-0 w-full space-y-7">
+                
+                <!-- Hero Banner Section -->
+                <div class="bg-slate-900 rounded-3xl p-6 sm:p-8 relative overflow-hidden shadow-xl border border-slate-800 text-white" style="background-color: #0f172a;">
+                    {% if agency.banner_image %}
+                    <img src="{{ agency.banner_image.url }}" alt="{{ agency.name }}" class="absolute inset-0 w-full h-full object-cover opacity-20">
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/95 to-slate-900/80"></div>
+                    {% else %}
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#0f172a]"></div>
+                    <div class="absolute inset-0 opacity-[0.07]" style="background-image: radial-gradient(#64748b 1px, transparent 1px); background-size: 20px 20px;"></div>
+                    {% endif %}
+
+                    <!-- Top Right Action Bar -->
+                    <div class="flex items-center gap-2.5 absolute top-6 right-6 z-20">
+                        <button type="button" onclick="navigator.clipboard.writeText(window.location.href); alert('Agency profile link copied to clipboard!');" class="bg-white/10 hover:bg-white/20 border border-white/15 text-white backdrop-blur-md rounded-xl px-3.5 py-2 text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                            Share
+                        </button>
+                        <button type="button" class="bg-white/10 hover:bg-white/20 border border-white/15 text-white backdrop-blur-md rounded-xl px-3.5 py-2 text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                            Save
+                        </button>
+                    </div>
+
+                    <!-- Main Hero Flex Box -->
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 relative z-10 pt-2 sm:pt-0 pr-0 sm:pr-44">
+                        <!-- Logo Box -->
+                        <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-white p-3.5 shadow-2xl shrink-0 flex items-center justify-center border border-white/20">
+                            {% if agency.logo %}
+                            <img src="{{ agency.logo.url }}" alt="{{ agency.name }}" class="w-full h-full object-contain">
+                            {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-3xl font-serif font-black text-slate-900">
+                                {{ agency.name|slice:":3"|upper }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Info Box -->
+                        <div class="flex-1 min-w-0">
+                            {% if agency.is_verified %}
+                            <div class="inline-flex items-center gap-1.5 bg-green-600 text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-2.5 shadow-md shadow-green-900/30">
+                                VERIFIED AGENCY
+                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            {% endif %}
+                            <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight mb-1.5 truncate drop-shadow-sm">{{ agency.name }}</h1>
+                            <p class="text-slate-300 text-sm font-medium mb-4">Excellence. Integrity. Results.</p>
+
+                            <!-- Metadata Row -->
+                            <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-slate-300 mb-3 font-medium">
+                                <span class="flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-[#f15a24] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    {{ agency.city|default:agency.location }}
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Est. 2012
+                                </span>
+                                <span class="flex items-center gap-1.5 font-bold text-white bg-white/10 px-2.5 py-1 rounded-lg border border-white/10">
+                                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                    {{ agency.actual_creator_count }}+ Creators
+                                </span>
+                            </div>
+
+                            <!-- Rating & Satisfaction Row -->
+                            <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs pt-1">
+                                <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/30 px-3 py-1 rounded-lg">
+                                    <span class="text-amber-400 font-extrabold tracking-wider">★ ★ ★ ★ ★</span>
+                                    <span class="text-white font-extrabold ml-1">{{ agency.rating }}</span>
+                                    <span class="text-slate-300 font-medium">({{ agency.review_count }} reviews)</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-slate-200 font-semibold">
+                                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                    95% Client Satisfaction
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs Row -->
+                <div class="border-b border-slate-200/80 flex items-center gap-8 overflow-x-auto text-sm font-bold pt-2 no-scrollbar">
+                    <a href="#overview" class="pb-3.5 border-b-2 border-[#f15a24] text-[#f15a24] shrink-0">Overview</a>
+                    <a href="#skill-categories" class="pb-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 shrink-0 transition-colors">Specialties & Skills</a>
+                    <a href="#team" class="pb-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 shrink-0 transition-colors">Team</a>
+                    <a href="#reviews" class="pb-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 shrink-0 transition-colors">Reviews</a>
+                    <a href="#articles" class="pb-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 shrink-0 transition-colors">Articles</a>
+                    <a href="#cases" class="pb-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 shrink-0 transition-colors">Portfolio & Insights</a>
+                    <a href="#contact" class="pb-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 shrink-0 transition-colors">Contact</a>
+                </div>
+
+                <!-- Section 1: About Agency -->
+                <div id="overview" class="bg-white rounded-3xl border border-slate-200/80 p-7 sm:p-8 shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+                        <div class="md:col-span-7 space-y-4">
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">About {{ agency.name }}</h2>
+                            <div class="text-slate-600 text-sm leading-relaxed space-y-3 font-medium">
+                                {{ agency.description|linebreaks }}
+                            </div>
+                        </div>
+                        <div class="md:col-span-5">
+                            <div class="h-52 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 relative group shadow-md" style="background-color: #0f172a;">
+                                {% if agency.banner_image %}
+                                <img src="{{ agency.banner_image.url }}" alt="Office interior" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                {% elif office_images %}
+                                <img src="{{ office_images.0.image.url }}" alt="Office interior" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                {% else %}
+                                <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 text-white p-6 text-center">
+                                    <div class="w-12 h-12 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center mb-3">
+                                        <svg class="w-6 h-6 text-[#f15a24]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                    </div>
+                                    <span class="font-serif font-bold text-lg leading-tight text-white">{{ agency.name }}</span>
+                                    <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mt-1.5">Corporate HQ</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Feature Icons Bar -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-7 border-t border-slate-100">
+                        <div class="bg-slate-50/80 border border-slate-100/80 p-3.5 rounded-2xl flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100/80 text-[#0A66C2] flex items-center justify-center shrink-0 font-bold">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            </div>
+                            <span class="text-xs font-bold text-slate-800 leading-snug">Client-Focused Approach</span>
+                        </div>
+                        <div class="bg-slate-50/80 border border-slate-100/80 p-3.5 rounded-2xl flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100/80 text-[#0A66C2] flex items-center justify-center shrink-0 font-bold">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <span class="text-xs font-bold text-slate-800 leading-snug">Creative Expertise</span>
+                        </div>
+                        <div class="bg-slate-50/80 border border-slate-100/80 p-3.5 rounded-2xl flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100/80 text-amber-600 flex items-center justify-center shrink-0 font-bold">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            <span class="text-xs font-bold text-slate-800 leading-snug">Responsive & Reliable</span>
+                        </div>
+                        <div class="bg-slate-50/80 border border-slate-100/80 p-3.5 rounded-2xl flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100/80 text-[#0A66C2] flex items-center justify-center shrink-0 font-bold">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <span class="text-xs font-bold text-slate-800 leading-snug">Results-Driven Solutions</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Specialties & Skills -->
+                <div id="skill-categories" class="bg-white rounded-3xl border border-slate-200/80 p-7 sm:p-8 shadow-sm">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Specialties & Skills</h2>
+                        <span class="text-xs font-extrabold text-[#f15a24] bg-orange-50 px-3 py-1 rounded-full border border-orange-100">View all ({{ skill_categories_list|length }})</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        {% for area in skill_categories_list %}
+                        <div class="p-4 rounded-2xl border border-slate-200/80 hover:border-blue-300 hover:shadow-md transition-all flex items-center gap-3.5 bg-white group">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 group-hover:bg-[#0A66C2] text-[#0A66C2] group-hover:text-white flex items-center justify-center shrink-0 font-bold transition-all">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-slate-900 group-hover:text-[#0A66C2] leading-tight truncate transition-colors">{{ area }}</p>
+                                <p class="text-[10px] font-semibold text-slate-400 mt-0.5">{{ forloop.counter|add:3 }} Services available</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Section 3: Our Team -->
+                <div id="team" class="bg-white rounded-3xl border border-slate-200/80 p-7 sm:p-8 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Our Team</h2>
+                            <p class="text-xs text-slate-500 font-medium mt-0.5">Experienced creators and digital professionals at {{ agency.name }}</p>
+                        </div>
+                        <a href="{% url 'creators_directory' %}?agency={{ agency.pk }}" class="text-xs font-extrabold text-[#f15a24] hover:underline inline-flex items-center gap-1 shrink-0">
+                            View all creators
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        {% for member in team|slice:":4" %}
+                        <a href="{% url 'creator_detail' member.pk %}" class="p-5 rounded-2xl border border-slate-200/80 hover:border-[#0A66C2] hover:shadow-lg transition-all duration-300 bg-white group flex flex-col justify-between">
+                            <div class="flex items-start gap-4">
+                                <div class="shrink-0 relative">
+                                    {% if member.profile_image %}
+                                    <img src="{{ member.profile_image.url }}" class="w-16 h-16 rounded-2xl object-cover ring-2 ring-slate-100 shadow-2xs group-hover:ring-blue-100 transition-all" alt="{{ member.user.get_full_name }}">
+                                    {% else %}
+                                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-base shadow-2xs">
+                                        {{ member.user.username|slice:":2"|upper }}
+                                    </div>
+                                    {% endif %}
+                                    <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 ring-2 ring-white rounded-full shadow-2xs" title="Verified Professional"></div>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate group-hover:text-[#0A66C2] transition-colors leading-tight">{{ member.user.get_full_name|default:member.user.username }}</h3>
+                                    <span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-600 font-bold text-[10px] rounded uppercase tracking-wider mt-1 mb-2">Team Member</span>
+                                    <p class="text-xs font-extrabold text-[#0A66C2] flex items-center gap-1.5 truncate">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                                        {{ member.get_skill_category_display }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-slate-500">
+                                <div class="flex items-center text-amber-500 font-extrabold gap-1">
+                                    ★ {{ member.rating|default:'5.0' }}
+                                </div>
+                                <span class="text-slate-400 font-medium">{{ member.years_of_experience|default:'8' }}+ Yrs Experience</span>
+                            </div>
+                        </a>
+                        {% endfor %}
+
+                        <!-- View All Box -->
+                        <a href="{% url 'creators_directory' %}?agency={{ agency.pk }}" class="p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#f15a24] transition-all flex flex-col items-center justify-center gap-3 bg-slate-50/60 hover:bg-orange-50/30 group text-center min-h-[140px]">
+                            <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 group-hover:text-[#f15a24] group-hover:border-orange-200 shrink-0 transition-all shadow-2xs">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-extrabold text-slate-900 group-hover:text-[#f15a24] transition-colors">Explore All Creators</p>
+                                <p class="text-xs font-semibold text-slate-500 mt-0.5">View {{ agency.actual_creator_count }}+ Verified Creative Professionals</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Section 4: Client Reviews -->
+                <div id="reviews" class="bg-white rounded-3xl border border-slate-200/80 p-7 sm:p-8 shadow-sm">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-3">
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Client Reviews</h2>
+                            <div class="flex items-center text-amber-400 font-black text-sm bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-100 gap-1">★ {{ agency.rating }}</div>
+                            <span class="text-slate-400 text-xs font-medium">out of 5 ({{ agency.review_count }} reviews)</span>
+                        </div>
+                        <a href="#" class="text-xs font-extrabold text-[#f15a24] hover:underline flex items-center gap-1">View all reviews →</a>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-full bg-blue-100 text-[#0A66C2] font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">CR</div>
+                        <div>
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <span class="text-xs font-bold text-slate-900">Verified Client</span>
+                                <span class="text-xs text-amber-400 font-black">★★★★★</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed font-medium">"Exceptional digital execution and product quality. Their team delivered our platform on schedule with outstanding attention to detail and reliability."</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Sidebar Actions & Info (~30%) -->
+            <div class="w-full lg:w-80 xl:w-88 shrink-0 space-y-6 lg:sticky lg:top-20">
+                
+                <!-- Card 1: Contact Agency -->
+                <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-800" style="background-color: #0f172a;">
+                    <h3 class="text-base sm:text-lg font-black text-white mb-1.5">Contact {{ agency.name }}</h3>
+                    <p class="text-slate-300 text-xs leading-relaxed mb-6 font-medium">Work with a verified digital agency or creative studio for your next project.</p>
+                    
+                    <a href="mailto:{{ agency.email|default:PLATFORM_EMAIL }}" class="w-full py-3 px-4 bg-[#f15a24] hover:bg-orange-600 text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-orange-500/20 mb-3.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        Send Inquiry
+                    </a>
+                    <a href="tel:{{ agency.phone|default:'+254 20 000 0000' }}" class="w-full py-2.5 px-4 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        Request a Call
+                    </a>
+                    
+                    <div class="flex items-center justify-center gap-2 text-[11px] font-semibold text-slate-300 mt-5 pt-4 border-t border-slate-800">
+                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Typically replies within 24 hours
+                    </div>
+                </div>
+
+                <!-- Card 2: Agency Information -->
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm">
+                    <h3 class="text-sm font-extrabold text-slate-900 mb-5 pb-3.5 border-b border-slate-100">Agency Information</h3>
+                    
+                    <div class="space-y-4 text-xs font-medium">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 border border-slate-100">
+                                <svg class="w-4 h-4 text-[#0A66C2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] uppercase font-extrabold text-slate-400">Website</p>
+                                <a href="{{ agency.website|default:'#' }}" target="_blank" class="text-[#0A66C2] font-bold hover:underline truncate block">
+                                    {% if agency.website %}{{ agency.website }}{% else %}www.{{ agency.slug }}.co.ke{% endif %}
+                                </a>
+                            </div>
+                            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </div>
+
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 border border-slate-100">
+                                <svg class="w-4 h-4 text-[#0A66C2]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] uppercase font-extrabold text-slate-400">Email</p>
+                                <a href="mailto:{% if agency.email %}{{ agency.email }}{% else %}info@{{ agency.slug }}.co.ke{% endif %}" class="text-[#0A66C2] font-bold hover:underline truncate block">
+                                    {% if agency.email %}{{ agency.email }}{% else %}info@{{ agency.slug }}.co.ke{% endif %}
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 border border-slate-100">
+                                <svg class="w-4 h-4 text-[#f15a24]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] uppercase font-extrabold text-slate-400">Phone</p>
+                                <a href="tel:{{ agency.phone }}" class="text-slate-900 font-bold hover:underline block">
+                                    {{ agency.phone|default:'+254 20 123 4567' }}
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 border border-slate-100">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] uppercase font-extrabold text-slate-400">Address</p>
+                                <p class="text-slate-900 font-bold leading-relaxed">
+                                    {{ agency.full_address|default:agency.city|default:agency.location }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 border border-slate-100">
+                                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] uppercase font-extrabold text-slate-400">Languages</p>
+                                <p class="text-slate-900 font-bold">English, Swahili</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Verified & Trusted Shield -->
+                <div class="bg-emerald-50/80 rounded-3xl border border-emerald-200/80 p-5 shadow-2xs flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-extrabold text-emerald-950 mb-1">Verified & Trusted</h4>
+                        <p class="text-xs text-emerald-800 leading-relaxed font-medium">
+                            All agency information has been verified by Ujuzi.Space. <a href="#" class="underline font-extrabold hover:text-emerald-950">Learn more</a>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 4: Awards & Recognition -->
+                <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-7 shadow-sm">
+                    <h3 class="text-sm font-extrabold text-slate-900 mb-1">Awards & Recognition</h3>
+                    <p class="text-xs text-slate-400 font-medium mb-5">Recognized for excellence and client service</p>
+                    
+                    <div class="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/80 flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 font-black text-xs text-slate-800 shadow-2xs">
+                            TOP
+                        </div>
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-900 leading-tight">Ujuzi.Space Top Rated</p>
+                            <p class="text-[10px] font-semibold text-slate-500 mt-0.5">Recommended Agency</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

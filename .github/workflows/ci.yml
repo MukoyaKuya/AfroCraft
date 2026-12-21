@@ -1,0 +1,453 @@
+# ============================================
+# Ujuzi.Space CI — Quality Gate
+# ============================================
+# Runs the full test suite against PostgreSQL + Redis with --reuse-db
+# for fast feedback on every push and PR.
+#
+# Dependency strategy
+# -------------------
+# Production builds install from requirements.lock (fully pinned, generated
+# by pip-compile). The lock file is checked for freshness on every CI run.
+# To regenerate after editing requirements.txt:
+#   pip-compile requirements.txt --output-file requirements.lock --annotate --strip-extras
+
+name: CI
+
+on:
+  push:
+    branches: [master, main, develop]
+  pull_request:
+    branches: [master, main, develop]
+  workflow_dispatch:
+    inputs:
+      include_slow_api:
+        description: "Run the full slow api.tests module"
+        required: false
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 1 * * *"
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── Commit Message Lint ───────────────────
+  commit-lint:
+    name: Commit Message Lint
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate commit messages (Conventional Commits)
+        run: |
+          echo "Checking commit messages for Conventional Commits format..."
+          PATTERN='^(feat|fix|refactor|docs|style|test|chore|perf|ci|build|revert)(\(.+\))?: .{3,}'
+          FAILED=0
+          # Skip merge commits (PR merge refs always include "Merge X into Y")
+          for COMMIT in $(git log --format=%H --no-merges origin/${{ github.base_ref }}..HEAD 2>/dev/null); do
+            MSG=$(git log --format=%s -n 1 "$COMMIT")
+            if ! echo "$MSG" | grep -qE "$PATTERN"; then
+              echo "❌ Bad commit message: $MSG"
+              echo "   Expected format: type(scope): description"
+              echo "   Types: feat, fix, refactor, docs, style, test, chore, perf, ci, build, revert"
+              FAILED=1
+            fi
+          done
+          if [ "$FAILED" = "1" ]; then
+            echo ""
+            echo "====================================================="
+            echo "Commit messages must follow Conventional Commits:"
+            echo "  feat: add new booking flow"
+            echo "  fix(payments): handle M-Pesa timeout"
+            echo "  refactor(core): extract escrow service"
+            echo "  docs: update deployment guide"
+            echo "====================================================="
+            exit 1
+          fi
+          echo "✅ All commit messages follow Conventional Commits format"
+
+  # ── Quality Gate ──────────────────────────
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    services:
+      # PostgreSQL 15 — matches docker-compose.yml
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: ujuzi_db
+          POSTGRES_USER: ujuzi
+          POSTGRES_PASSWORD: ujuzi_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ujuzi"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      # Redis 7 — matches docker-compose.yml
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_SETTINGS_MODULE: "config.settings.test"
+      DEBUG: "True"
+      DATABASE_URL: "postgres://ujuzi:ujuzi_pass@localhost:5432/ujuzi_db"
+      REDIS_URL: "redis://localhost:6379/0"
+
+      # M-Pesa mocks for CI
+      MPESA_MOCK_ENABLED: "True"
+      MPESA_CONSUMER_KEY: "ci-consumer-key"
+      MPESA_CONSUMER_SECRET: "ci-consumer-secret"
+      MPESA_PASSKEY: "ci-passkey"
+
+      # Django settings overrides (avoid missing-env errors)
+      SECRET_KEY: "ci-secret-key-not-for-production"
+      JWT_SIGNING_KEY: "ci-jwt-signing-key"
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+      # Silence URLField deprecation in CI
+      FORMS_URLFIELD_ASSUME_HTTPS: "True"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxml2-dev libxslt-dev
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip pip-tools
+          # Install dev tools first (pytest, ruff, coverage, etc.)
+          pip install -r requirements-dev.txt
+          # Verify requirements.lock is up-to-date with requirements.txt
+          pip-compile requirements.txt --output-file requirements.lock.check \
+            --no-header --annotate --strip-extras --quiet
+          if ! diff -q requirements.lock requirements.lock.check > /dev/null 2>&1; then
+            echo ""
+            echo "====================================================="
+            echo "❌ requirements.lock is out of date!"
+            echo "   Edit requirements.txt then regenerate:"
+            echo "   pip-compile requirements.txt --output-file requirements.lock \\"
+            echo "     --annotate --strip-extras"
+            echo "====================================================="
+            rm -f requirements.lock.check
+            exit 1
+          fi
+          rm -f requirements.lock.check
+          echo "✅ requirements.lock is up-to-date"
+
+      # ── Required Quality Gate ───────────────
+      - name: Run required quality gate
+        run: python tools/run_quality_gate.py
+
+      # ── Extended Slow Suite ─────────────────
+      - name: Run slow API module
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.include_slow_api)
+        run: python tools/run_quality_gate.py --only-slow-api
+
+      # ── Dependency Audit ────────────────────
+      - name: Audit Python dependencies
+        run: pip-audit --progress-spinner off --skip-editable
+
+  # ── Generate API Docs (Postman Collection) ─────────────────────────────────
+  generate-api-docs:
+    name: Generate API Docs
+    runs-on: ubuntu-latest
+    needs: quality-gate
+
+    env:
+      DJANGO_SETTINGS_MODULE: "config.settings.test"
+      DEBUG: "True"
+      DATABASE_URL: "sqlite:///./ci-docs.sqlite3"
+      REDIS_URL: "redis://localhost:6379/0"
+      SECRET_KEY: "ci-docs-key-not-for-production"
+      JWT_SIGNING_KEY: "ci-docs-jwt-key"
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+      MPESA_MOCK_ENABLED: "True"
+      MPESA_CONSUMER_KEY: "ci-key"
+      MPESA_CONSUMER_SECRET: "ci-secret"
+      MPESA_PASSKEY: "ci-passkey"
+      FORMS_URLFIELD_ASSUME_HTTPS: "True"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxml2-dev libxslt-dev
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Generate Postman collection
+        run: python tools/generate_postman.py --output docs/api/UjuziSpace.postman_collection.json
+
+      - name: Upload Postman collection as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: postman-collection
+          path: docs/api/UjuziSpace.postman_collection.json
+          retention-days: 90
+
+      - name: Validate collection was generated
+        run: |
+          if [ ! -f docs/api/UjuziSpace.postman_collection.json ]; then
+            echo "❌ Postman collection was not generated"
+            exit 1
+          fi
+          ENDPOINT_COUNT=$(python -c "
+          import json
+          with open('docs/api/UjuziSpace.postman_collection.json') as f:
+              col = json.load(f)
+          total = sum(len(folder.get('item', [])) for folder in col.get('item', []))
+          print(total)
+          ")
+          echo "✅ Postman collection generated with $ENDPOINT_COUNT endpoints"
+
+  # ── TTFB Benchmark ─────────────────────────────────────────────────────────
+  ttfb-benchmark:
+    name: TTFB Benchmark
+    runs-on: ubuntu-latest
+    needs: quality-gate
+    if: always()
+    continue-on-error: true
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: ujuzi_db
+          POSTGRES_USER: ujuzi
+          POSTGRES_PASSWORD: ujuzi_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ujuzi"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DJANGO_SETTINGS_MODULE: "config.settings.test"
+      DEBUG: "True"
+      DATABASE_URL: "postgres://ujuzi:ujuzi_pass@localhost:5432/ujuzi_db"
+      REDIS_URL: "redis://localhost:6379/0"
+      MPESA_MOCK_ENABLED: "True"
+      MPESA_CONSUMER_KEY: "benchmark-key"
+      MPESA_CONSUMER_SECRET: "benchmark-secret"
+      MPESA_PASSKEY: "benchmark-passkey"
+      SECRET_KEY: "benchmark-ci-secret-key-not-for-production"
+      JWT_SIGNING_KEY: "benchmark-ci-jwt-key"
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+      FORMS_URLFIELD_ASSUME_HTTPS: "True"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxml2-dev libxslt-dev
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Apply database migrations
+        run: |
+          python manage.py migrate --settings=config.settings.test --noinput
+
+      - name: Run TTFB benchmarks
+        id: ttfb
+        run: |
+          python tools/run_ttfb_benchmarks.py
+          exit_code=$?
+          echo "exit_code=$exit_code" >> $GITHUB_OUTPUT
+          exit $exit_code
+        timeout-minutes: 10
+
+      - name: Upload benchmark results as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttfb-benchmark-results
+          path: |
+            scratch/benchmarks/
+          retention-days: 30
+
+      - name: Post benchmark summary to PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            const resultsPath = path.join(process.env.GITHUB_WORKSPACE, 'scratch', 'benchmarks', 'latest.json');
+            if (!fs.existsSync(resultsPath)) {
+              console.log('No benchmark results found at', resultsPath);
+              return;
+            }
+
+            const results = JSON.parse(fs.readFileSync(resultsPath, 'utf-8'));
+            const failures = results.scenarios.filter(s => s.status === 'FAIL');
+
+            // Build comment body — different tone for pass vs fail
+            let body;
+            if (failures.length === 0) {
+              body = `## ✅ TTFB Benchmarks Passing\n\n`;
+              body += `**${results.total_passed}/${results.total_passed + results.total_failed} scenarios pass.**\n`;
+              body += `\n_All cached template fragments meet speedup and warm-TTFB thresholds._\n`;
+            } else {
+              body = `## ⚠️ TTFB Regression Detected\n\n`;
+              body += `| Component | Scenario | Speedup | Warm TTFB | Threshold |\n`;
+              body += `|-----------|----------|---------|-----------|-----------|\n`;
+
+              for (const f of failures) {
+                const thresh = f.threshold || {};
+                const speedupStr = thresh.min_speedup
+                  ? `${f.speedup.toFixed(1)}x (min ${thresh.min_speedup}x)`
+                  : `${f.speedup.toFixed(1)}x`;
+                const warmStr = thresh.max_warm_ms
+                  ? `${f.warm_ms.toFixed(0)}ms (max ${thresh.max_warm_ms}ms)`
+                  : `${f.warm_ms.toFixed(0)}ms`;
+                body += `| ${f.component} | ${f.scenario} | ${speedupStr} | ${warmStr} | ❌ |\n`;
+              }
+
+              body += `\n**${results.total_passed}/${results.total_passed + results.total_failed} benchmarks passed.**\n`;
+              body += `\n_See the TTFB Benchmark job logs for full details._\n`;
+            }
+
+            // Find existing bot comment to update, or create new one
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const botComment = comments.find(c =>
+              c.user.type === 'Bot' &&
+              (c.body.includes('TTFB Benchmark') || c.body.includes('TTFB Regression'))
+            );
+
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: body,
+              });
+              console.log('Updated existing PR comment');
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: body,
+              });
+              console.log('Created new PR comment');
+            }
+
+  # ── Production Config Validation ──────────
+  production-check:
+    name: Production Config Validation
+    runs-on: ubuntu-latest
+    needs: quality-gate
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+
+    env:
+      DJANGO_SETTINGS_MODULE: "config.settings.prod"
+      DEBUG: "False"
+      RUN_PRODUCTION_CHECKS: "True"
+      SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+      ALLOWED_HOSTS: "ujuzi.space"
+      CSRF_TRUSTED_ORIGINS: "https://ujuzi.space"
+      MPESA_CALLBACK_SECRET: "ci-validation-secret"
+      MPESA_ENVIRONMENT: "production"
+      MPESA_CONSUMER_KEY: "ci-consumer-key"
+      MPESA_CONSUMER_SECRET: "ci-consumer-secret"
+      MPESA_PASSKEY: "ci-passkey"
+      MPESA_SHORTCODE: "123456"
+      MPESA_CALLBACK_URL: "https://ujuzi.space/mpesa/callback/"
+      REDIS_URL: "redis://localhost:6379/1"
+      EMAIL_HOST_USER: "ops@ujuzi.space"
+      EMAIL_HOST_PASSWORD: "ci-email-password"
+      GS_BUCKET_NAME: "ujuzi-ci-media"
+      CLAMAV_HOST: "clamav"
+      CLAMAV_PORT: "3310"
+      CLAMAV_FAIL_CLOSED: "True"
+      SENTRY_DSN: "https://public@example.com/1"
+      SENTRY_RELEASE: "ci-${{ github.sha }}"
+      SENTRY_TRACES_SAMPLE_RATE: "0.1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.lock
+
+      - name: Production settings validation
+        run: python manage.py check --deploy --fail-level ERROR

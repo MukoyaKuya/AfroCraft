@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load media_filters %}
+
+{% block title %}Review Job | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
+    <div class="max-w-lg w-full">
+        <!-- Card -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900">Rate Your Experience</h1>
+                <p class="text-gray-500 mt-2">How was working with {{ job.assigned_to.get_full_name }}?</p>
+            </div>
+
+            <!-- Job Info -->
+            <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                <h3 class="font-semibold text-gray-900 mb-1">{{ job.title }}</h3>
+                <p class="text-sm text-gray-500">{{ job.get_job_type_display }} • {{ job.get_skill_category_display }}</p>
+            </div>
+
+            <!-- Professional Info -->
+            <div class="flex items-center gap-3 mb-6 p-4 border border-gray-200 rounded-xl">
+                <img src="{{ job.assigned_to|profile_image_or_default }}"
+                     class="w-12 h-12 rounded-full object-cover bg-gray-100">
+                <div>
+                    <p class="font-semibold text-gray-900">{{ job.assigned_to.get_full_name }}</p>
+                    <p class="text-sm text-gray-500">{{ job.assigned_to.get_role_display }}</p>
+                </div>
+            </div>
+
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Star Rating -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-3 text-center">Select Rating</label>
+                    <div class="flex justify-center gap-2" id="star-rating">
+                        {% for i in "12345" %}
+                        <button type="button" class="star-btn p-2 hover:scale-110 transition-transform" data-rating="{{ i }}">
+                            <svg class="w-10 h-10 text-gray-300 star-icon" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="rating" id="rating-input" value="5">
+                    <p class="text-center text-sm text-gray-500 mt-2" id="rating-text">Excellent</p>
+                </div>
+
+                <!-- Comment -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2">Your Review (Optional)</label>
+                    <textarea name="comment" rows="4" placeholder="Share your experience working with this professional..."
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-transparent resize-none"></textarea>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl">
+                    Submit Review
+                </button>
+
+                <a href="{% url 'job_detail' job.id %}" class="block text-center text-sm text-gray-500 hover:text-gray-700">
+                    Skip for now
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+document.addEventListener('DOMContentLoaded', function() {
+    const starBtns = document.querySelectorAll('.star-btn');
+    const ratingInput = document.getElementById('rating-input');
+    const ratingText = document.getElementById('rating-text');
+
+    const ratingLabels = {
+        1: 'Poor',
+        2: 'Fair',
+        3: 'Good',
+        4: 'Very Good',
+        5: 'Excellent'
+    };
+
+    function updateStars(rating) {
+        starBtns.forEach((btn, index) => {
+            const star = btn.querySelector('.star-icon');
+            if (index < rating) {
+                star.classList.remove('text-gray-300');
+                star.classList.add('text-yellow-400');
+            } else {
+                star.classList.remove('text-yellow-400');
+                star.classList.add('text-gray-300');
+            }
+        });
+        ratingInput.value = rating;
+        ratingText.textContent = ratingLabels[rating];
+    }
+
+    // Initialize with 5 stars
+    updateStars(5);
+
+    starBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            const rating = parseInt(this.dataset.rating);
+            updateStars(rating);
+        });
+
+        btn.addEventListener('mouseenter', function() {
+            const rating = parseInt(this.dataset.rating);
+            starBtns.forEach((b, index) => {
+                const star = b.querySelector('.star-icon');
+                if (index < rating) {
+                    star.classList.add('text-yellow-300');
+                }
+            });
+        });
+
+        btn.addEventListener('mouseleave', function() {
+            updateStars(parseInt(ratingInput.value));
+        });
+    });
+});
+</script>
+{% endblock %}

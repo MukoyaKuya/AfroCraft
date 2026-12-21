@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50/50" x-data="{ filter: 'all' }">
+    <div class="max-w-4xl mx-auto px-4 py-12 safe-area-pb">
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Notification Center</h1>
+                <p class="mt-1 text-gray-500 text-sm">Stay updated with your latest project activity and platform alerts.</p>
+            </div>
+            
+            {% if notifications %}
+            <div class="flex items-center gap-3">
+                <form method="post" action="{% url 'mark_all_notifications_read' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="inline-flex items-center px-4 py-2 text-sm font-semibold text-[#0A66C2] bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-all shadow-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Mark all as read
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex items-center gap-1 mb-6 bg-white p-1 rounded-xl shadow-sm border border-gray-100 w-fit">
+            <button @click="filter = 'all'" 
+                    :class="filter === 'all' ? 'bg-[#0A66C2] text-white' : 'text-gray-500 hover:bg-gray-50'"
+                    class="px-6 py-2 text-sm font-bold rounded-lg transition-all duration-200">
+                All
+            </button>
+            <button @click="filter = 'unread'" 
+                    :class="filter === 'unread' ? 'bg-[#0A66C2] text-white' : 'text-gray-500 hover:bg-gray-50'"
+                    class="px-6 py-2 text-sm font-bold rounded-lg transition-all duration-200 flex items-center gap-2">
+                Unread
+                {% with unread_count=notifications|dictsortreversed:"is_read"|length %}
+                {% comment %} Note: The unread logic here is a bit tricky with pure Django templates without a custom filter, so I'll just keep it simple {% endcomment %}
+                {% endwith %}
+            </button>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden min-h-[400px]">
+            {% if notifications %}
+                <div class="divide-y divide-gray-100">
+                {% for n in notifications %}
+                    <div class="group relative transition-all duration-200 hover:bg-gray-50 border-l-4"
+                         :class="filter === 'unread' && {{ n.is_read|yesno:'true,false' }} ? 'hidden' : 'block'"
+                         style="border-color: {% if not n.is_read %}#0A66C2{% else %}transparent{% endif %};">
+                         
+                         <a href="{% url 'mark_notification_read' n.id %}" class="flex items-start gap-4 p-6">
+                            <!-- Icon Group -->
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center {% if not n.is_read %}bg-blue-50 text-[#0A66C2]{% else %}bg-gray-100 text-gray-400{% endif %} transition-colors group-hover:bg-white group-hover:shadow-md">
+                                    {% if 'job' in n.title|lower or 'proposal' in n.title|lower %}
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                    {% elif 'message' in n.title|lower or 'chat' in n.title|lower %}
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                    {% elif 'payment' in n.title|lower or 'earning' in n.title|lower %}
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {% else %}
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Content Group -->
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <h3 class="text-base font-bold text-gray-900 group-hover:text-[#0A66C2] transition-colors truncate">
+                                        {{ n.title }}
+                                    </h3>
+                                    <span class="text-xs text-gray-400 whitespace-nowrap">{{ n.created_at|timesince }} ago</span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1.5 leading-relaxed line-clamp-2 md:line-clamp-none">
+                                    {{ n.message }}
+                                </p>
+                                
+                                <div class="mt-4 flex items-center gap-4">
+                                     <span class="inline-flex items-center text-xs font-bold text-[#0A66C2] hover:underline">
+                                        View Details
+                                        <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                     </span>
+                                </div>
+                            </div>
+
+                            <!-- Status Dot (Mobile) -->
+                            {% if not n.is_read %}
+                            <div class="md:hidden w-2 h-2 rounded-full bg-[#0A66C2] mt-2"></div>
+                            {% endif %}
+                         </a>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <!-- Enhanced Empty State -->
+                <div class="flex flex-col items-center justify-center p-20 text-center">
+                    <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">All caught up!</h3>
+                    <p class="mt-2 text-gray-500 max-w-xs mx-auto">You've read all your notifications. We'll let you know when something new happens.</p>
+                    <a href="{% url 'home' %}" class="mt-8 px-6 py-2.5 bg-[#0A66C2] text-white font-bold rounded-xl hover:bg-[#004182] transition-colors shadow-lg">
+                        Back to Home
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Alpine.js for filtering logic -->
+<script src="{% static 'vendor/alpine/alpine.min.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-900 text-gray-100 flex flex-col">
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700 px-6 py-4 flex items-center justify-between shadow-lg">
+        <div class="flex items-center space-x-4">
+            <a href="{% url 'workroom_detail' room.id %}" class="text-gray-400 hover:text-white transition-colors duration-200">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+            </a>
+            <div>
+                <h1 class="text-lg font-bold text-white tracking-wide">WorkRoom Session: {{ room.title }}</h1>
+                <p class="text-xs text-emerald-400 font-medium">Secure Peer-to-Peer Video Call</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-700 text-gray-300">
+                <span class="w-2 h-2 mr-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                Connected: {{ other_party.get_full_name|default:other_party.username }}
+            </span>
+        </div>
+    </header>
+
+    <!-- Video Grid -->
+    <main class="flex-1 relative bg-black p-4 flex flex-col md:flex-row items-center justify-center gap-4">
+        <!-- Remote Video (Large Container) -->
+        <div class="relative w-full h-full max-h-[80vh] bg-gray-850 rounded-xl overflow-hidden shadow-2xl flex-1 border border-gray-800">
+            <video id="remoteVideo" class="w-full h-full object-cover" autoplay playsinline></video>
+            
+            <!-- Video Overlay Placeholder -->
+            <div id="remotePlaceholder" class="absolute inset-0 flex flex-col items-center justify-center bg-gray-800 bg-opacity-95 text-center px-4 transition-all duration-300">
+                <div class="w-20 h-20 rounded-full bg-emerald-500 bg-opacity-10 flex items-center justify-center mb-4 border border-emerald-500/20">
+                    <svg class="w-10 h-10 text-emerald-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-white">Waiting for other party to join...</h3>
+                <p class="text-sm text-gray-400 mt-1 max-w-sm">Once they join using this WorkRoom, the secure WebRTC video feed will connect automatically.</p>
+            </div>
+            
+            <!-- Remote User Tag -->
+            <div class="absolute bottom-4 left-4 bg-gray-900 bg-opacity-75 px-3 py-1.5 rounded-lg border border-gray-700 text-sm font-semibold text-white">
+                {{ other_party.get_full_name|default:other_party.username }}
+            </div>
+        </div>
+
+        <!-- Local Video (Picture-in-Picture or side panel) -->
+        <div class="relative w-full md:w-80 aspect-video md:aspect-[4/3] bg-gray-800 rounded-xl overflow-hidden shadow-2xl border border-gray-700 md:absolute md:bottom-24 md:right-8 z-10">
+            <video id="localVideo" class="w-full h-full object-cover transform -scale-x-100" autoplay muted playsinline></video>
+            
+            <!-- Muted indicator -->
+            <div id="localMutedOverlay" class="hidden absolute inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center">
+                <svg class="w-8 h-8 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
+                </svg>
+            </div>
+
+            <div class="absolute bottom-2 left-2 bg-gray-900 bg-opacity-70 px-2.5 py-1 rounded-md text-xs font-semibold text-white">
+                You (Camera)
+            </div>
+        </div>
+    </main>
+
+    <!-- Controls Panel -->
+    <div class="bg-gray-800 border-t border-gray-700 px-6 py-5 flex items-center justify-center space-x-6 shadow-2xl">
+        <!-- Toggle Microphone -->
+        <button id="toggleAudio" class="w-12 h-12 rounded-full bg-gray-700 hover:bg-gray-600 border border-gray-600 flex items-center justify-center text-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <svg id="micIconOn" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+            </svg>
+            <svg id="micIconOff" class="w-6 h-6 text-rose-500 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
+            </svg>
+        </button>
+
+        <!-- Toggle Video -->
+        <button id="toggleVideo" class="w-12 h-12 rounded-full bg-gray-700 hover:bg-gray-600 border border-gray-600 flex items-center justify-center text-white transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <svg id="videoIconOn" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+            <svg id="videoIconOff" class="w-6 h-6 text-rose-500 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18"></path>
+            </svg>
+        </button>
+
+        <!-- End/Leave Call -->
+        <a href="{% url 'workroom_detail' room.id %}" class="px-6 py-3 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold tracking-wider shadow-lg flex items-center justify-center space-x-2 transition-all duration-200 transform hover:-translate-y-0.5">
+            <svg class="w-5 h-5 transform rotate-135" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+            </svg>
+            <span>Disconnect</span>
+        </a>
+    </div>
+</div>
+
+<!-- WebRTC Scripts -->
+<script nonce="{{ request.csp_nonce }}">
+    const workroomId = "{{ room.id }}";
+    const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const wsUrl = `${wsScheme}://${window.location.host}/ws/video-consult/${workroomId}/`;
+    
+    let localStream;
+    let peerConnection;
+    let ws;
+    
+    const localVideo = document.getElementById('localVideo');
+    const remoteVideo = document.getElementById('remoteVideo');
+    const remotePlaceholder = document.getElementById('remotePlaceholder');
+    
+    // UI Buttons
+    const toggleAudioBtn = document.getElementById('toggleAudio');
+    const toggleVideoBtn = document.getElementById('toggleVideo');
+    const micIconOn = document.getElementById('micIconOn');
+    const micIconOff = document.getElementById('micIconOff');
+    const videoIconOn = document.getElementById('videoIconOn');
+    const videoIconOff = document.getElementById('videoIconOff');
+    const localMutedOverlay = document.getElementById('localMutedOverlay');
+
+    // Default configuration (using public Google STUN servers)
+    const rtcConfig = {
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' }
+        ]
+    };
+
+    async function init() {
+        try {
+            // Get local audio and video
+            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            localVideo.srcObject = localStream;
+            
+            // Connect to websocket signaling server
+            ws = new WebSocket(wsUrl);
+            ws.onmessage = handleSignalingMessage;
+            
+            ws.onopen = () => {
+                console.log('[RTC] Connected to signaling channel');
+                // Initiate call (whoever connects can send an offer or trigger ICE negotiation)
+                sendSignal({ type: 'ready' });
+            };
+        } catch (err) {
+            console.error('[RTC] Media Device initialization failed:', err);
+            alert('Could not access microphone or camera. Please check your permissions.');
+        }
+    }
+
+    function createPeerConnection() {
+        if (peerConnection) return;
+        
+        peerConnection = new RTCPeerConnection(rtcConfig);
+        
+        // Add local tracks to peer connection
+        localStream.getTracks().forEach(track => {
+            peerConnection.addTrack(track, localStream);
+        });
+        
+        // Listen for remote tracks
+        peerConnection.ontrack = (event) => {
+            console.log('[RTC] Received remote stream track');
+            remoteVideo.srcObject = event.streams[0];
+            remotePlaceholder.classList.add('hidden');
+        };
+        
+        // Send ICE candidate as they are discovered
+        peerConnection.onicecandidate = (event) => {
+            if (event.candidate) {
+                sendSignal({
+                    type: 'candidate',
+                    candidate: event.candidate
+                });
+            }
+        };
+
+        peerConnection.onconnectionstatechange = () => {
+            console.log('[RTC] Connection state change:', peerConnection.connectionState);
+            if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'failed') {
+                remotePlaceholder.classList.remove('hidden');
+            }
+        };
+    }
+
+    async function handleSignalingMessage(event) {
+        const signal = JSON.parse(event.data);
+        console.log('[RTC] Received signal type:', signal.type);
+        
+        if (signal.type === 'ready') {
+            // Initiate RTC Negotiation (create offer)
+            createPeerConnection();
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+            sendSignal({
+                type: 'offer',
+                sdp: peerConnection.localDescription
+            });
+        }
+        else if (signal.type === 'offer') {
+            createPeerConnection();
+            await peerConnection.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+            const answer = await peerConnection.createAnswer();
+            await peerConnection.setLocalDescription(answer);
+            sendSignal({
+                type: 'answer',
+                sdp: peerConnection.localDescription
+            });
+        }
+        else if (signal.type === 'answer') {
+            if (peerConnection) {
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+            }
+        }
+        else if (signal.type === 'candidate') {
+            if (peerConnection) {
+                try {
+                    await peerConnection.addIceCandidate(new RTCIceCandidate(signal.candidate));
+                } catch (e) {
+                    console.error('[RTC] Error adding ICE candidate:', e);
+                }
+            }
+        }
+    }
+
+    function sendSignal(message) {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify(message));
+        }
+    }
+
+    // Toggle Audio Track
+    toggleAudioBtn.addEventListener('click', () => {
+        const audioTrack = localStream.getAudioTracks()[0];
+        if (audioTrack) {
+            audioTrack.enabled = !audioTrack.enabled;
+            if (audioTrack.enabled) {
+                micIconOn.classList.remove('hidden');
+                micIconOff.classList.add('hidden');
+                localMutedOverlay.classList.add('hidden');
+            } else {
+                micIconOn.classList.add('hidden');
+                micIconOff.classList.remove('hidden');
+                localMutedOverlay.classList.remove('hidden');
+            }
+        }
+    });
+
+    // Toggle Video Track
+    toggleVideoBtn.addEventListener('click', () => {
+        const videoTrack = localStream.getVideoTracks()[0];
+        if (videoTrack) {
+            videoTrack.enabled = !videoTrack.enabled;
+            if (videoTrack.enabled) {
+                videoIconOn.classList.remove('hidden');
+                videoIconOff.classList.add('hidden');
+            } else {
+                videoIconOn.classList.add('hidden');
+                videoIconOff.classList.remove('hidden');
+            }
+        }
+    });
+
+    // Start everything
+    window.addEventListener('load', init);
+    
+    // Clean up connections on unload
+    window.addEventListener('beforeunload', () => {
+        if (localStream) {
+            localStream.getTracks().forEach(track => track.stop());
+        }
+        if (peerConnection) {
+            peerConnection.close();
+        }
+        if (ws) {
+            ws.close();
+        }
+    });
+</script>
+{% endblock %}

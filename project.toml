@@ -1,0 +1,8 @@
+[[build.buildpacks]]
+id = "google.python.runtime"
+
+[[build.buildpacks]]
+id = "google.python.pip"
+
+[build.env]
+GOOGLE_ENTRYPOINT = "sh start.sh"

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load media_filters %}
+
+{% block title %}My Retainer Subscriptions | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+    <h1 class="text-2xl font-black text-gray-900 mb-2">My Retainer Subscriptions</h1>
+    <p class="text-gray-500 mb-8">Your active and past subscriptions to creator retainer plans.</p>
+
+    {% if subscriptions %}
+    <div class="space-y-4">
+        {% for sub in subscriptions %}
+        <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex gap-5 items-start">
+            <img src="{{ sub.plan.creator.user|profile_image_or_default }}" class="w-14 h-14 rounded-xl object-cover border border-gray-200 flex-shrink-0">
+            <div class="flex-1 min-w-0">
+                <div class="flex items-start justify-between gap-3 flex-wrap">
+                    <div>
+                        <h3 class="font-bold text-gray-900">{{ sub.plan.name }}</h3>
+                        <p class="text-sm text-gray-500">{{ sub.plan.creator.user.get_full_name }}</p>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1 rounded-full {% if sub.status == 'ACTIVE' %}bg-green-50 text-green-700 border border-green-100{% elif sub.status == 'EXPIRED' %}bg-gray-50 text-gray-500 border border-gray-200{% else %}bg-red-50 text-red-600 border border-red-100{% endif %}">
+                        {{ sub.get_status_display }}
+                    </span>
+                </div>
+                <div class="mt-3 grid grid-cols-2 gap-3 text-xs text-gray-500">
+                    <div><span class="font-semibold text-gray-700">Rate:</span> KES {{ sub.plan.monthly_rate|floatformat:0 }}/mo</div>
+                    <div><span class="font-semibold text-gray-700">Hours:</span> {{ sub.plan.included_hours }}/month</div>
+                    <div><span class="font-semibold text-gray-700">Started:</span> {{ sub.started_at|date:"M j, Y" }}</div>
+                    <div><span class="font-semibold text-gray-700">Expires:</span> {{ sub.expires_at|date:"M j, Y" }}</div>
+                </div>
+            </div>
+            {% if sub.status == 'ACTIVE' %}
+            <a href="{% url 'conversation' user_id=sub.plan.creator.user.pk %}"
+               class="flex-shrink-0 text-xs font-bold text-[#0A66C2] hover:underline whitespace-nowrap">
+                Message
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-24 text-gray-400">
+        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-5">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <p class="font-semibold text-gray-600">No subscriptions yet</p>
+        <p class="text-sm text-gray-400 mt-1">Browse creators and subscribe to a retainer plan for priority access.</p>
+        <a href="{% url 'creators_directory' %}" class="inline-block mt-6 px-6 py-2.5 bg-[#0A66C2] text-white font-bold rounded-full text-sm hover:bg-[#004182] transition-colors">
+            Browse Creators
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

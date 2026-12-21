@@ -1,0 +1,426 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Document Review | Ujuzi.Space{% endblock %}
+{% block meta_description %}Upload a creative contract, brief, or proposal and get an instant AI review of scope, deliverables, payment terms, revisions, and IP/usage rights — with clear recommendations.{% endblock %}
+
+{% block extra_css %}
+<style>
+.drop-zone {
+    border: 2px dashed #CBD5E1;
+    transition: border-color 0.2s, background 0.2s;
+}
+.drop-zone.drag-over {
+    border-color: #0A66C2;
+    background: #EFF6FF;
+}
+.risk-badge-low    { background:#D1FAE5; color:#065F46; }
+.risk-badge-medium { background:#FEF3C7; color:#92400E; }
+.risk-badge-high   { background:#FEE2E2; color:#991B1B; }
+.slide-in { animation: slideIn .3s ease-out; }
+@keyframes slideIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+
+    <!-- Page Header -->
+    <div class="text-center mb-10">
+        <div class="w-16 h-16 bg-gradient-to-tr from-indigo-600 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-200">
+            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+        </div>
+        <h1 class="text-3xl font-black text-gray-900">AI Document Review</h1>
+        <p class="mt-2 text-gray-500 max-w-lg mx-auto">Upload a project contract, creative brief, or proposal. Our AI checks scope, deliverables, payment terms, revision limits, and IP/usage rights, then gives you clear recommendations — in seconds.</p>
+        <span class="inline-block mt-3 text-xs bg-orange-50 text-orange-700 border border-orange-100 px-3 py-1 rounded-full font-medium">
+            Not legal advice — for binding agreements, seek independent professional advice before signing
+        </span>
+    </div>
+
+    <!-- Upload Area -->
+    <div id="upload-section" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+        <form id="review-form" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div id="drop-zone" class="drop-zone rounded-xl p-12 text-center cursor-pointer transition-all"
+                 onclick="document.getElementById('file-input').click()">
+                <div class="w-14 h-14 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-[#0A66C2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                </div>
+                <p class="text-lg font-semibold text-gray-700">Drag & drop or click to upload</p>
+                <p class="text-sm text-gray-400 mt-1">PDF, DOCX, DOC, or TXT — up to {{ max_size_mb }}MB</p>
+                <div id="file-preview" class="hidden mt-4 px-4 py-2 bg-blue-50 border border-blue-100 rounded-lg text-sm text-blue-700 font-medium inline-flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span id="file-name-label">No file selected</span>
+                </div>
+                <input type="file" id="file-input" name="document" class="hidden" accept=".pdf,.docx,.doc,.txt">
+            </div>
+
+            <button type="submit" id="analyze-btn"
+                    class="mt-6 w-full py-3.5 bg-gradient-to-r from-[#0A66C2] to-indigo-600 text-white font-bold rounded-xl hover:shadow-lg hover:shadow-blue-200 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                Analyze Document
+            </button>
+        </form>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loading-state" class="hidden bg-white rounded-2xl shadow-sm border border-gray-100 p-12 text-center mt-6">
+        <div class="w-16 h-16 border-4 border-[#0A66C2] border-t-transparent rounded-full animate-spin mx-auto mb-5"></div>
+        <h3 id="loading-title" class="text-lg font-bold text-gray-900">Analyzing your document...</h3>
+        <p id="loading-subtitle" class="text-sm text-gray-400 mt-2">Gemini AI is reading and evaluating the content. This takes 10–30 seconds.</p>
+
+        <!-- Stall Recovery Alert (Hidden by default) -->
+        <div id="stall-alert" class="hidden mt-8 p-4 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-sm max-w-md mx-auto animate-pulse">
+            <div class="flex items-center gap-2 justify-center mb-3">
+                <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span id="stall-title" class="font-bold">Taking longer than usual?</span>
+            </div>
+            <p id="stall-description" class="mb-4">The worker is still checking your document. You can request a fresh status check.</p>
+            <button id="force-btn" onclick="forceSyncAnalysis()" class="px-6 py-2 bg-amber-600 text-white font-bold rounded-lg hover:bg-amber-700 transition-colors shadow-md shadow-amber-200">
+                Check Status Now
+            </button>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-section" class="hidden mt-8 space-y-6 slide-in">
+
+        <!-- Summary Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-start justify-between gap-4 flex-wrap">
+                <div>
+                    <p class="text-xs text-gray-400 font-medium uppercase tracking-wide">Document Type</p>
+                    <h2 id="res-type" class="text-xl font-black text-gray-900 mt-1">—</h2>
+                    <p id="res-parties" class="text-sm text-gray-500 mt-1">—</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="risk-badge" class="text-sm font-bold px-4 py-2 rounded-full risk-badge-low">LOW RISK</span>
+                </div>
+            </div>
+            <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Summary</p>
+                <p id="res-summary" class="text-sm text-gray-700 leading-relaxed">—</p>
+            </div>
+            <p id="res-dates" class="text-xs text-gray-400 mt-3 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span></span>
+            </p>
+        </div>
+
+        <!-- 2-column grid: Risks + Missing -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Risk Clauses -->
+            <div class="bg-white rounded-2xl shadow-sm border border-red-50 p-6">
+                <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-red-50 rounded-full flex items-center justify-center">
+                        <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </span>
+                    Risky Terms
+                </h3>
+                <ul id="res-risks" class="space-y-3 text-sm text-gray-700"></ul>
+            </div>
+
+            <!-- Missing Clauses -->
+            <div class="bg-white rounded-2xl shadow-sm border border-yellow-50 p-6">
+                <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-yellow-50 rounded-full flex items-center justify-center">
+                        <svg class="w-4 h-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </span>
+                    Missing Terms
+                </h3>
+                <ul id="res-missing" class="space-y-2 text-sm text-gray-700"></ul>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="bg-white rounded-2xl shadow-sm border border-green-50 p-6">
+            <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-8 h-8 bg-green-50 rounded-full flex items-center justify-center">
+                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+                Recommendations
+            </h3>
+            <ol id="res-recommendations" class="space-y-3 text-sm text-gray-700 list-none"></ol>
+        </div>
+
+        <!-- Disclaimer + CTA -->
+        <div class="bg-orange-50 border border-orange-100 rounded-xl p-5 flex gap-4 items-start">
+            <div class="text-orange-500 flex-shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="flex-1">
+                <p id="res-disclaimer" class="text-sm text-orange-800 font-medium">—</p>
+                <a href="{% url 'creators_directory' %}" class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-[#0A66C2] hover:underline">
+                    Find a verified creator
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Analyze Another -->
+        <div class="text-center pb-4">
+            <button onclick="resetForm()" class="text-sm text-gray-500 hover:text-[#0A66C2] font-medium underline underline-offset-2 transition-colors">
+                Analyze another document
+            </button>
+        </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="error-banner" class="hidden mt-6 p-4 bg-red-50 border border-red-100 rounded-xl text-red-700 text-sm flex items-start gap-3">
+        <svg id="error-icon-general" class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <svg id="error-icon-rate" class="hidden w-5 h-5 flex-shrink-0 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="flex-1">
+            <h4 id="error-title" class="font-bold mb-1">Analysis Failed</h4>
+            <span id="error-text"></span>
+            <div id="rate-limit-retry" class="hidden mt-3">
+                <button type="button" onclick="location.reload()" class="text-xs font-bold text-orange-700 underline underline-offset-4 decoration-orange-300 hover:text-orange-900 transition-colors">
+                    Try again now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script nonce="{{ request.csp_nonce }}">
+const dropZone   = document.getElementById('drop-zone');
+const fileInput  = document.getElementById('file-input');
+const filePreview= document.getElementById('file-preview');
+const fileName   = document.getElementById('file-name-label');
+const form       = document.getElementById('review-form');
+const analyzeBtn = document.getElementById('analyze-btn');
+const loading    = document.getElementById('loading-state');
+const results    = document.getElementById('results-section');
+const errBanner  = document.getElementById('error-banner');
+const errText    = document.getElementById('error-text');
+
+// Drag & Drop
+['dragenter','dragover'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.add('drag-over'); }));
+['dragleave','drop'].forEach(e => dropZone.addEventListener(e, ev => { ev.preventDefault(); dropZone.classList.remove('drag-over'); }));
+dropZone.addEventListener('drop', ev => {
+    const file = ev.dataTransfer?.files?.[0];
+    if (file) setFile(file);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+
+function setFile(file) {
+    // Create a DataTransfer to set fileInput.files programmatically
+    try {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+    } catch(e) {}
+    filePreview.classList.remove('hidden');
+    fileName.textContent = file.name + ` (${(file.size/1024/1024).toFixed(2)} MB)`;
+}
+
+// Form Submit
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!fileInput.files[0]) { showError('Please select a document first.'); return; }
+
+    errBanner.classList.add('hidden');
+    results.classList.add('hidden');
+    analyzeBtn.disabled = true;
+    loading.classList.remove('hidden');
+    updateLoading('Analyzing your document...', 'Initiating analysis request...');
+
+    const formData = new FormData();
+    formData.append('document', fileInput.files[0]);
+    formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+    try {
+        const resp = await fetch('{% url "ai_document_review" %}', {
+            method: 'POST',
+            body: formData,
+        });
+        const data = await resp.json();
+
+        if (!resp.ok || data.error) {
+            loading.classList.add('hidden');
+            showError(data.error || 'Initiation failed. Please try again.', data.type);
+            analyzeBtn.disabled = false;
+        } else {
+            // Start polling
+            pollStatus(data.request_id);
+        }
+    } catch (err) {
+        loading.classList.add('hidden');
+        showError('Network error. Please check your connection and retry.');
+        analyzeBtn.disabled = false;
+    }
+});
+
+function updateLoading(title, sub) {
+    document.getElementById('loading-title').textContent = title;
+    document.getElementById('loading-subtitle').textContent = sub;
+}
+
+let currentRequestId = null;
+let pollStartTime = 0;
+
+async function pollStatus(requestId, force = false) {
+    currentRequestId = requestId;
+    if (!pollStartTime) pollStartTime = Date.now();
+
+    const urlBase = `{% url "ai_document_review_status" 0 %}`.replace('0', requestId);
+    const url = urlBase;
+    
+    if (force) {
+        document.getElementById('stall-alert').classList.add('hidden');
+        updateLoading('Checking analysis...', 'If the previous attempt failed, a single retry will be queued.');
+    }
+
+    try {
+        const resp = await fetch(url, force ? {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+        } : {});
+        const data = await resp.json();
+        
+        if (data.status === 'COMPLETED') {
+            loading.classList.add('hidden');
+            document.getElementById('stall-alert').classList.add('hidden');
+            analyzeBtn.disabled = false;
+            renderResults(data.analysis);
+            pollStartTime = 0; // Reset
+        } else if (data.status === 'FAILED') {
+            loading.classList.add('hidden');
+            document.getElementById('stall-title').textContent = 'Analysis did not finish';
+            document.getElementById('stall-description').textContent = 'You can safely queue one retry.';
+            document.getElementById('force-btn').textContent = 'Retry Analysis';
+            document.getElementById('stall-alert').classList.remove('hidden');
+            analyzeBtn.disabled = false;
+            showError(data.error || 'Analysis failed.');
+            pollStartTime = 0; // Reset
+        } else {
+            // Still processing or pending
+            const elapsed = (Date.now() - pollStartTime) / 1000;
+            if (elapsed > 40) {
+                document.getElementById('stall-alert').classList.remove('hidden');
+            }
+
+            if (data.status === 'PROCESSING') {
+                updateLoading('AI is reading your document...', 'Our workers are processing it now. This may take up to a minute.');
+            } else {
+                updateLoading('Waiting for AI slot...', 'The service is currently busy. We are retrying automatically...');
+            }
+            // Poll again in 3 seconds
+            setTimeout(() => pollStatus(requestId), 3000);
+        }
+    } catch (err) {
+        console.error('Polling error:', err);
+        setTimeout(() => pollStatus(requestId), 5000);
+    }
+}
+
+function forceSyncAnalysis() {
+    if (!currentRequestId) return;
+    pollStatus(currentRequestId, true);
+}
+
+function renderResults(a) {
+    // Risk badge
+    const riskBadge = document.getElementById('risk-badge');
+    riskBadge.className = 'text-sm font-bold px-4 py-2 rounded-full';
+    const riskLevel = (a.overall_risk || 'medium').toLowerCase();
+    riskBadge.classList.add(`risk-badge-${riskLevel}`);
+    riskBadge.textContent = (a.overall_risk || 'MEDIUM') + ' RISK';
+
+    // Basic fields
+    document.getElementById('res-type').textContent    = a.document_type || 'Unknown Document';
+    document.getElementById('res-summary').textContent = a.summary || '—';
+    document.getElementById('res-disclaimer').textContent = a.disclaimer || '';
+
+    // Parties
+    const parties = Array.isArray(a.parties) ? a.parties.join(' · ') : (a.parties || '');
+    document.getElementById('res-parties').textContent = parties;
+
+    // Dates
+    const dates = Array.isArray(a.key_dates) ? a.key_dates.join(' | ') : '';
+    if (dates) document.getElementById('res-dates').querySelector('span').textContent = 'Key dates: ' + dates;
+
+    // Risk clauses
+    const riskList = document.getElementById('res-risks');
+    riskList.innerHTML = '';
+    (a.risk_clauses || ['No major risky terms detected.']).forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex gap-2 items-start';
+        li.innerHTML = `<span class="flex-shrink-0 w-5 h-5 rounded-full bg-red-50 flex items-center justify-center mt-0.5"><svg class="w-3 h-3 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg></span><span>${escHtml(item)}</span>`;
+        riskList.appendChild(li);
+    });
+
+    // Missing clauses
+    const missList = document.getElementById('res-missing');
+    missList.innerHTML = '';
+    (a.missing_clauses || ['No missing terms identified.']).forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'flex gap-2 items-start';
+        li.innerHTML = `<span class="flex-shrink-0 mt-1 text-yellow-500">—</span><span>${escHtml(item)}</span>`;
+        missList.appendChild(li);
+    });
+
+    // Recommendations
+    const recsList = document.getElementById('res-recommendations');
+    recsList.innerHTML = '';
+    (a.recommendations || []).forEach((item, i) => {
+        const li = document.createElement('li');
+        li.className = 'flex gap-3 items-start p-3 bg-green-50 rounded-xl';
+        li.innerHTML = `<span class="flex-shrink-0 w-6 h-6 bg-green-600 text-white rounded-full flex items-center justify-center text-xs font-bold">${i+1}</span><span>${escHtml(item)}</span>`;
+        recsList.appendChild(li);
+    });
+
+    results.classList.remove('hidden');
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showError(msg, type) {
+    const banner = document.getElementById('error-banner');
+    const iconGeneral = document.getElementById('error-icon-general');
+    const iconRate = document.getElementById('error-icon-rate');
+    const title = document.getElementById('error-title');
+    const retryBtn = document.getElementById('rate-limit-retry');
+    
+    // Reset classes
+    banner.className = 'mt-6 p-4 rounded-xl text-sm flex items-start gap-3 ';
+    iconGeneral.classList.add('hidden');
+    iconRate.classList.add('hidden');
+    retryBtn.classList.add('hidden');
+    
+    if (type === 'rate_limit') {
+        banner.classList.add('bg-orange-50', 'border', 'border-orange-100', 'text-orange-800');
+        iconRate.classList.remove('hidden');
+        title.textContent = 'AI Service Highly Busy';
+        retryBtn.classList.remove('hidden');
+    } else {
+        banner.classList.add('bg-red-50', 'border', 'border-red-100', 'text-red-700');
+        iconGeneral.classList.remove('hidden');
+        title.textContent = 'Analysis Failed';
+    }
+
+    errText.textContent = msg;
+    banner.classList.remove('hidden');
+    banner.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetForm() {
+    results.classList.add('hidden');
+    errBanner.classList.add('hidden');
+    fileInput.value = '';
+    filePreview.classList.add('hidden');
+    document.getElementById('upload-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+function escHtml(str) {
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(str));
+    return d.innerHTML;
+}
+</script>
+{% endblock %}

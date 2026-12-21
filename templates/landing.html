@@ -1,0 +1,207 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujuzi.Space | African Digital Skills & Freelance Marketplace</title>
+    <meta name="description" content="Connect with top African digital creators and freelancers. Web development, UI/UX design, branding, and digital talent for your next project.">
+    <link rel="stylesheet" href="{% static 'vendor/tailwind/tailwind.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <style>* { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-white text-gray-900">
+    <!-- Simple Navbar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <a href="{% url 'home' %}" class="flex items-center gap-2">
+                <span class="text-2xl font-black tracking-tight text-gray-900">Afro<span class="text-orange-600">Craft</span></span>
+            </a>
+            <div class="flex items-center gap-6">
+                <a href="{% url 'client_login' %}" class="text-gray-600 hover:text-gray-900 text-sm font-medium">Log in</a>
+                <a href="{% url 'client_register' %}" class="bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors">
+                    Sign up free
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero - Simple and Direct -->
+    <section class="pt-28 pb-16 px-6">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-bold uppercase tracking-wider mb-6">
+                <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+                Africa's Premier Digital Marketplace
+            </div>
+            <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6 tracking-tight text-gray-900">
+                Top African digital talent for your next project
+            </h1>
+            <p class="text-lg md:text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Ujuzi.Space connects ambitious businesses and startups with verified creators, engineers, designers, and digital agencies across Africa.
+            </p>
+
+            <!-- Simple Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+                <a href="{% url 'client_register' %}"
+                   class="bg-orange-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-orange-700 shadow-md hover:shadow-lg transition-all">
+                    Hire Digital Talent
+                </a>
+                <a href="{% url 'creator_register' %}"
+                   class="border border-gray-300 text-gray-800 px-8 py-3.5 rounded-xl font-bold hover:bg-gray-50 transition-colors">
+                    Join as a Creator
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works - Clean & Simple -->
+    <section class="py-16 px-6 bg-gray-50 border-y border-gray-100">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-12 text-gray-900">How Ujuzi.Space works</h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="text-center p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">1</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-900">Post or Browse</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Post your project requirements or explore top creators and agencies by skill, portfolio, and reviews.</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">2</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-900">Collaborate in WorkRooms</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Work directly with creators inside encrypted WorkRooms with milestones, messaging, and video syncs.</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl font-bold">3</div>
+                    <h3 class="font-bold text-lg mb-2 text-gray-900">Pay with Escrow</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Funds are securely locked in M-Pesa escrow and only released when you approve completed milestones.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What kind of skills? -->
+    <section class="py-16 px-6">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-3 text-gray-900">Explore in-demand digital categories</h2>
+            <p class="text-gray-600 text-center mb-10 max-w-xl mx-auto">Vetted specialists ready to bring your ideas and products to life.</p>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <a href="{% url 'creators_directory' %}?skill_category=WEB_DEV" class="p-6 border border-gray-200 rounded-2xl hover:border-orange-500 hover:shadow-md hover:bg-orange-50/20 transition-all group block">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"/></svg>
+                    </div>
+                    <span class="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">Web &amp; Full Stack</span>
+                    <p class="text-sm text-gray-500 mt-1">Python, Django, React, Node, APIs</p>
+                </a>
+                <a href="{% url 'creators_directory' %}?skill_category=WEB_DEV" class="p-6 border border-gray-200 rounded-2xl hover:border-orange-500 hover:shadow-md hover:bg-orange-50/20 transition-all group block">
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 0 0 6 3.75v16.5a2.25 2.25 0 0 0 2.25 2.25h7.5A2.25 2.25 0 0 0 18 20.25V3.75a2.25 2.25 0 0 0-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"/></svg>
+                    </div>
+                    <span class="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">Mobile Development</span>
+                    <p class="text-sm text-gray-500 mt-1">Flutter, React Native, iOS, Android</p>
+                </a>
+                <a href="{% url 'creators_directory' %}?skill_category=UI_UX" class="p-6 border border-gray-200 rounded-2xl hover:border-orange-500 hover:shadow-md hover:bg-orange-50/20 transition-all group block">
+                    <div class="w-12 h-12 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-1.603 3.002 3.002 0 0 0-.22-1.77ZM17.25 6.75l3.75 3.75-10.5 10.5H6.75v-3.75l10.5-10.5Z"/></svg>
+                    </div>
+                    <span class="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">UI / UX Design</span>
+                    <p class="text-sm text-gray-500 mt-1">Figma, design systems, user journeys</p>
+                </a>
+                <a href="{% url 'creators_directory' %}?skill_category=GRAPHIC_DESIGN" class="p-6 border border-gray-200 rounded-2xl hover:border-orange-500 hover:shadow-md hover:bg-orange-50/20 transition-all group block">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z"/></svg>
+                    </div>
+                    <span class="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">Brand &amp; Graphics</span>
+                    <p class="text-sm text-gray-500 mt-1">Logos, visual identity, social media</p>
+                </a>
+                <a href="{% url 'creators_directory' %}?skill_category=AI_DATA" class="p-6 border border-gray-200 rounded-2xl hover:border-orange-500 hover:shadow-md hover:bg-orange-50/20 transition-all group block">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Zm.75-12h9v9h-9v-9Z"/></svg>
+                    </div>
+                    <span class="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">AI &amp; Data Science</span>
+                    <p class="text-sm text-gray-500 mt-1">Machine learning, analytics, automation</p>
+                </a>
+                <a href="{% url 'creators_directory' %}?skill_category=CONTENT_WRITING" class="p-6 border border-gray-200 rounded-2xl hover:border-orange-500 hover:shadow-md hover:bg-orange-50/20 transition-all group block">
+                    <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>
+                    </div>
+                    <span class="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">Content &amp; Copywriting</span>
+                    <p class="text-sm text-gray-500 mt-1">SEO copy, technical blogs, storytelling</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- For Creators Section -->
+    <section class="py-16 px-6 bg-gray-950 text-white">
+        <div class="max-w-5xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-sm text-orange-400 font-semibold tracking-wider uppercase">For Creators &amp; Agencies</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold mt-2 mb-4 tracking-tight">Scale your freelance business with Ujuzi.Space</h2>
+                    <p class="text-gray-300 mb-6 leading-relaxed">
+                        Join Africa's premier network of digital creators. Showcase your live portfolio, bid on high-budget projects, and receive secure payments directly to M-Pesa.
+                    </p>
+                    <ul class="space-y-3 text-gray-300 mb-8">
+                        <li class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                            Showcase live portfolio links and GitHub code
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                            Guaranteed milestone payouts backed by escrow
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-orange-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+                            Collaborate effortlessly with built-in WorkRooms
+                        </li>
+                    </ul>
+                    <a href="{% url 'creator_register' %}" class="inline-block bg-orange-600 text-white px-8 py-3.5 rounded-xl font-bold hover:bg-orange-700 shadow-md transition-all">
+                        Register as a Creator &rarr;
+                    </a>
+                </div>
+                <div class="bg-gray-900 border border-gray-800 rounded-3xl p-8 shadow-2xl">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-14 h-14 bg-orange-500/20 rounded-2xl flex items-center justify-center text-orange-400">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-white text-lg">Verified Digital Talents</h4>
+                            <p class="text-sm text-gray-400">Escrow Protected • Fast Payouts</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="h-3 w-full bg-gray-800 rounded-full"></div>
+                        <div class="h-3 w-4/5 bg-gray-800 rounded-full"></div>
+                        <div class="h-3 w-3/5 bg-orange-500/40 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simple CTA -->
+    <section class="py-20 px-6">
+        <div class="max-w-2xl mx-auto text-center">
+            <h2 class="text-3xl font-extrabold mb-4 text-gray-900">Ready to build something amazing?</h2>
+            <p class="text-gray-600 mb-8 text-lg">Create your free account today and discover skilled African creators ready to deliver.</p>
+            <a href="{% url 'client_register' %}" class="inline-block bg-black text-white px-8 py-3.5 rounded-xl font-bold hover:bg-gray-800 shadow-md transition-all">
+                Create Free Account
+            </a>
+            <p class="mt-4 text-sm text-gray-500">
+                Already have an account? <a href="{% url 'client_login' %}" class="text-orange-600 font-semibold hover:underline">Log in</a>
+            </p>
+        </div>
+    </section>
+
+    <!-- Simple Footer -->
+    <footer class="py-8 px-6 border-t border-gray-200">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <span class="text-2xl font-black text-gray-900">Afro<span class="text-orange-600">Craft</span></span>
+            <p class="text-sm text-gray-500">© 2026 Ujuzi.Space. Empowering African Digital Talent.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen font-sans">
+    <!-- Header -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <nav class="flex mb-4" aria-label="Breadcrumb">
+                <ol class="flex items-center space-x-2">
+                    <li><a href="{% url 'home' %}" class="text-gray-500 hover:text-[#0A66C2]">Home</a></li>
+                    <li><span class="text-gray-300">/</span></li>
+                    <li><span class="text-gray-900 font-medium">Privacy Policy</span></li>
+                </ol>
+            </nav>
+            <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight sm:text-5xl">Privacy Policy</h1>
+            <p class="mt-4 text-lg text-gray-500">Last updated: September 28, 2026</p>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12">
+            <div class="prose prose-blue prose-lg max-w-none text-gray-700">
+                <p class="lead text-xl text-gray-600 mb-8">
+                    This notice describes the categories of information {{ PLATFORM_NAME }} may process to provide accounts, creator profiles, marketplace features, communication, and platform operations. Actual data depends on the features you use and the information you submit.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">1. Information We Collect</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-100">
+                        <h3 class="font-bold text-gray-900 mb-2">Personal Data</h3>
+                        <p class="text-sm">Account details such as name and email, contact information you provide, and identity documents creators upload for verification.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-100">
+                        <h3 class="font-bold text-gray-900 mb-2">Professional Data</h3>
+                        <p class="text-sm">Creator and agency profile details, skills, portfolios, service listings, proposals, and qualification certificates submitted for verification.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-100">
+                        <h3 class="font-bold text-gray-900 mb-2">Transaction Data</h3>
+                        <p class="text-sm">M-Pesa payment and escrow history, retainer plans, project and milestone details, and booking records.</p>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-xl border border-gray-100">
+                        <h3 class="font-bold text-gray-900 mb-2">Usage Data</h3>
+                        <p class="text-sm">IP address, browser type, and device information.</p>
+                    </div>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">2. How We Use Your Data</h2>
+                <ul class="list-disc pl-6 mb-6 space-y-2">
+                    <li>To operate accounts, profiles, discovery, the job board, messaging, bookings, workrooms, SkillHub, and digital marketplace features.</li>
+                    <li>To verify creator identities, review portfolios, protect users, investigate abuse, mediate disputes, and support platform operations.</li>
+                    <li>To process escrow payments and retainers, and to provide requested tools such as the AI project-scoping assistant when you choose to use them.</li>
+                    <li>To maintain service reliability and meet applicable legal obligations.</li>
+                </ul>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">3. Data Sharing & Disclosure</h2>
+                <p class="mb-4">We do not sell your personal data. We share data only with:</p>
+                <ul class="list-disc pl-6 mb-6 space-y-2">
+                    <li><strong>Service Providers:</strong> Hosting and storage providers, payment providers such as M-Pesa, video-call providers for workrooms, AI providers when you submit content to an AI feature, and other vendors needed for features you request.</li>
+                    <li><strong>Other Users:</strong> Information you choose to publish in profiles or share through platform features is visible to the relevant audiences.</li>
+                    <li><strong>Authorities:</strong> When required by law or a valid legal request.</li>
+                </ul>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">4. Data Security</h2>
+                <p class="mb-6">
+                    We use technical and organizational controls intended to protect information, including access controls and HTTPS in production. No online service or transmission can be guaranteed completely secure. Keep your credentials private and contact support if you suspect account misuse.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">5. Your Rights</h2>
+                <p class="mb-4">Subject to applicable data protection law, you have the right to:</p>
+                <ul class="list-disc pl-6 mb-6 space-y-2">
+                    <li>Access the personal data we hold about you.</li>
+                    <li>Request correction of inaccurate data.</li>
+                    <li>Request deletion of your account (Right to be Forgotten).</li>
+                    <li>Withdraw consent for marketing communications.</li>
+                </ul>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">6. Retention</h2>
+                <p class="mb-6">
+                    Temporary files submitted to AI features are scheduled for deletion after 30 days. Verification documents are kept only as long as needed to complete and evidence the review. Other account and content records may be retained while needed to provide platform features, resolve disputes, protect users, or meet applicable legal requirements.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">7. Cookies</h2>
+                <p class="mb-6">
+                    We use cookies to enhance your experience and analyze site traffic. You can disable cookies in your browser settings, but some features may not work properly.
+                </p>
+
+                <hr class="my-12 border-gray-200">
+
+                <h3 class="text-xl font-bold text-gray-900 mb-4">Privacy Requests</h3>
+                <p class="mb-6">
+                    For questions about this notice or to make a privacy request, contact the platform team:
+                </p>
+                <div class="bg-gray-100 p-4 rounded-lg inline-block">
+                    <p class="font-medium text-gray-900">{{ PLATFORM_NAME }} Privacy Requests</p>
+                    {% if PLATFORM_EMAIL %}<a href="mailto:{{ PLATFORM_EMAIL }}" class="text-[#0A66C2] hover:underline">{{ PLATFORM_EMAIL }}</a>{% else %}<p>Contact details are not configured for this environment.</p>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="{% url 'home' %}" class="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
+                &larr; Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

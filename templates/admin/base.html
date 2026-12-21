@@ -1,0 +1,299 @@
+{% load i18n static core_extras %}<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    
+    <!-- Premium UI Core (Tailwind + locally-hosted Plus Jakarta Sans) -->
+    <link rel="stylesheet" href="{% static 'vendor/tailwind/tailwind.min.css' %}">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome-free/css/all.min.css' %}">
+
+    <!-- Premium Admin Theme -->
+    <link rel="stylesheet" href="{% static 'css/admin_v2.css' %}?v=20260607-search-fix">
+    <link rel="stylesheet" href="{% static 'css/brand_wordmark.css' %}?v=20260928-ujuzi-space">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-inter { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #CBD5E1; }
+        
+        /* Global Data-Grid Expansion (Filter Removal) */
+        #changelist-filter { display: none !important; }
+        #changelist { display: flex !important; flex-direction: column !important; }
+        #changelist-form { width: 100% !important; flex: 1 !important; }
+        .filtered #changelist-form { margin-right: 0 !important; }
+        
+        /* Django Admin Style Integration */
+        #content { width: 100%; }
+        .messagelist { list-style: none; padding: 0; margin-bottom: 2rem; }
+        .messagelist li { padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; font-size: 0.875rem; }
+        .messagelist li.success { background: #F0FFF4; color: #166534; border: 1px solid #BBF7D0; }
+        .messagelist li.error { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+        
+        /* Hide the default Django header since we're building a structural one */
+        #header, #branding, .breadcrumbs { display: none !important; }
+    </style>
+    
+    {% block extrastyle %}{% endblock %}
+    {% block extrahead %}{% endblock %}
+    {% block responsive %}{% endblock %}
+    {% block blockbots %}<meta name="robots" content="NONE,NOARCHIVE">{% endblock %}
+</head>
+
+<body class="bg-gray-100/50 text-slate-900 overflow-hidden {% block bodyclass %}{% endblock %}">
+    {% get_admin_dashboard_stats as stats %}
+
+    <!-- 3-Column structural layout -->
+    <div class="flex h-screen w-full overflow-hidden">
+        
+        <!-- COLUMN 1: Permanent Left Sidebar -->
+        <aside class="w-64 bg-white border-r border-gray-200 flex flex-col z-50">
+            <div class="p-6 border-b border-gray-100">
+                <a href="{% url 'admin:index' %}" class="ujuzi-wordmark ujuzi-wordmark--admin" aria-label="Ujuzi.Space admin home">
+                    {% include 'components/brand_wordmark.html' %}
+                </a>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-4 space-y-1 custom-scrollbar">
+                <div class="px-3 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Main Menu</div>
+                
+                <a href="{% url 'admin:index' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {% if request.path == '/admin/' %}bg-blue-50 text-blue-600 shadow-sm shadow-blue-100/50{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                    <i class="fas fa-th-large w-5"></i> Dashboard
+                </a>
+
+                <div class="px-3 pt-4 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Management</div>
+                
+                <a href="{% url 'admin:users_user_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fas fa-users w-5"></i> Users
+                </a>
+                
+                <a href="{% url 'admin:profiles_creatorprofile_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fas fa-balance-scale w-5"></i> Creators
+                </a>
+
+                <a href="{% url 'admin:services_creatorservice_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {% if '/admin/services/' in request.path %}bg-orange-50 text-orange-600 shadow-sm shadow-orange-100/50{% else %}text-slate-600 hover:bg-orange-50 hover:text-orange-600{% endif %}">
+                    <i class="fas fa-briefcase-medical w-5"></i>
+                    <span>Services Section</span>
+                </a>
+
+                <a href="{% url 'admin:security_userreport_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all {% if '/admin/security/userreport/' in request.path %}bg-red-50 text-red-600 shadow-sm shadow-red-100/50{% else %}text-slate-600 hover:bg-red-50 hover:text-red-600{% endif %}">
+                    <i class="fas fa-flag w-5"></i>
+                    <span>Violation Reports</span>
+                    {% if stats.pending_violation_reports > 0 %}
+                    <span class="ml-auto min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm" title="{{ stats.pending_violation_reports }} pending violation report{{ stats.pending_violation_reports|pluralize }}">
+                        {{ stats.pending_violation_reports }}
+                    </span>
+                    {% endif %}
+                </a>
+
+                <a href="{% url 'admin:profiles_agency_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fas fa-university w-5"></i> Agencies
+                </a>
+
+                <a href="{% url 'admin:bookings_appointment_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fas fa-calendar-alt w-5"></i> Appointments
+                </a>
+
+                <a href="{% url 'admin:payments_payment_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fas fa-credit-card w-5"></i> Transactions
+                </a>
+
+            <div class="px-3 pt-4 mb-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Platform</div>
+                
+                <a href="{% url 'admin:community_question_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fas fa-comments w-5"></i> Q&A Forum
+                </a>
+
+                <a href="{% url 'admin:content_article_changelist' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fas fa-newspaper w-5"></i> Blog
+                </a>
+            </nav>
+        </aside>
+
+        <!-- COLUMN 2: Main Center Content -->
+        <main class="flex-1 flex flex-col min-w-0 bg-gray-50/70">
+            <!-- Global Top Bar (Search + Actions) -->
+            <header class="h-24 px-10 flex items-center justify-between sticky top-0 z-40 transition-all">
+                <div class="flex flex-col">
+                  {% if title %}
+                  <h2 class="text-xl font-extrabold tracking-tight text-slate-900 leading-none mb-2 font-inter">{{ title }}</h2>
+                  {% endif %}
+                  <!-- Breadcrumbs -->
+                  <nav class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                      <a href="{% url 'admin:index' %}" class="hover:text-blue-600 transition-colors bg-white px-2 py-1 rounded shadow-sm">Home</a>
+                      {% block breadcrumbs %}
+                      {% endblock %}
+                  </nav>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <button id="panel-toggle" class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-blue-50/50 rounded-xl transition-all border border-transparent hover:border-blue-100" title="Toggle Activity Panel">
+                        <i class="fas fa-columns text-sm"></i>
+                    </button>
+                    <div class="h-8 w-px bg-slate-200/60 mx-1"></div>
+                    <a href="/" target="_blank" class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-white rounded-xl transition-all shadow-sm border border-gray-100" title="View Site">
+                        <i class="fas fa-external-link-alt text-xs"></i>
+                    </a>
+                    <div class="h-8 w-px bg-slate-200/60 mx-1"></div>
+                    <div class="flex items-center gap-3 bg-white/50 pl-4 pr-1 py-1 rounded-2xl border border-white shadow-sm">
+                        <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">{{ stats.today_date }}</span>
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-slate-400 overflow-hidden border-2 border-white shadow-sm group">
+                            {% if user.profile_image %}
+                                <img src="{{ user.profile_image.url }}" class="w-full h-full object-cover transition-transform group-hover:scale-110">
+                            {% else %}
+                                <i class="fas fa-user-circle text-2xl group-hover:scale-110 transition-transform"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-10 custom-scrollbar">
+                {% if messages %}
+                <ul class="messagelist">
+                    {% for message in messages %}
+                      <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message|capfirst }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        <!-- COLUMN 3: Right Profile/Activity Panel -->
+        <aside id="right-sidebar" class="w-80 bg-white border-l border-gray-200 flex flex-col z-30 transition-all duration-300 overflow-hidden whitespace-nowrap">
+            <div class="min-w-[320px] h-full flex flex-col">
+                <div class="p-6 flex items-center gap-4 border-b border-gray-50">
+                    <div class="w-12 h-12 rounded-xl bg-slate-900 flex items-center justify-center text-white text-lg font-black shadow-lg">
+                        {{ user.username|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 leading-tight">{{ user.first_name|default:user.username }}</h3>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Super Administrator</p>
+                    </div>
+                </div>
+
+                <!-- Quick Glance System Tiles -->
+                <div class="grid grid-cols-2 gap-3 p-6 border-b border-gray-100">
+                    <div class="bg-blue-50/50 p-3 rounded-2xl border border-blue-100/50">
+                        <p class="text-[9px] font-bold text-blue-600 uppercase tracking-widest mb-1">Uptime</p>
+                        <p class="text-xs font-extrabold text-slate-700">99.9%</p>
+                    </div>
+                    <div class="bg-emerald-50/50 p-3 rounded-2xl border border-emerald-100/50">
+                        <p class="text-[9px] font-bold text-emerald-600 uppercase tracking-widest mb-1">DB State</p>
+                        <p class="text-xs font-extrabold text-slate-700">Healthy</p>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 custom-scrollbar">
+                {% get_admin_app_list as global_app_list %}
+                {% if global_app_list %}
+                <div class="mb-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">System Registry</h4>
+                        <i class="fas fa-database text-[10px] text-slate-200"></i>
+                    </div>
+                    <div class="space-y-1">
+                        {% for app in global_app_list %}
+                            {% for model in app.models %}
+                            <a href="{{ model.admin_url }}" class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition-all group">
+                                <span class="text-xs font-bold text-slate-600 group-hover:text-blue-600 transition-colors">{{ model.name }}</span>
+                                <i class="fas fa-chevron-right text-[8px] text-slate-200 group-hover:translate-x-1 transition-transform"></i>
+                            </a>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="flex items-center justify-between mb-6">
+                    <h4 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Live Activity</h4>
+                    <span class="px-2 py-0.5 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-full animate-pulse">LIVE</span>
+                </div>
+
+                    <div class="space-y-6">
+                        {% for entry in stats.recent_actions %}
+                        <div class="flex gap-4 relative {% if not forloop.last %}after:content-[''] after:absolute after:left-5 after:top-12 after:bottom-[-20px] after:w-px after:bg-gray-100{% endif %}">
+                            <div class="w-10 h-10 rounded-xl {% if entry.is_addition %}bg-emerald-50 text-emerald-600 border-emerald-100{% elif entry.is_deletion %}bg-red-50 text-red-600 border-red-100{% else %}bg-blue-50 text-blue-600 border-blue-100{% endif %} border flex items-center justify-center shrink-0 z-10 transition-transform hover:scale-110">
+                                {% if entry.is_addition %}<i class="fas fa-plus text-[10px]"></i>
+                                {% elif entry.is_deletion %}<i class="fas fa-trash-alt text-[10px]"></i>
+                                {% else %}<i class="fas fa-pen text-[10px]"></i>{% endif %}
+                            </div>
+                            <div class="overflow-hidden">
+                                <p class="text-xs font-extrabold text-slate-800 truncate max-w-[160px]">{{ entry.object_repr }}</p>
+                                <p class="text-[9px] text-slate-500 mt-0.5 uppercase tracking-tighter font-semibold">
+                                    {{ entry.content_type.name|capfirst }} • {% if entry.is_addition %}Added{% elif entry.is_deletion %}Deleted{% else %}Edited{% endif %}
+                                </p>
+                            </div>
+                            <div class="ml-auto text-[9px] font-bold text-slate-300">{{ entry.action_time|date:"H:i" }}</div>
+                        </div>
+                        {% empty %}
+                            <div class="text-center py-10">
+                                <i class="fas fa-history text-slate-200 text-3xl mb-3"></i>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">No recent logs</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Admin Log -->
+                    <div class="mt-12 p-5 rounded-[2rem] bg-slate-900 text-white shadow-xl shadow-slate-950/20 relative overflow-hidden group">
+                        <div class="relative z-10">
+                            <p class="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-3">System Health</p>
+                            <div class="flex gap-3 mb-2">
+                                <div class="w-2 h-2 rounded-full bg-blue-600 animate-ping mt-1"></div>
+                                <p class="text-[11px] text-slate-200 leading-relaxed font-medium">Core Engine v6.0 Active.</p>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-4">
+                                <div class="bg-blue-600 h-full w-[85%] group-hover:w-full transition-all duration-1000"></div>
+                            </div>
+                            <p class="text-[9px] text-slate-500 mt-2 font-bold uppercase tracking-widest">Load: 12%</p>
+                        </div>
+                        <div class="absolute -right-8 -top-8 w-24 h-24 bg-blue-600/10 rounded-full blur-2xl transition-all group-hover:scale-150"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Sidebar Control Logic -->
+    <script nonce="{{ request.csp_nonce }}">
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleBtn = document.getElementById('panel-toggle');
+            const rightSidebar = document.getElementById('right-sidebar');
+            
+            function setPanelState(isCollapsed) {
+                if (isCollapsed) {
+                    rightSidebar.style.width = '0px';
+                    rightSidebar.style.opacity = '0';
+                    rightSidebar.classList.add('border-none');
+                    localStorage.setItem('adminRightSidebar', 'collapsed');
+                } else {
+                    rightSidebar.style.width = '320px'; // Equivalent to w-80
+                    rightSidebar.style.opacity = '1';
+                    rightSidebar.classList.remove('border-none');
+                    localStorage.setItem('adminRightSidebar', 'expanded');
+                }
+            }
+
+            // Initial check
+            if (localStorage.getItem('adminRightSidebar') === 'collapsed') {
+                setPanelState(true);
+            }
+
+            toggleBtn.addEventListener('click', function() {
+                const isCurrentlyCollapsed = rightSidebar.style.width === '0px';
+                setPanelState(!isCurrentlyCollapsed);
+            });
+        });
+    </script>
+</body>
+</html>

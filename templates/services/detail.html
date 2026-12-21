@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+{% load static media_filters %}
+{% load cache %}
+
+{% block title %}{{ service.name }} Services | Ujuzi.Space{% endblock %}
+{% block meta_description %}{{ service.description }}{% endblock %}
+
+{% block content %}
+<main class="min-h-screen bg-white text-slate-950">
+  <div class="mx-auto max-w-[1600px] px-5 py-7 sm:px-8 lg:px-12">
+    <nav class="mb-8 flex items-center gap-3 text-[13px] font-semibold text-slate-500" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}" class="hover:text-[#f97316]">Home</a>
+      <span class="text-slate-300">></span>
+      <a href="{% url 'services' %}" class="hover:text-[#f97316]">Services</a>
+      <span class="text-slate-300">></span>
+      <span class="text-[#f97316]">{{ service.name }}</span>
+    </nav>
+
+    <div class="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)_320px] xl:grid-cols-[280px_minmax(0,1fr)_350px]">
+      {% cache 300 service_detail_left service.slug %}
+      <aside class="space-y-6">
+        <section class="rounded-[8px] border border-slate-200 bg-white p-4 shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
+          <h2 class="mb-5 px-1 text-[15px] font-black text-slate-950">Services</h2>
+          <nav class="space-y-1.5">
+            <a href="{% url 'services' %}" class="flex items-center justify-between rounded-[7px] px-3 py-2.5 text-[13px] font-bold text-slate-600 transition hover:bg-slate-50 hover:text-slate-950">
+              <span class="flex items-center gap-3">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"></path></svg>
+                All Services
+              </span>
+              <span class="text-[12px] font-black text-slate-400">{{ all_services|length }}</span>
+            </a>
+
+            {% for svc in all_services %}
+            <a href="{% url 'service_detail' svc.slug %}" class="flex items-center justify-between rounded-[7px] px-3 py-2.5 text-[13px] font-bold transition {% if svc.slug == service.slug %}bg-orange-50 text-[#f97316]{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-950{% endif %}">
+              <span class="flex min-w-0 items-center gap-3">
+                <svg class="h-4 w-4 shrink-0 {% if svc.slug == service.slug %}text-[#f97316]{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="{{ svc.icon_svg_path|default:'M9 12h6m-6 4h6M7 3h7l5 5v13H7zM14 3v5h5' }}"></path>
+                </svg>
+                <span class="truncate">{{ svc.name }}</span>
+              </span>
+              <span class="ml-2 text-[12px] font-black {% if svc.slug == service.slug %}text-[#f97316]{% else %}text-slate-400{% endif %}">{{ svc.creator_count }}</span>
+            </a>
+            {% endfor %}
+          </nav>
+        </section>
+
+        <section class="rounded-[8px] border border-slate-200 bg-white p-5 shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
+          <strong class="block text-[14px] font-black text-slate-950">Need help choosing?</strong>
+          <p class="mt-2 text-[13px] font-medium leading-6 text-slate-600">Chat with our AI assistant and we'll match you with the right creator or specialist.</p>
+          <a href="{% url 'ai_chat' %}" class="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] border border-slate-200 bg-white px-4 text-[13px] font-black text-[#f97316] transition hover:border-orange-200 hover:bg-orange-50">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a10 10 0 0 1-4.26-.95L3 20l1.4-3.72A7.3 7.3 0 0 1 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8Z"></path></svg>
+            Chat with us
+          </a>
+        </section>
+      </aside>
+      {% endcache %}
+
+      <section class="min-w-0">
+        <header class="mb-8 pt-1">
+          <h1 class="text-[34px] font-black leading-tight tracking-[0] text-slate-950 md:text-[40px]">{{ service.name }}</h1>
+          <p class="mt-3 max-w-[720px] text-[15px] font-medium leading-7 text-slate-600">{{ service.description|default:"Connect with experienced digital creators and specialists who deliver this service." }}</p>
+          <div class="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3 text-[11px] font-black uppercase tracking-[0] text-slate-500">
+            <span class="flex items-center gap-2"><svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>Verified Creators</span>
+            <span class="flex items-center gap-2"><svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>Transparent Pricing</span>
+            <span class="flex items-center gap-2"><svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>Secure &amp; Confidential</span>
+          </div>
+        </header>
+
+        <form method="GET" class="mb-7 grid gap-3 rounded-[8px] border border-slate-200 bg-slate-50/70 p-4 shadow-[0_12px_36px_rgba(15,23,42,0.04)] sm:grid-cols-2 xl:grid-cols-[minmax(180px,1fr)_150px_150px_140px]">
+          <input type="hidden" name="sort" value="{{ sort_query }}">
+          <label class="relative block">
+            <span class="sr-only">Search creators</span>
+            <svg class="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"></path></svg>
+            <input type="text" name="search" value="{{ search_query }}" placeholder="Search creators or specialists..." class="h-11 w-full rounded-[7px] border border-slate-200 bg-white pl-11 pr-4 text-[13px] font-semibold text-slate-700 placeholder:text-slate-400 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+          </label>
+
+          <select name="city" class="h-11 rounded-[7px] border border-slate-200 bg-white px-4 text-[13px] font-bold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+            <option value="">Location</option>
+            {% for val, lbl in counties %}
+            <option value="{{ val }}" {% if city_query == val %}selected{% endif %}>{{ lbl }}</option>
+            {% endfor %}
+          </select>
+
+          <select name="experience" class="h-11 rounded-[7px] border border-slate-200 bg-white px-4 text-[13px] font-bold text-slate-700 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+            <option value="">Experience</option>
+            <option value="1" {% if experience_query == "1" %}selected{% endif %}>1 - 3 years</option>
+            <option value="3" {% if experience_query == "3" %}selected{% endif %}>3 - 5 years</option>
+            <option value="5" {% if experience_query == "5" %}selected{% endif %}>5 - 8 years</option>
+            <option value="8" {% if experience_query == "8" %}selected{% endif %}>8+ years</option>
+          </select>
+
+          <button type="submit" class="inline-flex h-11 items-center justify-center gap-2 rounded-[7px] bg-[#f97316] px-5 text-[13px] font-black text-white transition hover:bg-[#d94712]">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18l-7 8v6l-4 2v-8z"></path></svg>
+            Filter
+          </button>
+        </form>
+
+        <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <span class="text-[14px] font-bold text-slate-700">{{ result_count }} Professionals found</span>
+          <form method="GET" class="flex items-center gap-2 text-[13px] font-bold text-slate-500">
+            <input type="hidden" name="search" value="{{ search_query }}">
+            <input type="hidden" name="city" value="{{ city_query }}">
+            <input type="hidden" name="experience" value="{{ experience_query }}">
+            <label for="service-sort">Sort by:</label>
+            <select id="service-sort" name="sort" onchange="this.form.submit()" class="h-9 rounded-[7px] border border-slate-200 bg-white px-3 text-[13px] font-black text-slate-800 focus:border-[#f97316] focus:ring-1 focus:ring-[#f97316]">
+              <option value="recommended" {% if sort_query == "recommended" %}selected{% endif %}>Recommended</option>
+              <option value="price_low" {% if sort_query == "price_low" %}selected{% endif %}>Price: Low to High</option>
+              <option value="fastest" {% if sort_query == "fastest" %}selected{% endif %}>Fastest Delivery</option>
+              <option value="rating" {% if sort_query == "rating" %}selected{% endif %}>Highest Rated</option>
+              <option value="experience" {% if sort_query == "experience" %}selected{% endif %}>Most Experienced</option>
+            </select>
+          </form>
+        </div>
+
+        <div class="space-y-4">
+          {% for card in creator_cards %}
+          <article class="grid rounded-[8px] border border-slate-200 bg-white shadow-[0_14px_38px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_18px_48px_rgba(15,23,42,0.10)] md:grid-cols-[minmax(0,1fr)_180px]">
+            <div class="flex min-w-0 gap-5 p-5">
+              <div class="relative h-16 w-16 shrink-0 overflow-visible rounded-full bg-orange-50">
+                <img src="{{ card.profile.user|profile_image_or_default }}" alt="{{ card.profile.user.get_full_name }}" class="h-16 w-16 rounded-full object-cover">
+                <span class="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-emerald-500 text-white">
+                  <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"></path></svg>
+                </span>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-[16px] font-black leading-6 text-slate-950">{{ card.profile.user.get_full_name|default:card.profile.user.username }}</h2>
+                  <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-700">Verified</span>
+                  {% if card.is_promoted %}
+                  <span class="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-black tracking-wide text-amber-600 border border-amber-500/20 shadow-sm">
+                    <svg class="h-3 w-3 text-amber-500 fill-amber-500" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg>
+                    PROMOTED
+                  </span>
+                  {% elif card.is_featured %}
+                  <span class="rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-black text-[#f97316]">Featured</span>
+                  {% endif %}
+                </div>
+                <p class="mt-0.5 text-[13px] font-bold text-slate-600">{{ card.role_label }}</p>
+
+                <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                  <div class="flex items-center" style="color: #f59e0b;" title="{{ card.rating }} out of 5 stars">
+                    {% for s in card.stars %}
+                      {% if s == 'full' %}
+                      <svg class="h-4 w-4" style="fill: #f59e0b; color: #f59e0b;" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                      {% elif s == 'half' %}
+                      <svg class="h-4 w-4" viewBox="0 0 20 20">
+                        <defs>
+                          <linearGradient id="halfStarGrad-{{ forloop.counter }}-{{ card.profile.pk }}">
+                            <stop offset="50%" stop-color="#f59e0b" />
+                            <stop offset="50%" stop-color="#e2e8f0" />
+                          </linearGradient>
+                        </defs>
+                        <path fill="url(#halfStarGrad-{{ forloop.counter }}-{{ card.profile.pk }})" d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                      </svg>
+                      {% else %}
+                      <svg class="h-4 w-4" style="fill: #e2e8f0; color: #e2e8f0;" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                  <span class="text-[13px] font-black text-slate-800">{{ card.rating }}</span>
+                  <a href="{% url 'creator_detail' card.profile.pk %}#reviews" class="text-[12px] font-bold text-slate-400 hover:text-[#f97316] hover:underline transition">({{ card.review_count }} review{{ card.review_count|pluralize }})</a>
+                </div>
+
+                <p class="mt-1 text-[12px] font-semibold text-slate-500">{{ card.profile.years_of_experience }}+ years experience <span class="px-1 text-slate-300">.</span> {{ card.profile.get_city_display }}</p>
+                <p class="mt-3 line-clamp-2 text-[13px] font-medium leading-6 text-slate-600">{{ card.description }}</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  {% if card.service_tags %}
+                    {% for tag in card.service_tags %}
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">{{ tag }}</span>
+                    {% endfor %}
+                  {% else %}
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">{{ card.profile.get_skill_category_display }}</span>
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">{{ service.name }}</span>
+                  {% endif %}
+                  {% if card.is_fallback %}
+                  <span class="rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold text-[#f97316]">Available Match</span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <button type="button" 
+                      onclick="toggleCreatorLike({{ card.profile.pk }}, this)" 
+                      class="inline-flex h-9 items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-black transition shadow-sm border {% if card.is_liked %}bg-rose-50 border-rose-200 text-rose-600{% else %}bg-slate-50 border-slate-200 text-slate-600 hover:border-rose-300 hover:text-rose-600{% endif %}" 
+                      title="Like creator to boost search ranking">
+                <svg class="h-4 w-4 transition-transform duration-200 active:scale-125 {% if card.is_liked %}fill-rose-500 text-rose-500{% else %}fill-none stroke-currentColor stroke-2{% endif %}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.35-1.9-4.25-4.25-4.25-1.42 0-2.68.7-3.45 1.77A4.24 4.24 0 0 0 9.85 4C7.5 4 5.6 5.9 5.6 8.25c0 6.1 7.7 10.75 7.7 10.75S21 14.35 21 8.25Z"></path></svg>
+                <span class="like-count-text">{{ card.likes_count }}</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col justify-center gap-3 border-t border-slate-100 p-5 md:border-l md:border-t-0">
+              <div>
+                <span class="block text-[11px] font-bold text-slate-500">From</span>
+                <strong class="mt-0.5 block text-[20px] font-black text-[#f97316]">{{ card.price_note }}</strong>
+                <span class="text-[12px] font-medium text-slate-500">{{ card.price_caption }}</span>
+              </div>
+              {% if card.delivery_time %}
+              <div class="rounded-[7px] bg-slate-50 px-3 py-2">
+                <span class="block text-[11px] font-bold text-slate-500">Delivery</span>
+                <strong class="mt-0.5 block text-[13px] font-black text-slate-800">{{ card.delivery_time }}</strong>
+              </div>
+              {% endif %}
+              <a href="{% url 'book_creator' card.profile.pk %}?service={{ service.slug }}" class="inline-flex h-10 items-center justify-center rounded-[6px] bg-[#f97316] px-5 text-[13px] font-black text-white shadow-sm transition hover:bg-[#d94712]">Hire Now</a>
+              <div class="grid grid-cols-2 gap-2">
+                <a href="{% url 'creator_detail' card.profile.pk %}" class="inline-flex h-10 items-center justify-center rounded-[6px] border border-slate-200 bg-white px-3 text-[12px] font-black text-slate-700 transition hover:bg-slate-50">Profile</a>
+                <a href="{% url 'conversation' card.profile.user.pk %}" class="inline-flex h-10 items-center justify-center gap-1.5 rounded-[6px] border border-slate-200 bg-white px-3 text-[12px] font-black text-slate-700 transition hover:bg-slate-50">
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a10 10 0 0 1-4.26-.95L3 20l1.4-3.72A7.3 7.3 0 0 1 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8Z"></path></svg>
+                  Chat
+                </a>
+              </div>
+            </div>
+          </article>
+          {% empty %}
+          <section class="rounded-[8px] border border-dashed border-slate-300 bg-white p-10 text-center">
+            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path></svg>
+            </span>
+            <h2 class="mt-4 text-[16px] font-black text-slate-950">No creators found</h2>
+            {% if search_query or city_query or experience_query %}
+            <p class="mx-auto mt-2 max-w-[520px] text-[13px] font-medium leading-6 text-slate-600">We couldn't find verified creators or specialists for this service with the selected filters.</p>
+            {% else %}
+            <p class="mx-auto mt-2 max-w-[520px] text-[13px] font-medium leading-6 text-slate-600">No creators or specialists have been onboarded to this service yet. Ujuzi.Space admins add verified professionals here after review.</p>
+            {% endif %}
+          </section>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% cache 300 service_detail_right service.slug %}
+      <aside class="space-y-6">
+        <section class="rounded-[8px] border border-slate-200 bg-white p-6 shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
+          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-orange-50 text-[#f97316]">
+            <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="{{ service.icon_svg_path|default:'M9 12h6m-6 4h6M7 3h7l5 5v13H7zM14 3v5h5' }}"></path></svg>
+          </span>
+          <h2 class="mt-6 text-[16px] font-black text-slate-950">About {{ service.name }}</h2>
+          <p class="mt-4 text-[13px] font-medium leading-7 text-slate-600">{{ service.about_text|default:service.description }}</p>
+          <ul class="mt-5 space-y-3 text-[13px] font-bold text-slate-600">
+            {% if service.benefits %}
+            {% for benefit in service.benefits %}
+            <li class="flex items-center gap-3"><svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"></path></svg>{{ benefit.name|default:benefit }}</li>
+            {% endfor %}
+            {% else %}
+            <li class="flex items-center gap-3"><svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"></path></svg>Tailored to your needs</li>
+            <li class="flex items-center gap-3"><svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"></path></svg>Production-ready deliverables</li>
+            <li class="flex items-center gap-3"><svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"></path></svg>Clear &amp; actionable</li>
+            <li class="flex items-center gap-3"><svg class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7"></path></svg>Confidential &amp; secure</li>
+            {% endif %}
+          </ul>
+        </section>
+
+        {% if service.common_types %}
+        <section class="rounded-[8px] border border-slate-200 bg-white p-6 shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
+          <h2 class="text-[16px] font-black text-slate-950">Common {{ service.name }} Types</h2>
+          <div class="mt-5 space-y-1">
+            {% for item in service.common_types %}
+            <a href="{% url 'service_detail' service.slug %}" class="flex items-center justify-between rounded-[7px] px-1 py-2 text-[13px] font-bold text-slate-600 transition hover:text-[#f97316]">
+              <span class="flex items-center gap-3">
+                <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M5 12h14M5 17h9"></path></svg>
+                {{ item.name|default:item }}
+              </span>
+              <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"></path></svg>
+            </a>
+            {% endfor %}
+          </div>
+          <a href="{% url 'services' %}" class="mt-5 inline-flex items-center gap-2 text-[13px] font-black text-[#f97316]">
+            View all services
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"></path></svg>
+          </a>
+        </section>
+        {% endif %}
+
+        <section class="rounded-[8px] border border-slate-200 bg-white p-6 shadow-[0_12px_36px_rgba(15,23,42,0.06)]">
+          <h2 class="text-[16px] font-black text-slate-950">Still not sure?</h2>
+          <p class="mt-3 text-[13px] font-medium leading-6 text-slate-600">Tell us what you need and we'll help you find the right creator or specialist.</p>
+          <a href="{% url 'ai_chat' %}" class="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-[6px] bg-[#f97316] px-5 text-[13px] font-black text-white transition hover:bg-[#d94712]">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"></path></svg>
+            Get Matched
+          </a>
+        </section>
+      </aside>
+      {% endcache %}
+    </div>
+  </div>
+</main>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function toggleCreatorLike(profileId, btnElement) {
+    fetch(`/creators/${profileId}/toggle-save/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => {
+        if (response.status === 401) {
+            window.location.href = '/accounts/login/?next=' + window.location.pathname;
+            return null;
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (!data) return;
+        const countSpan = btnElement.querySelector('.like-count-text');
+        const svg = btnElement.querySelector('svg');
+        
+        if (data.likes_count !== undefined && countSpan) {
+            countSpan.textContent = data.likes_count;
+        }
+        
+        if (data.liked || data.saved) {
+            btnElement.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-600');
+            btnElement.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-600');
+            svg.classList.remove('fill-none');
+            svg.classList.add('fill-rose-500', 'text-rose-500');
+        } else {
+            btnElement.classList.remove('bg-rose-50', 'border-rose-200', 'text-rose-600');
+            btnElement.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-600');
+            svg.classList.remove('fill-rose-500', 'text-rose-500');
+            svg.classList.add('fill-none');
+        }
+    })
+    .catch(err => console.error('Error toggling like:', err));
+}
+</script>
+{% endblock %}

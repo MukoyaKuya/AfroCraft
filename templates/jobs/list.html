@@ -1,0 +1,850 @@
+{% extends 'base.html' %}
+{% load static %}
+{% csrf_token %}
+
+{% block title %}{% if user.role == 'CLIENT' %}Client Projects{% else %}Find Projects{% endif %} | Ujuzi.Space{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    .jobs-hidden-scrollbar {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        overscroll-behavior: contain;
+    }
+
+    .jobs-hidden-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .jobs-shell {
+        background:
+            radial-gradient(circle at 18% 12%, rgba(10, 102, 194, 0.08), transparent 30%),
+            radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.08), transparent 26%),
+            #f8fafc;
+    }
+
+    .job-select-field {
+        appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, #64748b 50%), linear-gradient(135deg, #64748b 50%, transparent 50%);
+        background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+        background-size: 5px 5px, 5px 5px;
+        background-repeat: no-repeat;
+    }
+
+    .mobile-filter-overlay {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .mobile-filter-overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .mobile-filter-drawer {
+        transform: translateY(100%);
+        transition: transform 0.25s ease;
+    }
+
+    .mobile-filter-overlay.open .mobile-filter-drawer {
+        transform: translateY(0);
+    }
+
+    .job-icon-tile {
+        box-shadow: inset 0 0 0 1px rgba(10, 102, 194, 0.08);
+    }
+
+    .job-card:hover .job-icon-tile svg {
+        transform: translateY(-1px) scale(1.04);
+    }
+
+    .job-icon-tile svg,
+    .job-badge-icon {
+        transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    @media (min-width: 1024px) {
+        body.jobs-page-compact {
+            overflow: hidden;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jobs-shell min-h-[calc(100vh-64px)]">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-5 lg:h-[calc(100vh-64px)] lg:h-[calc(100dvh-64px)] lg:overflow-hidden lg:flex lg:flex-col">
+        <div class="lg:hidden mb-3">{% include 'components/breadcrumbs.html' with items=breadcrumbs %}</div>
+
+        <header class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-4 flex-shrink-0">
+            <div>
+                <h1 class="text-2xl lg:text-[28px] font-extrabold tracking-tight text-slate-950">
+                    {% if user.role == 'CLIENT' and client_scope == 'mine' %}My Projects{% elif user.role == 'CLIENT' %}Client Projects{% else %}Find Projects{% endif %}
+                </h1>
+                <p class="mt-1 text-sm text-slate-600">
+                    {% if user.role == 'CLIENT' and client_scope == 'mine' %}
+                    Manage your project posts and review offers from creators
+                    {% elif user.role == 'CLIENT' %}
+                    Browse projects posted by Ujuzi.Space clients
+                    {% else %}
+                    Browse projects posted by Ujuzi.Space clients
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button id="mobileFilterBtn" class="lg:hidden inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 shadow-sm">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                    </svg>
+                    Filters
+                    {% if search_query or selected_job_type or selected_skill_category or selected_county or min_price or max_price %}
+                    <span class="h-2 w-2 rounded-full bg-[#0A66C2]"></span>
+                    {% endif %}
+                </button>
+
+                {% if user.role == 'CLIENT' %}
+                <a href="{% url 'post_job' %}" class="inline-flex items-center gap-2 rounded-lg bg-[#0A66C2] px-5 py-2.5 text-sm font-extrabold text-white shadow-md shadow-blue-600/15 transition hover:bg-[#084f9a]">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11v6m3-3H9m8 7H7a2 2 0 01-2-2V5.8A2.8 2.8 0 017.8 3H13l6 6v10a2 2 0 01-2 2z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 3v5a1 1 0 001 1h5"></path>
+                    </svg>
+                    Post a Job
+                </a>
+                {% else %}
+                <a href="{% url 'my_proposals' %}" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-extrabold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    My Jobs
+                </a>
+                {% endif %}
+            </div>
+        </header>
+
+        {% if user.role == 'CLIENT' %}
+        <section class="grid grid-cols-1 gap-3 sm:grid-cols-3 mb-3 flex-shrink-0">
+            <div class="rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white px-4 py-3 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-11 w-11 place-items-center rounded-full bg-blue-100 text-[#0A66C2]">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10a4 4 0 118 0v1h1.5A2.5 2.5 0 0120 13.5V18a3 3 0 01-3 3H7a3 3 0 01-3-3v-4.5A2.5 2.5 0 016.5 11H8v-1z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 11v-1a2 2 0 114 0v1m-5 5h6"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wide text-[#0A66C2]">Community Open</p>
+                        <p class="text-2xl font-black leading-none text-slate-950">{{ community_open_jobs }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="rounded-lg border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white px-4 py-3 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-11 w-11 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.5l2 2 4-5"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7.5A2.5 2.5 0 016.5 5h11A2.5 2.5 0 0120 7.5v9A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5v-9zM9 5V4a2 2 0 012-2h2a2 2 0 012 2v1"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wide text-emerald-800">My Open Jobs</p>
+                        <p class="text-2xl font-black leading-none text-slate-950">{{ client_open_jobs }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-11 w-11 place-items-center rounded-full bg-slate-100 text-slate-600">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 6h8M8 10h8M8 14h5"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6.5 3h7.8a2 2 0 011.4.6l2.7 2.7a2 2 0 01.6 1.4V19a2 2 0 01-2 2H6.5a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wide text-slate-600">My Total Posts</p>
+                        <p class="text-2xl font-black leading-none text-slate-950">{{ client_total_jobs }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <nav class="mb-3 flex items-center gap-6 border-b border-slate-200 flex-shrink-0">
+            <a href="{% url 'jobs_list' %}" class="-mb-px border-b-2 px-3 py-2.5 text-sm font-extrabold transition {% if client_scope == 'all' %}border-[#0A66C2] text-[#0A66C2]{% else %}border-transparent text-slate-700 hover:text-[#0A66C2]{% endif %}">
+                All Open Jobs
+            </a>
+            <a href="{% url 'jobs_list' %}?scope=mine" class="-mb-px border-b-2 px-3 py-2.5 text-sm font-extrabold transition {% if client_scope == 'mine' %}border-[#0A66C2] text-[#0A66C2]{% else %}border-transparent text-slate-700 hover:text-[#0A66C2]{% endif %}">
+                My Posted Jobs
+            </a>
+        </nav>
+        {% endif %}
+
+        <div id="mobileFilterOverlay" class="mobile-filter-overlay fixed inset-0 z-50 bg-slate-950/50 lg:hidden">
+            <div class="mobile-filter-drawer absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-2xl bg-white">
+                <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-4">
+                    <h3 class="text-lg font-extrabold text-slate-950">Filters</h3>
+                    <button id="closeFilterBtn" class="rounded-full p-2 transition hover:bg-slate-100" type="button">
+                        <svg class="h-5 w-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <form method="GET" class="p-5 space-y-4">
+                    {% include 'jobs/partials/filter_fields.html' with field_padding='py-3' %}
+                </form>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-[300px_minmax(0,1fr)] lg:flex-1 lg:min-h-0">
+            <aside class="hidden lg:block lg:min-h-0">
+                <div class="jobs-hidden-scrollbar h-full overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                    <div class="mb-3 flex items-center justify-between">
+                        <h2 class="text-lg font-extrabold text-slate-950">Filters</h2>
+                        {% if search_query or selected_job_type or selected_skill_category or selected_county or min_price or max_price %}
+                        <a href="{% url 'jobs_list' %}{% if user.role == 'CLIENT' and client_scope == 'mine' %}?scope=mine{% endif %}" class="inline-flex items-center gap-1 text-sm font-bold text-[#0A66C2] hover:text-[#084f9a]">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M20 9A8 8 0 006.34 3.34M4 15a8 8 0 0013.66 5.66"></path>
+                            </svg>
+                            Reset
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <form method="GET" class="space-y-3">
+                        {% include 'jobs/partials/filter_fields.html' with field_padding='py-2.5' compact='true' %}
+                    </form>
+                </div>
+            </aside>
+
+            <main id="jobs-scroll-container" class="jobs-hidden-scrollbar space-y-3 lg:h-full lg:min-h-0 lg:overflow-y-auto scroll-smooth">
+                <div class="sticky top-0 z-10 rounded-lg border border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span class="text-sm font-semibold text-slate-700">
+                            {{ jobs.paginator.count }} {% if user.role == 'CLIENT' and client_scope == 'mine' %}posted job{{ jobs.paginator.count|pluralize }}{% else %}open job{{ jobs.paginator.count|pluralize }}{% endif %}
+                        </span>
+                        <form method="GET" class="flex items-center gap-3">
+                            {% if user.role == 'CLIENT' %}<input type="hidden" name="scope" value="{{ client_scope }}">{% endif %}
+                            <input type="hidden" name="search" value="{{ search_query }}">
+                            <input type="hidden" name="job_type" value="{{ selected_job_type|default:'' }}">
+                            <input type="hidden" name="skill_category" value="{{ selected_skill_category|default:'' }}">
+                            <input type="hidden" name="county" value="{{ selected_county|default:'' }}">
+                            <input type="hidden" name="min_price" value="{{ min_price|default:'' }}">
+                            <input type="hidden" name="max_price" value="{{ max_price|default:'' }}">
+
+                            <label class="hidden text-sm font-semibold text-slate-600 sm:block">Sort by:</label>
+                            <select name="sort" onchange="this.form.submit()" class="job-select-field min-w-[140px] rounded-lg border border-slate-200 bg-white px-3 py-2 pr-9 text-sm font-medium text-slate-800 shadow-sm focus:border-[#0A66C2] focus:ring-2 focus:ring-blue-100">
+                                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest</option>
+                                <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest</option>
+                                <option value="budget_high" {% if sort_by == 'budget_high' %}selected{% endif %}>Highest Budget</option>
+                                <option value="budget_low" {% if sort_by == 'budget_low' %}selected{% endif %}>Lowest Budget</option>
+                            </select>
+                        </form>
+                    </div>
+                </div>
+
+                {% if jobs %}
+                    {% for job in jobs %}
+                    <article class="job-card rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" data-job-id="{{ job.id }}">
+                        <div class="flex flex-col gap-3 lg:flex-row lg:items-start">
+                            <div class="flex gap-3 min-w-0 flex-1">
+                                <div class="job-icon-tile hidden h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-50 to-sky-100/70 text-[#0A66C2] sm:grid">
+                                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M8 7V5.75A2.75 2.75 0 0110.75 3h2.5A2.75 2.75 0 0116 5.75V7"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4.75 7h14.5A2.75 2.75 0 0122 9.75v6.5A2.75 2.75 0 0119.25 19H4.75A2.75 2.75 0 012 16.25v-6.5A2.75 2.75 0 014.75 7z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M9 12h6m-6 3h4"></path>
+                                    </svg>
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+                                    <div class="mb-1.5 flex flex-wrap items-center gap-2">
+                                        <a href="{% url 'job_detail' job.id %}" class="text-lg font-extrabold leading-snug text-slate-950 hover:text-[#0A66C2]">
+                                            {{ job.title }}
+                                        </a>
+                                        {% if job.urgency %}
+                                        <span class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-extrabold text-red-700">
+                                            <svg class="job-badge-icon h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 22a7 7 0 007-7c0-2.9-1.72-5.34-3.38-7.07-.74 1.75-1.95 3.03-3.62 3.82.35-2.42-.37-5.04-2.33-7.75C7.26 5.62 5 8.6 5 15a7 7 0 007 7z"></path>
+                                            </svg>
+                                            Urgent
+                                        </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-medium text-slate-500">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V5.75A2.75 2.75 0 0110.75 3h2.5A2.75 2.75 0 0116 5.75V7M4.75 7h14.5A2.75 2.75 0 0122 9.75v6.5A2.75 2.75 0 0119.25 19H4.75A2.75 2.75 0 012 16.25v-6.5A2.75 2.75 0 014.75 7z"></path>
+                                            </svg>
+                                            {{ job.get_job_type_display }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            </svg>
+                                            {{ job.get_county_display }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                            {{ job.created_at|timesince }} ago
+                                        </span>
+                                    </div>
+
+                                    <p class="mb-2 text-sm leading-6 text-slate-700">{{ job.description|truncatewords:18 }}</p>
+
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-[#0A66C2]">{{ job.get_skill_category_display }}</span>
+                                        <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{{ job.budget_display }}</span>
+                                        {% if job.deadline %}
+                                        <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700">Due {{ job.deadline|date:"M d" }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-row items-center justify-between gap-2 lg:min-w-[170px] lg:flex-col lg:items-end">
+                                {% if user.role == 'CLIENT' and job.client_id == user.id %}
+                                <span class="rounded-full px-3 py-1 text-xs font-extrabold {% if job.status == 'OPEN' %}bg-emerald-100 text-emerald-700{% elif job.status == 'IN_PROGRESS' %}bg-blue-100 text-[#0A66C2]{% elif job.status == 'COMPLETED' %}bg-slate-100 text-slate-700{% elif job.status == 'EXPIRED' %}bg-amber-100 text-amber-800{% else %}bg-red-100 text-red-700{% endif %}">
+                                    {{ job.get_status_display }}
+                                </span>
+                                <span class="text-sm font-semibold text-slate-500">{{ job.proposal_count }} proposal{{ job.proposal_count|pluralize }}</span>
+                                {% elif user.role == 'CLIENT' %}
+                                <span class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-[#0A66C2]">
+                                    <svg class="job-badge-icon h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11a3 3 0 100-6 3 3 0 000 6zM8 13a3 3 0 100-6 3 3 0 000 6zM3 20a5 5 0 0110 0M13 18.5A4.5 4.5 0 0121 20"></path>
+                                    </svg>
+                                    Community Job
+                                </span>
+                                <span class="hidden text-sm font-medium text-slate-500 lg:block">Posted by another client</span>
+                                {% else %}
+                                    {% if job.id in my_proposal_job_ids %}
+                                    <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-600">Proposal Sent</span>
+                                    {% else %}
+                                    <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-[#0A66C2]">Open Job</span>
+                                    {% endif %}
+                                {% endif %}
+                                <a href="{% url 'job_detail' job.id %}" class="inline-flex items-center gap-1 text-sm font-extrabold text-[#0A66C2] hover:text-[#084f9a]">
+                                    View Details
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-5-5l5 5-5 5"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+
+                        {% if user.role == 'CLIENT' and job.client_id == user.id %}
+                        <div class="mt-3 border-t border-slate-100 pt-3">
+                            <div class="flex flex-wrap gap-3">
+                                <a href="{% url 'job_detail' job.id %}" class="inline-flex min-w-[120px] items-center justify-center gap-2 rounded-lg border border-[#0A66C2] px-4 py-2 text-sm font-extrabold text-[#0A66C2] transition hover:bg-blue-50">
+                                    Manage Job
+                                </a>
+                            </div>
+                        </div>
+                        {% elif user.role != 'CLIENT' %}
+                        <div class="mt-3 border-t border-slate-100 pt-3">
+                            <div class="flex flex-wrap gap-3">
+                                <a href="{% url 'job_detail' job.id %}" class="inline-flex min-w-[118px] items-center justify-center gap-2 rounded-lg border border-emerald-500 px-4 py-2 text-sm font-extrabold text-emerald-700 transition hover:bg-emerald-50">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M12 21a9 9 0 100-18 9 9 0 000 18z"></path>
+                                    </svg>
+                                    {% if job.id in my_proposal_job_ids %}View Proposal{% else %}Take Job{% endif %}
+                                </a>
+                                <button type="button" class="reject-job-card inline-flex min-w-[118px] items-center justify-center gap-2 rounded-lg border border-red-300 px-4 py-2 text-sm font-extrabold text-red-600 transition hover:bg-red-50">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    Reject
+                                </button>
+                                <a href="{% url 'conversation' job.client.id %}" class="inline-flex min-w-[150px] items-center justify-center gap-2 rounded-lg border border-[#0A66C2] px-4 py-2 text-sm font-extrabold text-[#0A66C2] transition hover:bg-blue-50">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15a4 4 0 01-4 4H7l-4 4V7a4 4 0 014-4h10a4 4 0 014 4v8z"></path>
+                                    </svg>
+                                    Message Client
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </article>
+                    {% endfor %}
+
+                    <div id="jobs-infinite-loader" class="flex items-center gap-6 py-3 text-center text-sm font-medium text-slate-500"
+                         data-next-url="{% if jobs.has_next %}?page={{ jobs.next_page_number }}{% if user.role == 'CLIENT' %}&scope={{ client_scope }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_job_type %}&job_type={{ selected_job_type }}{% endif %}{% if selected_skill_category %}&skill_category={{ selected_skill_category }}{% endif %}{% if selected_county %}&county={{ selected_county }}{% endif %}{% if min_price %}&min_price={{ min_price }}{% endif %}{% if max_price %}&max_price={{ max_price }}{% endif %}&sort={{ sort_by }}{% endif %}">
+                        <span class="h-px flex-1 bg-slate-200"></span>
+                        <span>{% if jobs.has_next %}Scroll for more jobs{% else %}All jobs loaded{% endif %}</span>
+                        <span class="h-px flex-1 bg-slate-200"></span>
+                    </div>
+                {% else %}
+                    <div class="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+                        <svg class="mx-auto mb-4 h-16 w-16 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7h-4V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM10 7V5h4v2"></path>
+                        </svg>
+                        <h3 class="mb-2 text-xl font-extrabold text-slate-950">No jobs found</h3>
+                        <p class="mb-5 text-slate-500">
+                            {% if user.role == 'CLIENT' and client_scope == 'mine' %}
+                            You haven't posted any projects yet. Post your first project to find a creator with the skills you need.
+                            {% elif user.role == 'CLIENT' %}
+                            No open community jobs match your filters. Try adjusting your search criteria.
+                            {% else %}
+                            No jobs match your filters. Try adjusting your search criteria.
+                            {% endif %}
+                        </p>
+                        {% if user.role == 'CLIENT' and client_scope == 'mine' %}
+                        <a href="{% url 'post_job' %}" class="inline-flex items-center gap-2 rounded-xl bg-[#0A66C2] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#084f9a]">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            Post Your First Job
+                        </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+</div>
+
+<!-- Rejection Confirmation Modal -->
+<div id="rejectConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-xl bg-white shadow-xl">
+        <div class="border-b border-slate-200 px-6 py-4">
+            <h2 class="text-lg font-extrabold text-slate-950">Reject Job?</h2>
+        </div>
+        
+        <div class="px-6 py-4">
+            <p class="text-slate-600">Are you sure you want to reject this job? You won't see this job on your board anymore.</p>
+            <p class="mt-2 text-sm text-slate-500">This action cannot be undone.</p>
+        </div>
+        
+        <div class="border-t border-slate-200 bg-slate-50 px-6 py-4 flex items-center justify-end gap-3">
+            <button id="rejectCancelBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400">
+                Cancel
+            </button>
+            <button id="rejectConfirmBtn" type="button" class="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-400">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Reject Job
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script nonce="{{ request.csp_nonce }}">
+    document.body.classList.add('jobs-page-compact');
+
+    const mobileFilterBtn = document.getElementById('mobileFilterBtn');
+    const mobileFilterOverlay = document.getElementById('mobileFilterOverlay');
+    const closeFilterBtn = document.getElementById('closeFilterBtn');
+
+    if (mobileFilterBtn && mobileFilterOverlay) {
+        mobileFilterBtn.addEventListener('click', function() {
+            mobileFilterOverlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeFilterBtn?.addEventListener('click', function() {
+            mobileFilterOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+        });
+
+        mobileFilterOverlay.addEventListener('click', function(e) {
+            if (e.target === mobileFilterOverlay) {
+                mobileFilterOverlay.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        });
+    }
+
+    // Helper function to show error notification
+    function showErrorNotification(message) {
+        // Create notification container if it doesn't exist
+        let container = document.getElementById('notification-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'notification-container';
+            container.className = 'fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md';
+            document.body.appendChild(container);
+        }
+
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = 'bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg animate-in fade-in slide-in-from-top-4 duration-300';
+        notification.innerHTML = `
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-0.5">
+                    <svg class="h-5 w-5 text-red-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-red-800">${message}</p>
+                </div>
+                <button type="button" class="flex-shrink-0 text-red-400 hover:text-red-600 focus:outline-none" onclick="this.closest('[role=alert]').remove()">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        `;
+        notification.setAttribute('role', 'alert');
+
+        container.appendChild(notification);
+
+        // Auto-dismiss after 5 seconds
+        const timeout = setTimeout(() => {
+            notification.classList.add('animate-out', 'fade-out', 'slide-out-to-top-4', 'duration-300');
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+
+        // Clear timeout if user closes manually
+        notification.addEventListener('remove', () => clearTimeout(timeout));
+    }
+
+    // Helper function to show success notification
+    function showSuccessNotification(message) {
+        // Create notification container if it doesn't exist
+        let container = document.getElementById('notification-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'notification-container';
+            container.className = 'fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md';
+            document.body.appendChild(container);
+        }
+
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = 'bg-green-50 border border-green-200 rounded-lg p-4 shadow-lg animate-in fade-in slide-in-from-top-4 duration-300';
+        notification.innerHTML = `
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-0.5">
+                    <svg class="h-5 w-5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-green-800">${message}</p>
+                </div>
+                <button type="button" class="flex-shrink-0 text-green-400 hover:text-green-600 focus:outline-none" onclick="this.closest('[role=alert]').remove()">
+                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        `;
+        notification.setAttribute('role', 'alert');
+
+        container.appendChild(notification);
+
+        // Auto-dismiss after 5 seconds
+        const timeout = setTimeout(() => {
+            notification.classList.add('animate-out', 'fade-out', 'slide-out-to-top-4', 'duration-300');
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+
+        // Clear timeout if user closes manually
+        notification.addEventListener('remove', () => clearTimeout(timeout));
+    }
+
+    // Modal and rejection logic
+    const rejectConfirmModal = document.getElementById('rejectConfirmModal');
+    const rejectCancelBtn = document.getElementById('rejectCancelBtn');
+    const rejectConfirmBtn = document.getElementById('rejectConfirmBtn');
+    
+    let pendingJobId = null;
+    let pendingCard = null;
+    let pendingButton = null;
+
+    // Helper function to get CSRF token
+    function getCsrfToken() {
+        // Try to get from form input (created by {% csrf_token %})
+        let token = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+        if (token) return token;
+        
+        // Try to get from meta tag
+        token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (token) return token;
+        
+        // Try to get from cookie
+        token = (document.cookie.split(';').find(c => c.trim().startsWith('csrftoken=')) || '').split('=')[1];
+        if (token) return token;
+        
+        console.warn('CSRF token not found');
+        return '';
+    }
+
+    // Close modal function
+    function closeRejectModal() {
+        rejectConfirmModal.classList.add('hidden');
+        rejectCancelBtn.disabled = false;
+        rejectConfirmBtn.disabled = false;
+    }
+
+    // Open modal function
+    function openRejectModal(jobId, card, button) {
+        pendingJobId = jobId;
+        pendingCard = card;
+        pendingButton = button;
+        rejectConfirmModal.classList.remove('hidden');
+        rejectConfirmBtn.focus();
+    }
+
+    // Handle reject button click - show confirmation modal
+    document.addEventListener('click', function(event) {
+        const rejectButton = event.target.closest('.reject-job-card');
+        if (!rejectButton) return;
+
+        event.preventDefault();
+        const card = rejectButton.closest('.job-card');
+        if (!card) return;
+
+        const jobId = card.dataset.jobId;
+        if (!jobId) {
+            showErrorNotification('An error occurred: Job ID not found');
+            return;
+        }
+
+        openRejectModal(jobId, card, rejectButton);
+    });
+
+    // Handle cancel button
+    rejectCancelBtn.addEventListener('click', closeRejectModal);
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !rejectConfirmModal.classList.contains('hidden')) {
+            closeRejectModal();
+        }
+    });
+
+    // Close modal if clicking outside
+    rejectConfirmModal.addEventListener('click', function(e) {
+        if (e.target === rejectConfirmModal) {
+            closeRejectModal();
+        }
+    });
+
+    // Handle confirm button - make the actual rejection
+    rejectConfirmBtn.addEventListener('click', async function() {
+        if (!pendingJobId || !pendingCard || !pendingButton) {
+            closeRejectModal();
+            return;
+        }
+
+        const jobId = pendingJobId;
+        const card = pendingCard;
+        const button = pendingButton;
+
+        // Disable buttons and show loading state
+        rejectCancelBtn.disabled = true;
+        rejectConfirmBtn.disabled = true;
+        rejectConfirmBtn.textContent = 'Processing...';
+
+        try {
+            const response = await fetch(`/jobs/${jobId}/reject/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken(),
+                },
+            });
+
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error(`Expected JSON response, got ${contentType || 'unknown'}`);
+            }
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                // Success!
+                closeRejectModal();
+                showSuccessNotification('Job rejected successfully');
+                // Animate job card away
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(8px)';
+                setTimeout(() => card.remove(), 180);
+            } else if (response.status === 403) {
+                closeRejectModal();
+                showErrorNotification(data.error || 'You do not have permission to reject this job');
+            } else if (response.status === 404) {
+                closeRejectModal();
+                showErrorNotification('Job not found');
+            } else {
+                closeRejectModal();
+                showErrorNotification(data.error || 'Failed to reject job');
+            }
+        } catch (error) {
+            console.error('Error rejecting job:', error);
+            closeRejectModal();
+            showErrorNotification(error.message || 'An error occurred while rejecting the job');
+        }
+    });
+
+    const jobsScroller = document.getElementById('jobs-scroll-container');
+    const jobsLoader = document.getElementById('jobs-infinite-loader');
+    let jobsLoading = false;
+
+    async function loadMoreJobs() {
+        const nextUrl = jobsLoader?.dataset.nextUrl;
+        if (!nextUrl || jobsLoading) return;
+
+        jobsLoading = true;
+        jobsLoader.querySelector('span:nth-child(2)').textContent = 'Loading more jobs...';
+
+        try {
+            const response = await fetch(nextUrl, {
+                headers: {'X-Requested-With': 'XMLHttpRequest'},
+            });
+            if (!response.ok) throw new Error('Unable to load more jobs');
+
+            const documentPage = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const newCards = documentPage.querySelectorAll('.job-card');
+            const nextLoader = documentPage.getElementById('jobs-infinite-loader');
+
+            newCards.forEach((card) => jobsLoader.before(card));
+            jobsLoader.dataset.nextUrl = nextLoader?.dataset.nextUrl || '';
+            jobsLoader.querySelector('span:nth-child(2)').textContent = jobsLoader.dataset.nextUrl
+                ? 'Scroll for more jobs'
+                : 'All jobs loaded';
+        } catch (error) {
+            jobsLoader.querySelector('span:nth-child(2)').textContent = 'Could not load more jobs. Scroll to try again.';
+        } finally {
+            jobsLoading = false;
+        }
+    }
+
+    if (jobsLoader) {
+        const desktopJobsScroller = window.matchMedia('(min-width: 1024px)').matches ? jobsScroller : null;
+        const jobsObserver = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) loadMoreJobs();
+            },
+            {root: desktopJobsScroller, rootMargin: '240px 0px'}
+        );
+        jobsObserver.observe(jobsLoader);
+    }
+
+    // WebSocket connection for real-time job board updates
+    function connectJobBoardWebSocket() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${protocol}//${window.location.host}/ws/jobboard/`);
+
+        ws.onopen = function() {
+            console.log('✓ Connected to job board updates');
+            // Send initial ping to keep connection alive
+            setInterval(() => {
+                if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({type: 'ping'}));
+                }
+            }, 30000);
+        };
+
+        ws.onmessage = function(event) {
+            try {
+                const data = JSON.parse(event.data);
+                console.log('📨 WebSocket message received:', data);
+
+                // Handle job.posted event
+                if (data.type === 'job.posted') {
+                    handleNewJobPosted(data);
+                } else if (data.type === 'job.removed') {
+                    handleJobRemoved(data);
+                }
+            } catch (error) {
+                console.error('Error processing WebSocket message:', error);
+            }
+        };
+
+        ws.onerror = function(error) {
+            console.error('WebSocket error:', error);
+        };
+
+        ws.onclose = function() {
+            console.log('Disconnected from job board updates - will reconnect in 3s');
+            // Attempt to reconnect after 3 seconds
+            setTimeout(connectJobBoardWebSocket, 3000);
+        };
+    }
+
+    function handleNewJobPosted(jobData) {
+        // Only show notification if user is not a client (creators)
+        const userRole = '{{ user.role }}';
+        if (userRole === 'CLIENT') {
+            console.log('Client user - skipping job notification');
+            return;
+        }
+
+        console.log('🔔 New job posted - showing notification and refreshing list');
+        
+        // Show a toast notification that a new job was posted
+        try {
+            showSuccessNotification(`New job posted: "${jobData.title}"`);
+        } catch (error) {
+            console.error('Error showing notification:', error);
+        }
+
+        // Simple approach: reload the jobs list to show new jobs
+        // This is more reliable than trying to parse and insert HTML
+        reloadJobsList();
+    }
+
+    function handleJobRemoved(jobData) {
+        const userRole = '{{ user.role }}';
+        if (userRole === 'CLIENT') {
+            return;
+        }
+
+        try {
+            showSuccessNotification(`Job removed: "${jobData.title}"`);
+        } catch (error) {
+            console.error('Error showing job removed notification:', error);
+        }
+
+        reloadJobsList();
+    }
+
+    function reloadJobsList() {
+        // Get current page URL parameters
+        const url = new URL(window.location.href);
+        const params = new URLSearchParams(url.search);
+        
+        // Fetch the jobs list HTML
+        fetch(`/jobs/?${params.toString()}`, {
+            headers: {'X-Requested-With': 'XMLHttpRequest'},
+        })
+        .then(response => response.text())
+        .then(html => {
+            const documentPage = new DOMParser().parseFromString(html, 'text/html');
+            const newJobsContainer = documentPage.getElementById('jobs-scroll-container');
+            const currentContainer = document.getElementById('jobs-scroll-container');
+            
+            if (newJobsContainer && currentContainer) {
+                // Replace the entire jobs container with new content
+                currentContainer.innerHTML = newJobsContainer.innerHTML;
+                
+                // Scroll to top to show new jobs
+                currentContainer.scrollTo({top: 0, behavior: 'smooth'});
+                console.log('✓ Job list refreshed');
+            } else {
+                console.warn('Could not find jobs container in response');
+            }
+        })
+        .catch(error => {
+            console.error('Error reloading jobs list:', error);
+            // Fallback: full page reload
+            location.reload();
+        });
+    }
+
+    // Connect to WebSocket when page loads
+    console.log('Initializing job board WebSocket connection...');
+    connectJobBoardWebSocket();
+</script>
+{% endblock %}

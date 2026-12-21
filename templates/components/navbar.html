@@ -1,0 +1,647 @@
+{% load static %}
+{% load media_filters %}
+<!-- Navbar Component -->
+<style>
+    .user-menu-panel:not(.hidden) {
+        animation: userMenuIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .user-menu-link {
+        position: relative;
+        margin: 0 0.5rem;
+        border-radius: 0.75rem;
+        overflow: hidden;
+        isolation: isolate;
+        transition:
+            transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+            background-color 180ms ease,
+            color 180ms ease,
+            box-shadow 180ms ease;
+    }
+
+    .user-menu-link::before {
+        content: "";
+        position: absolute;
+        left: 0.45rem;
+        top: 50%;
+        width: 0.2rem;
+        height: 1.45rem;
+        border-radius: 999px;
+        background: #f97316;
+        opacity: 0;
+        transform: translateY(-50%) scaleY(0.45);
+        transition:
+            opacity 180ms ease,
+            transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .user-menu-link:hover,
+    .user-menu-link:focus-visible {
+        color: #111827;
+        background: linear-gradient(90deg, rgba(249, 115, 22, 0.1), rgba(249, 115, 22, 0.02));
+        box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.08);
+        transform: translateX(4px);
+    }
+
+    .user-menu-link:hover::before,
+    .user-menu-link:focus-visible::before {
+        opacity: 1;
+        transform: translateY(-50%) scaleY(1);
+    }
+
+    .user-menu-link svg {
+        transition:
+            color 180ms ease,
+            transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .user-menu-link:hover svg,
+    .user-menu-link:focus-visible svg {
+        color: #f97316;
+        transform: translateX(2px) scale(1.08);
+    }
+
+    .user-menu-link--danger::before {
+        background: #ef4444;
+    }
+
+    .user-menu-link--danger:hover,
+    .user-menu-link--danger:focus-visible {
+        color: #dc2626;
+        background: linear-gradient(90deg, rgba(239, 68, 68, 0.11), rgba(239, 68, 68, 0.02));
+        box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.08);
+    }
+
+    .user-menu-link--danger:hover svg,
+    .user-menu-link--danger:focus-visible svg {
+        color: #ef4444;
+    }
+
+    @keyframes userMenuIn {
+        from {
+            opacity: 0;
+            transform: translateY(-6px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .user-menu-panel:not(.hidden) {
+            animation: none;
+        }
+
+        .user-menu-link,
+        .user-menu-link::before,
+        .user-menu-link svg {
+            transition: none;
+        }
+
+        .user-menu-link:hover,
+        .user-menu-link:focus-visible,
+        .user-menu-link:hover svg,
+        .user-menu-link:focus-visible svg {
+            transform: none;
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-12px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+<nav class="sticky top-0 z-50 bg-white px-4 md:px-0">
+    <div class="max-w-7xl mx-auto h-16 flex items-center justify-between">
+        <!-- Left: Logo & Search -->
+        <div class="flex items-center gap-4">
+            <a href="{% url 'home' %}" class="ujuzi-wordmark ujuzi-wordmark--nav" aria-label="Ujuzi.Space home">
+                {% include 'components/brand_wordmark.html' %}
+            </a>
+            {% if not user.is_authenticated or user.role == 'CLIENT' %}
+            <form method="GET" action="{% url 'creators_directory' %}" class="hidden md:flex items-center bg-[#EEF3F8] px-3 py-1.5 rounded-md w-64">
+                <svg class="w-4 h-4 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <input type="text" name="search" placeholder="Search creators..."
+                       value="{{ request.GET.search }}"
+                       class="bg-transparent border-none focus:ring-0 text-sm w-full outline-none text-gray-700">
+            </form>
+            {% endif %}
+        </div>
+
+        <!-- Right: Nav Icons & Auth -->
+        <div class="flex items-center gap-4 md:gap-6 text-gray-500">
+            {% if not user.is_authenticated or user.role == 'CLIENT' %}
+            <a href="{% url 'creators_directory' %}" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors hidden md:flex">
+                <!-- Scales of Justice Icon -->
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M12 3L5 7l1 6h4l1-6L12 3zM12 3l7 4-1 6h-4l-1-6 1-4zM3 21h18"/>
+                </svg>
+                <span class="text-[10px] font-medium hidden md:block">Find Creators</span>
+            </a>
+            <a href="{% url 'services' %}" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors hidden md:flex {% if request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'service_detail' or request.resolver_match.url_name == 'manage_services' %}text-orange-600 border-b-2 border-orange-500 pb-2 -mb-2{% endif %}">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6V5a2 2 0 012-2h2a2 2 0 012 2v1m-8 0h8m-8 0H7a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-3m-8 6h8"></path>
+                </svg>
+                <span class="text-[10px] font-medium hidden md:block">Digital Services</span>
+            </a>
+            {% endif %}
+
+            {% if user.is_authenticated and user.role != 'CLIENT' %}
+            <a href="{% url 'manage_services' %}#request-service" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors hidden md:flex {% if request.resolver_match.url_name == 'manage_services' %}text-orange-600 border-b-2 border-orange-500 pb-2 -mb-2{% endif %}">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6V5a2 2 0 012-2h2a2 2 0 012 2v1m-8 0h8m-8 0H7a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-3m-8 6h8"></path>
+                </svg>
+                <span class="text-[10px] font-medium hidden md:block">My Services</span>
+            </a>
+            {% endif %}
+
+            <a href="{% url 'agencies_list' %}" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors hidden md:flex {% if request.resolver_match.url_name in 'agencies_list agency_detail agencies_directory' %}text-orange-600 border-b-2 border-orange-500 pb-2 -mb-2{% endif %}">
+                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                <span class="text-[10px] font-medium hidden md:block">Agencies</span>
+            </a>
+
+            <a href="{% url 'skill_hub' %}" class="flex flex-col items-center cursor-pointer text-orange-500 hover:text-orange-600 transition-colors hidden md:flex">
+                <div class="relative">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M5.24 8.07l2.83-2.83 14.14 14.14-2.83 2.83-14.14-14.14zM12.32 1l2.83 2.83-6.37 6.36-2.83-2.83L12.32 1zM2.41 9.49l2.83 2.83-1.42 1.41L1 10.9l1.41-1.41zM1 21h12v2H1z"></path>
+                    </svg>
+                    <span class="absolute -top-0.5 -right-0.5 flex h-2.5 w-2.5">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500"></span>
+                    </span>
+                </div>
+                <span class="text-[10px] font-bold hidden md:block text-orange-500">SkillHub</span>
+            </a>
+
+            <a href="{% url 'article_list' %}" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors hidden md:flex">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path>
+                </svg>
+                <span class="text-[10px] font-medium hidden md:block">Articles</span>
+            </a>
+
+            <a href="{% url 'ai_chat' %}" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors hidden md:flex">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                </svg>
+                <span class="text-[10px] font-medium hidden md:block">Project Match</span>
+            </a>
+
+
+
+            {% if user.is_authenticated %}
+            <a href="{% url 'jobs_list' %}" id="jobs-btn" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                <span class="text-[10px] font-medium hidden md:block">Projects</span>
+                {% if user.role != 'CLIENT' %}
+                <span id="jobs-badge" class="hidden absolute top-0 right-0 h-4 min-w-[1rem] px-1 bg-green-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center transform translate-x-1/4 -translate-y-1/2 ring-2 ring-white z-10">0</span>
+                {% endif %}
+            </a>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <!-- Notification Dropdown -->
+                <div class="relative" id="notif-container">
+                    <button id="notif-btn" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors relative">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        <span class="text-[10px] font-medium hidden md:block">Alerts</span>
+
+                        <!-- Badge -->
+                        <span id="notif-badge" class="hidden absolute top-0 right-0 h-4 min-w-[1rem] px-1 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center transform translate-x-1/4 -translate-y-1/2 ring-2 ring-white z-10">0</span>
+                    </button>
+
+                    <!-- Dropdown Panel -->
+                    <div id="notif-dropdown" class="absolute right-0 mt-3 w-80 bg-white rounded-xl shadow-xl border border-gray-200 hidden z-50 overflow-hidden transform origin-top-right transition-all duration-200">
+                        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gray-50">
+                            <h3 class="font-semibold text-gray-900 text-sm">Notifications</h3>
+                            <button onclick="markAllNotifsRead()" class="text-xs text-[#0A66C2] hover:underline font-medium">Mark all read</button>
+                        </div>
+                        <div id="notif-list" class="max-h-[350px] overflow-y-auto bg-white">
+                            <!-- Populated by JS -->
+                            <div class="p-6 text-center text-gray-400">
+                                <svg class="w-8 h-8 mx-auto mb-2 text-gray-300 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <span class="text-xs">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="p-2 border-t border-gray-100 text-center bg-gray-50">
+                            <a href="{% url 'notifications' %}" class="text-xs font-semibold text-[#0A66C2] hover:underline block py-1">View all notifications</a>
+                        </div>
+                    </div>
+                </div>
+
+                <script nonce="{{ request.csp_nonce }}">
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const notifBtn = document.getElementById('notif-btn');
+                        const notifDropdown = document.getElementById('notif-dropdown');
+                        const userMenuBtn = document.getElementById('user-menu-btn');
+                        const userMenuDropdown = document.getElementById('user-menu-dropdown');
+                        const notifBadge = document.getElementById('notif-badge');
+                        const jobsBadge = document.getElementById('jobs-badge');
+                        const jobsBtn = document.getElementById('jobs-btn');
+                        const notifList = document.getElementById('notif-list');
+                        let isOpen = false;
+                        let isUserMenuOpen = false;
+
+                        // Toggle Notif Dropdown
+                        if (notifBtn) {
+                            notifBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                isOpen = !isOpen;
+                                if (isOpen) {
+                                    notifDropdown.classList.remove('hidden');
+                                    userMenuDropdown.classList.add('hidden');
+                                    isUserMenuOpen = false;
+                                    fetchNotificationsList(); // Fetch full list
+                                    // Optimistically hide badge
+                                    if (notifBadge) notifBadge.classList.add('hidden');
+                                    markAllNotifsRead(false); // Mark as read without reloading
+                                } else {
+                                    notifDropdown.classList.add('hidden');
+                                }
+                            });
+                        }
+
+                        // Toggle User Menu Dropdown
+                        if (userMenuBtn) {
+                            userMenuBtn.addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                isUserMenuOpen = !isUserMenuOpen;
+                                if (isUserMenuOpen) {
+                                    userMenuDropdown.classList.remove('hidden');
+                                    notifDropdown.classList.add('hidden');
+                                    isOpen = false;
+                                } else {
+                                    userMenuDropdown.classList.add('hidden');
+                                }
+                            });
+                        }
+
+                        // Close on click outside
+                        document.addEventListener('click', (e) => {
+                            if (notifDropdown && !notifDropdown.contains(e.target) && notifBtn && !notifBtn.contains(e.target)) {
+                                notifDropdown.classList.add('hidden');
+                                isOpen = false;
+                            }
+                            if (userMenuDropdown && !userMenuDropdown.contains(e.target) && userMenuBtn && !userMenuBtn.contains(e.target)) {
+                                userMenuDropdown.classList.add('hidden');
+                                isUserMenuOpen = false;
+                            }
+                        });
+
+                        // Unified Status Polling (Real-time updates)
+                        let previousNotifCount = null;
+                        let previousJobsCount = null;
+                        
+                        function showNotificationToast(message, variant = 'info') {
+                            let container = document.getElementById('navbar-notification-container');
+                            if (!container) {
+                                container = document.createElement('div');
+                                container.id = 'navbar-notification-container';
+                                container.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: 400px;';
+                                document.body.appendChild(container);
+                            }
+
+                            const palette = variant === 'success'
+                                ? { background: '#dcfce7', border: '#86efac', text: '#166534' }
+                                : { background: '#dbeafe', border: '#93c5fd', text: '#1e40af' };
+
+                            const notification = document.createElement('div');
+                            notification.style.cssText = `
+                                background: ${palette.background};
+                                border: 1px solid ${palette.border};
+                                border-radius: 8px;
+                                padding: 16px;
+                                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                                min-width: 300px;
+                                animation: slideIn 0.3s ease-out;
+                            `;
+                            
+                            notification.innerHTML = `
+                                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                    <div style="flex-shrink: 0;">
+                                        <svg style="width: 20px; height: 20px; color: ${palette.text};" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M10 2a6 6 0 100 12A6 6 0 0010 2zM9 9a1 1 0 112 0 1 1 0 01-2 0z"/>
+                                        </svg>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <p style="margin: 0; font-size: 14px; font-weight: 500; color: ${palette.text};">${message}</p>
+                                    </div>
+                                </div>
+                            `;
+
+                            container.appendChild(notification);
+
+                            setTimeout(() => {
+                                notification.style.opacity = '0';
+                                notification.style.transition = 'opacity 0.3s ease-out';
+                                setTimeout(() => {
+                                    if (notification.parentNode) notification.remove();
+                                }, 300);
+                            }, 5000);
+                        }
+
+                        function pulseButton(element) {
+                            if (!element) return;
+                            element.classList.add('animate-pulse');
+                            setTimeout(() => element.classList.remove('animate-pulse'), 2000);
+                        }
+                        
+                        function fetchUserStatus() {
+                            try {
+                                fetch('{% url "get_user_status" %}', {
+                                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                                })
+                                .then(res => res.json())
+                                .then(data => {
+                                    updateBadge(notifBadge, data.notif_count);
+                                    updateBadge(jobsBadge, data.jobs_count);
+
+                                    if (previousNotifCount !== null && data.notif_count > previousNotifCount) {
+                                        const delta = data.notif_count - previousNotifCount;
+                                        showNotificationToast(
+                                            delta === 1 ? 'You have 1 new alert.' : `You have ${delta} new alerts.`,
+                                            'info'
+                                        );
+                                        pulseButton(notifBtn);
+                                    }
+
+                                    if (previousJobsCount !== null && data.jobs_count > previousJobsCount) {
+                                        const delta = data.jobs_count - previousJobsCount;
+                                        showNotificationToast(
+                                            delta === 1 ? '1 new job is available.' : `${delta} new jobs are available.`,
+                                            'success'
+                                        );
+                                        pulseButton(jobsBtn);
+                                    }
+
+                                    previousNotifCount = data.notif_count;
+                                    previousJobsCount = data.jobs_count;
+                                })
+                                .catch(err => console.error('Status poll error:', err));
+                            } catch (e) {
+                                console.error('Status polling failed:', e);
+                            }
+                        }
+
+                        function updateBadge(element, count) {
+                            if (!element) return;
+                            if (count > 0) {
+                                element.textContent = count > 99 ? '99+' : count;
+                                element.classList.remove('hidden');
+                            } else {
+                                element.classList.add('hidden');
+                            }
+                        }
+
+                        function incrementBadge(element) {
+                            if (!element) return;
+                            const current = element.classList.contains('hidden') ? 0 : parseInt(element.textContent, 10) || 0;
+                            updateBadge(element, current + 1);
+                        }
+
+                        function escapeHtml(value) {
+                            return String(value || '').replace(/[&<>"']/g, (char) => ({
+                                '&': '&amp;',
+                                '<': '&lt;',
+                                '>': '&gt;',
+                                '"': '&quot;',
+                                "'": '&#39;'
+                            }[char]));
+                        }
+
+                        function renderNotificationItem(n) {
+                            const target = n.id ? `/notifications/${n.id}/read/` : (n.link || '#');
+                            return `
+                                <div class="px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors bg-blue-50/50">
+                                    <a href="${escapeHtml(target)}" class="block">
+                                        <p class="text-sm text-gray-800 font-semibold">${escapeHtml(n.title)}</p>
+                                        <p class="text-xs text-gray-500 mt-0.5 line-clamp-2">${escapeHtml(n.message)}</p>
+                                        <p class="text-[10px] text-gray-400 mt-1">${escapeHtml(n.created_at || 'Just now')}</p>
+                                    </a>
+                                </div>
+                            `;
+                        }
+
+                        function prependLiveNotification(n) {
+                            if (!notifList) return;
+                            const emptyState = notifList.querySelector('.p-8.text-center');
+                            if (emptyState) notifList.innerHTML = '';
+                            notifList.insertAdjacentHTML('afterbegin', renderNotificationItem(n));
+                        }
+
+                        // Fetch Notif Content (Only when dropdown opens)
+                        function fetchNotificationsList() {
+                            fetch('{% url "get_notifications" %}', {
+                                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                            })
+                            .then(res => res.json())
+                            .then(data => {
+                                if (data.notifications.length > 0) {
+                                    notifList.innerHTML = data.notifications.map(n => `
+                                        <div class="px-4 py-3 border-b border-gray-100 hover:bg-gray-50 transition-colors ${!n.is_read ? 'bg-blue-50/50' : ''}">
+                                            <a href="/notifications/${n.id}/read/" class="block">
+                                                <p class="text-sm text-gray-800 ${!n.is_read ? 'font-semibold' : ''}">${escapeHtml(n.title)}</p>
+                                                <p class="text-xs text-gray-500 mt-0.5 line-clamp-2">${escapeHtml(n.message)}</p>
+                                                <p class="text-[10px] text-gray-400 mt-1">${escapeHtml(n.created_at)}</p>
+                                            </a>
+                                        </div>
+                                    `).join('');
+                                } else {
+                                    notifList.innerHTML = `
+                                        <div class="p-8 text-center">
+                                            <svg class="w-12 h-12 text-gray-200 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                                            </svg>
+                                            <p class="text-sm text-gray-500">No new notifications</p>
+                                        </div>
+                                    `;
+                                }
+                            })
+                            .catch(err => console.error('Notif list error:', err));
+                        }
+
+                        // Initial fetch + polling every 3 seconds (fallback for WebSocket)
+                        try {
+                            fetchUserStatus();
+                            setInterval(fetchUserStatus, 3000);
+                        } catch (e) {
+                            console.error('Navbar polling failed to start:', e);
+                        }
+
+                        // ── WebSocket Real-Time Notifications ────────────────────────
+                        const WS_SCHEME = window.location.protocol === 'https:' ? 'wss' : 'ws';
+                        const wsUrl = `${WS_SCHEME}://${window.location.host}/ws/notifications/`;
+                        let socket;
+
+                        function connectNotifications() {
+                            socket = new WebSocket(wsUrl);
+
+                            socket.onopen = () => {
+                                console.log('Connected to notifications WebSocket');
+                            };
+
+                            socket.onmessage = (event) => {
+                                try {
+                                    const data = JSON.parse(event.data);
+                                    if (data.type === 'notification') {
+                                        incrementBadge(notifBadge);
+                                        prependLiveNotification(data);
+                                        pulseButton(notifBtn);
+                                    } else {
+                                        console.warn('Unexpected notification type:', data.type);
+                                    }
+                                } catch (error) {
+                                    console.error('Error processing notification message:', error);
+                                }
+                            };
+
+                            socket.onerror = (error) => {
+                                console.error('Notification WebSocket error:', error);
+                            };
+
+                            socket.onclose = () => {
+                                console.log('Notifications WebSocket disconnected; reconnecting in 5s');
+                                setTimeout(connectNotifications, 5000);
+                            };
+                        }
+
+                        console.log('Initializing notification WebSocket...');
+                        connectNotifications();
+                    });
+
+                    function markAllNotifsRead(reload = true) {
+                        fetch('{% url "mark_all_notifications_read" %}', {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        }).then(() => {
+                            const badge = document.getElementById('notif-badge');
+                            if (badge) badge.classList.add('hidden');
+                            if (reload) {
+                                window.location.reload();
+                            }
+                        });
+                    }
+                </script>
+
+                <!-- User Menu (Logged In) -->
+                <div class="relative" id="user-menu-container">
+                    <button id="user-menu-btn" class="flex flex-col items-center cursor-pointer hover:text-gray-900 transition-colors">
+                        <div style="width: 28px; height: 28px; overflow: hidden; border-radius: 9999px; border: 1px solid #d1d5db; background-color: white;">
+                           <img src="{{ user|profile_image_or_default }}" alt="{{ user.username }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <span class="text-[10px] font-medium hidden md:block">{{ user.first_name|default:user.username }}</span>
+                    </button>
+                    <!-- Dropdown -->
+                    <div id="user-menu-dropdown" class="user-menu-panel absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-gray-200 py-2 hidden z-50 transform origin-top-right transition-all duration-200">
+                        <div class="px-4 py-3 border-b border-gray-100 bg-gray-50/50">
+                            <p class="text-sm font-bold text-gray-900 truncate" title="{{ user.get_full_name }}">{{ user.get_full_name }}</p>
+                            <p class="text-xs text-gray-500 truncate" title="{{ user.email }}">{{ user.email }}</p>
+                            <span class="inline-block mt-2 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider
+                                {% if user.role == 'CREATOR' %}bg-blue-100 text-[#0A66C2]{% elif user.role == 'AGENCY_ADMIN' %}bg-purple-100 text-purple-700{% elif user.role == 'CREATOR' %}bg-emerald-100 text-emerald-700{% else %}bg-gray-100 text-gray-700{% endif %}">
+                                {{ user.get_role_display }}
+                            </span>
+                        </div>
+                        
+                        <div class="py-1">
+                            <a href="{% if user.role != 'CLIENT' %}{% url 'creator_appointments' %}{% else %}{% url 'client_appointments' %}{% endif %}" class="user-menu-link flex items-center gap-3 px-4 py-2 text-sm text-gray-700">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                My Appointments
+                            </a>
+
+                            {% if user.role != 'CLIENT' %}
+                            <a href="{% url 'creator_earnings' %}" class="user-menu-link flex items-center gap-3 px-4 py-2 text-sm text-gray-700">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Earnings
+                            </a>
+                            {% endif %}
+
+                            <a href="{% url 'dashboard' %}" class="user-menu-link flex items-center gap-3 px-4 py-2 text-sm text-gray-700">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                                Dashboard
+                            </a>
+
+                            <a href="{% url 'document_list' %}" class="user-menu-link flex items-center gap-3 px-4 py-2 text-sm text-gray-700">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                Secure Vault
+                            </a>
+
+                            <a href="{% url 'workroom_list' %}" class="user-menu-link flex items-center gap-3 px-4 py-2 text-sm text-gray-700">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                </svg>
+                                WorkRooms
+                            </a>
+
+                            <a href="{% url 'template_list' %}" class="user-menu-link flex items-center gap-3 px-4 py-2 text-sm text-gray-700">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                                Digital Assets
+                            </a>
+
+                            <a href="{% url 'ai_document_review' %}" class="user-menu-link flex items-center gap-3 px-4 py-2 text-sm text-gray-700">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                                </svg>
+                                AI Doc Review
+                            </a>
+
+
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-1 mt-1">
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="user-menu-link user-menu-link--danger flex w-full items-center gap-3 px-4 py-2 text-sm text-red-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                </svg>
+                                Logout
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Auth Buttons (Not Logged In) -->
+                <div class="flex items-center gap-1 md:gap-2">
+                    <a href="{% url 'client_login' %}"
+                       class="px-3 py-1.5 text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors">
+                        Login
+                    </a>
+                    <a href="{% url 'creator_register' %}"
+                       class="px-3 md:px-4 py-1.5 text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white rounded-full transition-colors whitespace-nowrap">
+                        Join <span class="hidden sm:inline">as Creator</span>
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</nav>

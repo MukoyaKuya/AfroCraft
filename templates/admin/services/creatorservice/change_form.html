@@ -1,0 +1,105 @@
+{% extends "admin/change_form.html" %}
+
+{% block field_sets %}
+{% if selected_service_id or request.GET.creator or original %}
+<div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-5 shadow-sm">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-start gap-3">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm">
+        <i class="fas fa-check text-sm"></i>
+      </span>
+      <div>
+        <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wide text-emerald-800">Ready to Publish</span>
+        <h2 class="mt-1 text-lg font-extrabold text-slate-950">Confirm professional service assignment details below</h2>
+        <p class="mt-0.5 text-sm font-medium text-slate-600">The service and professional fields are pre-populated. Review pricing and turnaround times, then click <strong class="text-slate-900">Save</strong> at the bottom of the form.</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'admin:services_serviceonboardingrequest_changelist' %}" class="inline-flex h-9 items-center justify-center rounded-xl border border-emerald-300 bg-white px-3 text-xs font-extrabold text-emerald-800 hover:bg-emerald-50">Back to Requests</a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="mb-6 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+  <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+    <div>
+      <span class="inline-flex rounded-full bg-orange-50 px-3 py-1 text-xs font-extrabold uppercase text-orange-700">Onboarding workflow</span>
+      <h2 class="mt-3 text-xl font-extrabold text-slate-950">Choose a professional, then confirm service details</h2>
+      <p class="mt-1 text-sm font-medium text-slate-600">Select a pending request or pick a verified professional from the lists below. Clicking a button will prefill the assignment form.</p>
+    </div>
+    <a href="{% url 'admin:services_serviceonboardingrequest_changelist' %}" class="inline-flex h-10 items-center justify-center rounded-xl bg-orange-600 px-4 text-sm font-extrabold text-white hover:bg-orange-700">Review requests</a>
+  </div>
+</div>
+
+<div class="mb-8 grid gap-6 xl:grid-cols-2">
+  <section class="rounded-2xl border border-orange-100 bg-orange-50/70 p-5 shadow-sm">
+    <div class="mb-4 flex items-start justify-between gap-4">
+      <div>
+        <h2 class="text-base font-extrabold text-slate-950">Requested to Offer Services</h2>
+        <p class="mt-1 text-sm font-medium text-slate-600">Creators and agencies waiting for admin assignment.</p>
+      </div>
+      <a href="{% url 'admin:services_serviceonboardingrequest_changelist' %}" class="rounded-lg bg-white px-3 py-2 text-xs font-extrabold text-orange-600 shadow-sm hover:bg-orange-100">View all</a>
+    </div>
+
+    {% if pending_service_requests %}
+    <div class="space-y-3">
+      {% for request in pending_service_requests %}
+      <div class="rounded-xl border border-orange-100 bg-white p-4">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <strong class="block text-sm font-extrabold text-slate-950">{{ request.creator.user.get_full_name|default:request.creator.user.username }}</strong>
+            <span class="mt-1 block text-xs font-bold text-slate-500">{% if request.service_id %}{{ request.service.name }}{% else %}Other: {{ request.requested_service_name }}{% endif %} · {{ request.creator.get_city_display }} · {{ request.creator.get_skill_category_display }}</span>
+          </div>
+          {% if request.service_id %}
+          <a href="{% url 'admin:services_creatorservice_add' %}?service={{ request.service_id }}&creator={{ request.creator_id }}{% if request.requested_price %}&price={{ request.requested_price|floatformat:0 }}{% endif %}#creatorservice_form" class="shrink-0 rounded-lg bg-orange-600 px-3 py-2 text-xs font-extrabold text-white hover:bg-orange-700">Use request</a>
+          {% else %}
+          <a href="{% url 'admin:services_service_add' %}?name={{ request.requested_service_name|urlencode }}" class="shrink-0 rounded-lg bg-slate-900 px-3 py-2 text-xs font-extrabold text-white hover:bg-slate-800">Create service</a>
+          {% endif %}
+        </div>
+        {% if request.requested_price %}
+        <span class="mt-3 inline-flex rounded-full bg-orange-50 px-2.5 py-1 text-xs font-extrabold text-orange-700">Requested KSh {{ request.requested_price|floatformat:0 }}</span>
+        {% endif %}
+        {% if request.message %}
+        <p class="mt-3 text-sm font-medium leading-6 text-slate-600">{{ request.message|truncatechars:170 }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-xl border border-dashed border-orange-200 bg-white p-5 text-sm font-semibold text-slate-500">
+      No pending service requests match right now.
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="mb-4">
+      <h2 class="text-base font-extrabold text-slate-950">Registered Professionals</h2>
+      <p class="mt-1 text-sm font-medium text-slate-600">Verified creators available in the system.</p>
+    </div>
+
+    {% if registered_creators %}
+    <div class="space-y-3">
+      {% for creator in registered_creators %}
+      <div class="flex items-center justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50 p-3">
+        <div class="min-w-0">
+          <strong class="block truncate text-sm font-extrabold text-slate-950">{{ creator.user.get_full_name|default:creator.user.username }}</strong>
+          <span class="mt-1 block truncate text-xs font-bold text-slate-500">{{ creator.get_city_display }} · {{ creator.get_skill_category_display }} · {{ creator.years_of_experience }}+ yrs</span>
+        </div>
+        <a href="{% url 'admin:services_creatorservice_add' %}?creator={{ creator.pk }}#creatorservice_form" class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-100">Use creator</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-sm font-semibold text-slate-500">
+      No verified creators are available yet.
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+
+<div id="creatorservice_form">
+{{ block.super }}
+</div>
+{% endblock %}

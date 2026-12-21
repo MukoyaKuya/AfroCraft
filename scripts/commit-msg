@@ -1,0 +1,46 @@
+#!/bin/sh
+# ============================================
+# commit-msg hook — Enforce Conventional Commits
+# ============================================
+# Install: cp scripts/commit-msg .git/hooks/commit-msg && chmod +x .git/hooks/commit-msg
+#
+# Format: type(scope): description
+# Types:  feat, fix, refactor, docs, style, test, chore, perf, ci, build, revert
+#
+# Examples:
+#   feat: add booking notification emails
+#   fix(payments): handle M-Pesa timeout gracefully
+#   refactor(core): extract escrow service to payments app
+#   docs: update deployment guide for VPS
+#   chore: clean up celerybeat artifacts
+
+COMMIT_MSG_FILE="$1"
+COMMIT_MSG=$(head -n 1 "$COMMIT_MSG_FILE")
+
+# Allow merge commits and fixup/squash commits
+if echo "$COMMIT_MSG" | grep -qE "^(Merge |fixup! |squash! )"; then
+  exit 0
+fi
+
+# Conventional Commits pattern
+PATTERN="^(feat|fix|refactor|docs|style|test|chore|perf|ci|build|revert)(\(.+\))?: .{3,}"
+
+if ! echo "$COMMIT_MSG" | grep -qE "$PATTERN"; then
+  echo ""
+  echo "❌ Commit message does not follow Conventional Commits format."
+  echo ""
+  echo "  Expected: type(scope): description"
+  echo ""
+  echo "  Types: feat, fix, refactor, docs, style, test, chore, perf, ci, build, revert"
+  echo ""
+  echo "  Examples:"
+  echo "    feat: add booking notification emails"
+  echo "    fix(payments): handle M-Pesa timeout gracefully"
+  echo "    refactor(core): extract escrow service"
+  echo "    docs: update deployment guide"
+  echo ""
+  echo "  Your message was:"
+  echo "    $COMMIT_MSG"
+  echo ""
+  exit 1
+fi

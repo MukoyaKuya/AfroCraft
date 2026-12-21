@@ -1,0 +1,64 @@
+{$DOMAIN:localhost} {
+    # Body size cap (stock Caddy 2 — no custom rate_limit plugin required).
+    # Put Cloudflare (or another CDN/WAF) in front for volumetric DDoS;
+    # see docs/EDGE_DDOS.md. Stock caddy:2-alpine cannot load xcaddy modules.
+    request_body {
+        max_size 20MB
+    }
+
+    # Proxy Celery Flower dashboard (behind basic auth)
+    handle /flower/* {
+        reverse_proxy flower:5555
+    }
+
+    # Serve static files directly from the shared volume.
+    # Cache-Control: immutable is safe because WhiteNoise content-hashes filenames
+    # (e.g. app.abc123.css) — the hash changes when content changes.
+    # This eliminates Django worker threads from serving static assets entirely.
+    handle /static/* {
+        root * /srv
+        file_server
+        header Cache-Control "public, max-age=31536000, immutable"
+    }
+
+    # Proxy sensitive media folders to Django for authenticated access checks
+    @private_media path /media/secure_vault/* /media/temp_reviews/* /media/applications/* /media/reports/* /media/lawyers/documents/*
+    
+    handle @private_media {
+        reverse_proxy web:8080 {
+            header_up X-Forwarded-For {remote_host}
+            header_up CF-Connecting-IP {http.request.header.CF-Connecting-IP}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # Serve public media files directly (avoids hitting Django for static media)
+    handle /media/* {
+        root * /srv
+        file_server
+    }
+
+    # Proxy all other requests to the Django web service
+    handle {
+        reverse_proxy web:8080 {
+            # Peer IP (Cloudflare edge when orange-clouded). Real visitor IP is in
+            # CF-Connecting-IP; Django reads it when BEHIND_CLOUDFLARE=True.
+            header_up X-Forwarded-For {remote_host}
+            header_up CF-Connecting-IP {http.request.header.CF-Connecting-IP}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+
+    # Security headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+
+    # Logs
+    log {
+        output file /var/log/caddy/access.log
+    }
+}

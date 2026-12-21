@@ -1,0 +1,31 @@
+<div class="bg-white rounded-lg border border-gray-200 shadow-sm">
+    <div class="px-6 py-4 border-b">
+        <h3 class="font-semibold">System Alerts & Issues</h3>
+    </div>
+    <div class="divide-y">
+        {% if disputed_count > 0 %}
+        <div class="px-6 py-3 flex items-center justify-between hover:bg-red-50">
+            <div>
+                <span class="text-lg">🔴</span>
+                <span class="ml-2">{{ disputed_count }} Active Disputes</span>
+            </div>
+            <a href="#" class="text-red-600 font-semibold">→ Review</a>
+        </div>
+        {% endif %}
+        {% if milestones|length > 0 %}
+        <div class="px-6 py-3 flex items-center justify-between hover:bg-orange-50">
+            <div>
+                <span class="text-lg">🟠</span>
+                <span class="ml-2">{{ milestones|length }} Active Milestones</span>
+            </div>
+            <a href="#" class="text-orange-600 font-semibold">→ View</a>
+        </div>
+        {% endif %}
+        {% if disputed_count == 0 and milestones|length == 0 %}
+        <div class="px-6 py-8 text-center text-green-600">
+            <span class="text-2xl">🟢</span>
+            <p class="mt-2">All systems healthy!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>

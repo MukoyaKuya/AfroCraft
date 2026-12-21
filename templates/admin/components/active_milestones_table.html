@@ -1,0 +1,43 @@
+<div class="bg-white rounded-lg border border-gray-200 shadow-sm mb-8">
+    <div class="px-6 py-4 border-b flex justify-between items-center">
+        <h3 class="font-semibold">Active Milestones</h3>
+        <div class="text-sm text-gray-500">Showing up to 20 recent</div>
+    </div>
+
+    <table class="w-full">
+        <thead class="bg-gray-50 border-b">
+            <tr>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Job</th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-gray-600">Creator</th>
+                <th class="px-4 py-3 text-right text-xs font-semibold text-gray-600">Amount</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600">Status</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600">Days</th>
+                <th class="px-4 py-3 text-center text-xs font-semibold text-gray-600">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+            {% for m in milestones %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3"><a href="{% url 'job_detail' m.job.id %}" class="text-blue-600 hover:underline">{{ m.job.title }}</a></td>
+                <td class="px-4 py-3">{{ m.job.assigned_to.get_full_name }}</td>
+                <td class="px-4 py-3 text-right">KES {{ m.amount|floatformat:2 }}</td>
+                <td class="px-4 py-3 text-center text-sm">{{ m.get_status_display }}</td>
+                <td class="px-4 py-3 text-center text-sm">{% if m.due_date %}{{ m.due_date|date:'M d' }}{% else %}—{% endif %}</td>
+                <td class="px-4 py-3 text-center text-xs space-x-1">
+                    <form method="post" action="{% url 'escrow_milestone_action' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="milestone_id" value="{{ m.id }}" />
+                        <button type="submit" name="action" value="send_reminder" class="px-2 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200" title="Send reminder">💬</button>
+                        <button type="submit" name="action" value="flag_dispute" class="px-2 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200" title="Flag as dispute">⚠️</button>
+                        {% if m.status == 'FUNDED' %}
+                        <button type="submit" name="action" value="mark_submitted" class="px-2 py-1 bg-green-100 text-green-700 rounded hover:bg-green-200" title="Mark submitted">✓</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="p-6 text-center text-gray-400">No active milestones</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

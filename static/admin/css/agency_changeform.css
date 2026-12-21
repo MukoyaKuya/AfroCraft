@@ -1,0 +1,329 @@
+/* Agency editor: reliable full-width layout scoped to this model only. */
+body.app-profiles.model-agency.change-form #content,
+body.app-profiles.model-agency.change-form #content-main,
+body.app-profiles.model-agency.change-form .colM,
+body.app-profiles.model-agency.change-form #agency_form,
+body.app-profiles.model-agency.change-form #agency_form > div {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form > div {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .agency-section,
+body.app-profiles.model-agency.change-form #agency_form .inline-group,
+body.app-profiles.model-agency.change-form #agency_form .submit-row {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .agency-section,
+body.app-profiles.model-agency.change-form #agency_form .inline-group {
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .agency-section > h2,
+body.app-profiles.model-agency.change-form #agency_form .inline-group > fieldset.module > h2 {
+    margin: 0 !important;
+    padding: 14px 18px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .agency-section > .description {
+    margin: 0 !important;
+    padding: 12px 18px 0 !important;
+    color: #64748b !important;
+    font-size: 12px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .form-row {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 14px 18px !important;
+    overflow: visible !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .form-row:last-child {
+    border-bottom: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .flex-container {
+    display: grid !important;
+    grid-template-columns: 170px minmax(0, 1fr) !important;
+    gap: 18px !important;
+    align-items: start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .flex-container > div,
+body.app-profiles.model-agency.change-form #agency_form .related-widget-wrapper {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form label,
+body.app-profiles.model-agency.change-form #agency_form legend {
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 11px 0 0 !important;
+    padding: 0 !important;
+    color: #475569 !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em !important;
+    line-height: 1.35 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form input[type="text"],
+body.app-profiles.model-agency.change-form #agency_form input[type="email"],
+body.app-profiles.model-agency.change-form #agency_form input[type="url"],
+body.app-profiles.model-agency.change-form #agency_form input[type="tel"],
+body.app-profiles.model-agency.change-form #agency_form input[type="number"],
+body.app-profiles.model-agency.change-form #agency_form select,
+body.app-profiles.model-agency.change-form #agency_form textarea {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    border-radius: 8px !important;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form textarea {
+    min-height: 105px !important;
+    resize: vertical !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .field-description textarea {
+    min-height: 145px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .help {
+    width: auto !important;
+    max-width: none !important;
+    margin: 6px 0 0 188px !important;
+    padding: 0 !important;
+    color: #94a3b8 !important;
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .checkbox-row {
+    display: flex !important;
+    min-height: 38px !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .checkbox-row label {
+    margin: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .file-upload {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    color: #64748b !important;
+    font-size: 11px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .file-upload a {
+    display: inline-block !important;
+    max-width: 420px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+}
+
+/* Reset every wrapper in Django's dual-list widget so it cannot shrink to text. */
+body.app-profiles.model-agency.change-form #agency_form .field-professionals .flex-container > div {
+    grid-column: 2 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .field-professionals .selector {
+    float: none !important;
+    display: grid !important;
+    grid-template-columns: minmax(280px, 1fr) 48px minmax(280px, 1fr) !important;
+    gap: 14px !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .selector-available,
+body.app-profiles.model-agency.change-form #agency_form .selector-chosen {
+    float: none !important;
+    box-sizing: border-box !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .selector h2 {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    border-radius: 8px 8px 0 0 !important;
+    font-size: 11px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .selector select {
+    width: 100% !important;
+    min-height: 240px !important;
+    border-radius: 0 0 8px 8px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .selector-chooser {
+    align-self: center !important;
+    width: 48px !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    border-radius: 10px !important;
+    background: #f1f5f9 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .field-professionals > div.help {
+    margin-left: 188px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .inline-group fieldset.module {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .inline-related {
+    margin: 14px 18px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .inline-related > h3 {
+    margin: 0 !important;
+    padding: 10px 14px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    color: #475569 !important;
+    font-size: 11px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .inline-related .form-row {
+    padding: 12px 14px !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .field-gallery_preview .readonly {
+    margin: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .add-row {
+    margin: 0 !important;
+    padding: 0 18px 18px !important;
+    border: 0 !important;
+    background: transparent !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .add-row a {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 38px !important;
+    padding: 0 14px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: #334155 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .submit-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-end !important;
+    gap: 10px !important;
+    padding: 14px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .submit-row p {
+    margin: 0 !important;
+}
+
+body.app-profiles.model-agency.change-form #agency_form .submit-row input,
+body.app-profiles.model-agency.change-form #agency_form .submit-row a {
+    min-height: 40px !important;
+    padding: 0 16px !important;
+}
+
+@media (max-width: 1050px) {
+    body.app-profiles.model-agency.change-form #agency_form .field-professionals .selector {
+        display: block !important;
+    }
+
+    body.app-profiles.model-agency.change-form #agency_form .selector-available,
+    body.app-profiles.model-agency.change-form #agency_form .selector-chosen {
+        width: 100% !important;
+    }
+
+    body.app-profiles.model-agency.change-form #agency_form .selector-chooser {
+        width: 100% !important;
+        margin: 10px 0 !important;
+    }
+}
+
+@media (max-width: 760px) {
+    body.app-profiles.model-agency.change-form #agency_form .flex-container {
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+    }
+
+    body.app-profiles.model-agency.change-form #agency_form .field-professionals .flex-container > div {
+        grid-column: 1 !important;
+    }
+
+    body.app-profiles.model-agency.change-form #agency_form label,
+    body.app-profiles.model-agency.change-form #agency_form legend {
+        margin-top: 0 !important;
+    }
+
+    body.app-profiles.model-agency.change-form #agency_form .help,
+    body.app-profiles.model-agency.change-form #agency_form .field-professionals > div.help {
+        margin-left: 0 !important;
+    }
+}

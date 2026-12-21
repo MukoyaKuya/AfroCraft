@@ -1,0 +1,57 @@
+<svg width="133" height="188" viewBox="0 0 133 188" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_helper)">
+<!-- Blue Ribbon Tail Left -->
+<path d="M22.3139 90.9789H98.9622V176.239L60.6381 151.217L22.3139 176.239V90.9789Z" fill="#2563EB"/>
+<!-- Blue Ribbon Tail Shadow -->
+<path d="M22.3139 82.6768H98.9622V167.937L60.6381 142.915L22.3139 167.937V82.6768Z" fill="#1E3A8A"/>
+<path d="M98.9622 176.239V90.9789H92.9337V172.303L98.9622 176.239Z" fill="#1D4ED8"/>
+<path d="M22.3139 176.239V90.9789H28.3425V172.303L22.3139 176.239Z" fill="#1D4ED8"/>
+<rect x="22.3139" y="98.1787" width="76.6483" height="55.9791" fill="url(#paint0_linear_helper)"/>
+
+<!-- Medallion Outer Gold Rim -->
+<circle cx="60.6381" cy="68.4668" r="59.3546" fill="#FFDE69" stroke="#6E5600"/>
+<ellipse cx="60.9615" cy="68.8605" rx="44.7398" ry="44.4703" fill="#9C7A01"/>
+
+<!-- Medallion Inner Recess -->
+<mask id="mask0_helper" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="18" y="28" width="90" height="91">
+<circle cx="63.1313" cy="73.52" r="44.6621" fill="#C28B37"/>
+</mask>
+<g mask="url(#mask0_helper)">
+<circle cx="60.753" cy="68.7631" r="44.6621" fill="#C09525"/>
+</g>
+<path d="M61.0686 21.5593C87.6253 21.5593 109.268 42.6911 109.268 68.8972C109.268 95.1034 87.6254 116.235 61.0686 116.235C34.5119 116.235 12.8694 95.1033 12.8694 68.8972C12.8695 42.6911 34.5119 21.5593 61.0686 21.5593Z" fill="#6F5600" stroke="#D1A635" stroke-width="6.83155"/>
+<mask id="mask1_helper" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="18" y="28" width="90" height="90">
+<circle cx="63.1101" cy="73.4774" r="44.5093" fill="#C28B37"/>
+</mask>
+<g mask="url(#mask1_helper)">
+<circle cx="60.74" cy="68.7368" r="44.5093" fill="#1E3A8A"/>
+</g>
+
+<!-- Helping Hand / Shield Emblem in Center -->
+<path d="M60.6381 42C48 42 40 50 40 64C40 78 60.6381 94 60.6381 94C60.6381 94 81.2762 78 81.2762 64C81.2762 50 73.2762 42 60.6381 42Z" fill="url(#paint1_linear_helper)" stroke="#FFE176" stroke-width="3"/>
+<path d="M53 60C53 56 56 53 60.6381 53C65.2762 53 68.2762 56 68.2762 60C68.2762 65 60.6381 72 60.6381 72C60.6381 72 53 65 53 60Z" fill="#FFE176"/>
+
+<!-- Sparkling White Stars -->
+<path d="M95.468 33.9165L100.605 22.611L95.468 11.3055L106.773 16.4424L118.079 11.3055L112.942 22.611L118.079 33.9165L106.773 28.7795L95.468 33.9165Z" fill="white"/>
+<path d="M15 45L18 38L15 31L22 34L29 31L26 38L29 45L22 42L15 45Z" fill="white" opacity="0.8"/>
+</g>
+<defs>
+<filter id="filter0_d_helper" x="0" y="7.82867" width="132.245" height="180.163" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="5.48449" dy="5.48449"/>
+<feGaussianBlur stdDeviation="3.65633"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_helper" x1="60.6381" y1="98.1787" x2="60.6381" y2="154.158" gradientUnits="userSpaceOnUse">
+<stop stop-color="#1E3A8A" stop-opacity="0"/>
+<stop offset="1" stop-color="#172554" stop-opacity="0.6"/>
+</linearGradient>
+<linearGradient id="paint1_linear_helper" x1="60.6381" y1="42" x2="60.6381" y2="94" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFDE69"/>
+<stop offset="1" stop-color="#D1A635"/>
+</linearGradient>
+</defs>
+</svg>

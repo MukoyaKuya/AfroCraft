@@ -1,0 +1,826 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}FAQ - Hiring Creators, Payments & Verification | Ujuzi.Space{% endblock %}
+
+{% block meta_description %}Answers to common questions about Ujuzi.Space: hiring creators and agencies, M-Pesa escrow payments, fees, verification, becoming a creator, refunds, and disputes.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .legal-faq-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 45%, #0A66C2 100%);
+    }
+    .legal-faq-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(ellipse 80% 60% at 20% 20%, rgba(10, 102, 194, 0.35), transparent 55%),
+            radial-gradient(ellipse 60% 50% at 85% 60%, rgba(255, 255, 255, 0.06), transparent 45%);
+        pointer-events: none;
+    }
+    .legal-faq-hero-inner {
+        position: relative;
+        z-index: 1;
+    }
+
+    .faq-topic-wrap {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 10px;
+    }
+    @media (min-width: 640px) {
+        .faq-topic-wrap {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+    }
+
+    .topic-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 18px 12px;
+        font-weight: 600;
+        font-size: 13px;
+        line-height: 1.25;
+        color: #374151;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
+        text-align: center;
+    }
+    .topic-btn:hover {
+        border-color: #93c5fd;
+        background: #f8fafc;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(10, 102, 194, 0.08);
+    }
+    .topic-btn:focus-visible {
+        outline: 2px solid #0A66C2;
+        outline-offset: 2px;
+    }
+    .topic-btn.active {
+        background: linear-gradient(145deg, #0A66C2 0%, #08519e 100%);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 10px 28px rgba(10, 102, 194, 0.35);
+    }
+    .topic-btn .topic-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease;
+    }
+    .topic-btn.active .topic-icon {
+        background: rgba(255, 255, 255, 0.2);
+    }
+    .topic-btn svg {
+        width: 22px;
+        height: 22px;
+        color: #475569;
+    }
+    .topic-btn.active svg {
+        color: #fff;
+    }
+
+    .content-panel {
+        display: none;
+        animation: faqFadeIn 0.35s ease;
+        scroll-margin-top: 6.5rem;
+    }
+    .content-panel.active {
+        display: block;
+    }
+    @keyframes faqFadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fines-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .fines-table th {
+        padding: 14px 16px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+    .fines-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+        color: #334155;
+        vertical-align: top;
+    }
+    .fines-table tbody tr:hover {
+        background: #f8fafc;
+    }
+    .fine-amount {
+        font-weight: 700;
+        color: #b91c1c;
+        font-variant-numeric: tabular-nums;
+    }
+    .section-ref {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .right-item {
+        padding: 22px 0;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        gap: 16px;
+    }
+    .right-item:last-child {
+        border-bottom: none;
+    }
+    .right-number {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #0A66C2, #064a8f);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 12px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(10, 102, 194, 0.25);
+    }
+    .right-item h4 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+    .right-item p {
+        font-size: 14px;
+        color: #64748b;
+        line-height: 1.65;
+    }
+
+    .employment-item {
+        padding: 20px 0;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    .employment-item:last-child {
+        border-bottom: none;
+    }
+    .employment-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #eff6ff, #e0f2fe);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border: 1px solid #dbeafe;
+    }
+    .employment-icon svg {
+        width: 22px;
+        height: 22px;
+        color: #0A66C2;
+    }
+
+    .info-box {
+        padding: 16px 20px;
+        background: #f8fafc;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #475569;
+        border-left: 4px solid #cbd5e1;
+    }
+    .info-box.warning {
+        background: #fffbeb;
+        border-left-color: #f59e0b;
+        color: #92400e;
+    }
+    .info-box.success {
+        background: #f0fdf4;
+        border-left-color: #22c55e;
+        color: #166534;
+    }
+    .info-box.info {
+        background: #eff6ff;
+        border-left-color: #0A66C2;
+        color: #1e3a5f;
+    }
+
+    @media (max-width: 768px) {
+        .faq-topic-wrap {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .topic-btn {
+            padding: 14px 8px;
+            font-size: 11px;
+            gap: 8px;
+        }
+        .topic-btn .topic-icon {
+            width: 36px;
+            height: 36px;
+        }
+        .fines-table td, .fines-table th {
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-slate-50 min-h-screen">
+<!-- Hero -->
+<div class="legal-faq-hero">
+    <div class="legal-faq-hero-inner max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-20 md:pt-12 md:pb-24 text-center">
+        <nav class="flex justify-center mb-6" aria-label="Breadcrumb">
+            <ol class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">
+                <li><a href="{% url 'home' %}" class="text-white/75 hover:text-white transition-colors">Home</a></li>
+                <li class="text-white/35" aria-hidden="true">/</li>
+                <li><a href="{% url 'skill_hub' %}" class="text-white/75 hover:text-white transition-colors">SkillHub</a></li>
+                <li class="text-white/35" aria-hidden="true">/</li>
+                <li><span class="text-white font-medium">FAQ</span></li>
+            </ol>
+        </nav>
+        <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-white/90 ring-1 ring-inset ring-white/15">
+            Help centre · Clients &amp; creators
+        </p>
+        <h1 class="mt-5 text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">Frequently Asked Questions</h1>
+        <p class="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-blue-100/95 leading-relaxed">
+            Hiring creators, paying with M-Pesa escrow, verification, fees, agencies, and what happens if a project goes wrong. Everything you need to work on Ujuzi.Space with confidence.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <a href="#faq-topics" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#0A66C2] shadow-md shadow-black/10 hover:bg-blue-50 transition-colors">
+                Browse topics
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </a>
+            <a href="{% url 'creators_directory' %}" class="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 transition-colors">
+                Find a creator
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Main -->
+<div class="max-w-5xl mx-auto px-4 sm:px-6 -mt-12 relative z-10 pb-16">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <a href="{% url 'skill_hub' %}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#0A66C2] transition-colors w-fit">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+            Back to SkillHub
+        </a>
+        <p class="text-xs text-slate-500 sm:text-right max-w-md">
+            Features and fees may change as the platform evolves. Check the Terms of Service for the current rules.
+        </p>
+    </div>
+
+    <div id="faq-topics" class="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-6 shadow-lg shadow-slate-900/5 mb-10 scroll-mt-24">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-4">
+            <div>
+                <h2 class="text-sm font-bold uppercase tracking-wide text-slate-500">Topics</h2>
+                <p class="text-slate-700 font-medium mt-0.5">Choose a category to view details</p>
+            </div>
+        </div>
+        <div class="faq-topic-wrap" role="tablist" aria-label="FAQ categories">
+        <button type="button" role="tab" id="tab-hiring" aria-selected="true" aria-controls="panel-hiring" class="topic-btn active" onclick="showPanel('hiring', this)">
+            <span class="topic-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </span>
+            Hiring a Creator
+        </button>
+        <button type="button" role="tab" id="tab-payments" aria-selected="false" aria-controls="panel-payments" class="topic-btn" onclick="showPanel('payments', this)">
+            <span class="topic-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </span>
+            Payments &amp; Escrow
+        </button>
+        <button type="button" role="tab" id="tab-fees" aria-selected="false" aria-controls="panel-fees" class="topic-btn" onclick="showPanel('fees', this)">
+            <span class="topic-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </span>
+            Fees
+        </button>
+        <button type="button" role="tab" id="tab-verification" aria-selected="false" aria-controls="panel-verification" class="topic-btn" onclick="showPanel('verification', this)">
+            <span class="topic-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+            </span>
+            Verification
+        </button>
+        <button type="button" role="tab" id="tab-creators" aria-selected="false" aria-controls="panel-creators" class="topic-btn" onclick="showPanel('creators', this)">
+            <span class="topic-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+            </span>
+            Becoming a Creator
+        </button>
+        <button type="button" role="tab" id="tab-agencies" aria-selected="false" aria-controls="panel-agencies" class="topic-btn" onclick="showPanel('agencies', this)">
+            <span class="topic-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+            </span>
+            Agencies &amp; Studios
+        </button>
+        <button type="button" role="tab" id="tab-disputes" aria-selected="false" aria-controls="panel-disputes" class="topic-btn" onclick="showPanel('disputes', this)">
+            <span class="topic-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path>
+                </svg>
+            </span>
+            Refunds &amp; Disputes
+        </button>
+        </div>
+    </div>
+
+    <!-- Hiring Panel -->
+    <div id="panel-hiring" role="tabpanel" aria-labelledby="tab-hiring" class="content-panel active" aria-hidden="false">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Hiring a Creator</h2>
+            <p class="text-sm text-slate-500 mt-2">From finding the right talent to kicking off your project</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm p-6 sm:p-8 mb-6">
+            <div class="right-item">
+                <div class="right-number">1</div>
+                <div>
+                    <h4>How do I find a creator?</h4>
+                    <p>Browse the creators directory and filter by skill, such as design, development, video editing, writing, marketing, or music. Each profile shows a portfolio, rates, reviews, and verification status.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">2</div>
+                <div>
+                    <h4>Can creators come to me instead?</h4>
+                    <p>Yes. Post a brief on the job board and verified creators can send you proposals with their approach, timeline, and price. Compare proposals and portfolios, then hire the best fit.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">3</div>
+                <div>
+                    <h4>I'm not sure what I need. Where do I start?</h4>
+                    <p>Use the AI project-scoping assistant to turn your idea into a clear brief with suggested deliverables and milestones. Treat its output as a starting point and confirm the details with your creator.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">4</div>
+                <div>
+                    <h4>Can I talk to a creator before hiring?</h4>
+                    <p>Yes. You can message creators directly or book a consultation call through their profile to discuss your project before committing.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">5</div>
+                <div>
+                    <h4>How do we collaborate once the project starts?</h4>
+                    <p>Each project gets a workroom: a shared space for messages, notes, files, and video calls, so the brief, feedback, and deliverables stay in one place.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">6</div>
+                <div>
+                    <h4>Can I work with a creator on an ongoing basis?</h4>
+                    <p>Yes. Many creators offer retainer plans for recurring work such as monthly social media content, site maintenance, or design support.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box success">
+            <strong>Tip:</strong> A clear brief with examples, deadlines, and budget gets you better proposals and fewer revisions.
+        </div>
+    </div>
+
+    <!-- Payments Panel -->
+    <div id="panel-payments" role="tabpanel" aria-labelledby="tab-payments" class="content-panel" aria-hidden="true">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Payments &amp; Escrow</h2>
+            <p class="text-sm text-slate-500 mt-2">How your money is protected</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm p-6 sm:p-8 mb-6">
+            <div class="right-item">
+                <div class="right-number">1</div>
+                <div>
+                    <h4>How do I pay?</h4>
+                    <p>Payments are made via M-Pesa. You'll receive a prompt on your phone to confirm the payment, and the transaction appears in your account once it is confirmed.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">2</div>
+                <div>
+                    <h4>What is escrow?</h4>
+                    <p>When you fund a project milestone, the money is held securely by the platform rather than paid straight to the creator. It stays there until you approve the delivered work.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">3</div>
+                <div>
+                    <h4>How do milestones work?</h4>
+                    <p>Projects are split into milestones, each with its own deliverable and amount. When the creator submits a milestone, you review it and either approve it, which releases the funds, or request changes.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">4</div>
+                <div>
+                    <h4>When do creators get paid?</h4>
+                    <p>Creators receive milestone funds, minus the platform fee, once the client approves the work and the funds are released from escrow.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">5</div>
+                <div>
+                    <h4>Can I pay a creator outside the platform?</h4>
+                    <p>No. Payments for work arranged on Ujuzi.Space must go through the platform. Off-platform payments are not covered by escrow, dispute resolution, or refunds, and may lead to account suspension.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box info">
+            <strong>Good to know:</strong> Keep your M-Pesa transaction reference handy. Support uses it to trace any payment question quickly.
+        </div>
+    </div>
+
+    <!-- Fees Panel -->
+    <div id="panel-fees" role="tabpanel" aria-labelledby="tab-fees" class="content-panel" aria-hidden="true">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Fees at a Glance</h2>
+            <p class="text-sm text-slate-500 mt-2">What's free and what carries a fee</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden mb-6">
+            <div class="overflow-x-auto">
+                <table class="fines-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Who</th>
+                            <th>Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Creating an account and browsing creators</td>
+                            <td><span class="section-ref">Clients</span></td>
+                            <td><span class="fine-amount">Free</span></td>
+                        </tr>
+                        <tr>
+                            <td>Posting a brief on the job board</td>
+                            <td><span class="section-ref">Clients</span></td>
+                            <td><span class="fine-amount">Free</span></td>
+                        </tr>
+                        <tr>
+                            <td>Creating a profile and portfolio</td>
+                            <td><span class="section-ref">Creators &amp; agencies</span></td>
+                            <td><span class="fine-amount">Free</span></td>
+                        </tr>
+                        <tr>
+                            <td>Submitting proposals and messaging clients</td>
+                            <td><span class="section-ref">Creators &amp; agencies</span></td>
+                            <td><span class="fine-amount">Free</span></td>
+                        </tr>
+                        <tr>
+                            <td>Asking and answering questions in SkillHub</td>
+                            <td><span class="section-ref">Everyone</span></td>
+                            <td><span class="fine-amount">Free</span></td>
+                        </tr>
+                        <tr>
+                            <td>Released milestones, bookings, and retainers</td>
+                            <td><span class="section-ref">Creators &amp; agencies</span></td>
+                            <td><span class="fine-amount">Platform fee</span></td>
+                        </tr>
+                        <tr>
+                            <td>Consultation calls and digital asset purchases</td>
+                            <td><span class="section-ref">Clients</span></td>
+                            <td><span class="fine-amount">Listed price</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="info-box warning">
+            <strong>Note:</strong> Any applicable platform fee is shown before you confirm a payment. Fees cover payment processing, escrow, support, and platform maintenance.
+        </div>
+    </div>
+
+    <!-- Verification Panel -->
+    <div id="panel-verification" role="tabpanel" aria-labelledby="tab-verification" class="content-panel" aria-hidden="true">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Verification</h2>
+            <p class="text-sm text-slate-500 mt-2">What the verified badge means</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm p-6 sm:p-8 mb-6">
+            <div class="right-item">
+                <div class="right-number">1</div>
+                <div>
+                    <h4>What does "verified" mean?</h4>
+                    <p>A verified creator has had their identity and portfolio reviewed by our team. It shows the creator is a real person whose profile details were checked.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">2</div>
+                <div>
+                    <h4>How does verification work?</h4>
+                    <p>Creators upload a government-issued ID and, optionally, a qualification or training certificate. Requests go into a manual review queue, and a reviewer approves the request or asks for more information.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">3</div>
+                <div>
+                    <h4>How long does it take?</h4>
+                    <p>Reviews are manual, so timing depends on the queue. You can track the status (pending, in progress, verified, or needs attention) from your dashboard.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">4</div>
+                <div>
+                    <h4>Does verification guarantee quality?</h4>
+                    <p>No. The badge confirms a review took place; it isn't a guarantee of work quality. Always check portfolios, reviews, and proposals, and rely on escrow for payment protection.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box info">
+            <strong>Good to know:</strong> Identity documents are used only for verification and are never shown on public profiles.
+        </div>
+    </div>
+
+    <!-- Becoming a Creator Panel -->
+    <div id="panel-creators" role="tabpanel" aria-labelledby="tab-creators" class="content-panel" aria-hidden="true">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Becoming a Creator</h2>
+            <p class="text-sm text-slate-500 mt-2">Sell your skills to clients across Africa</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm p-6 sm:p-8 mb-6">
+            <div class="employment-item">
+                <div class="employment-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Create Your Profile</h4>
+                    <p class="text-sm text-gray-600 mt-1">Sign up as a creator, list your skills and rates, and write a short bio that tells clients what you do best.</p>
+                </div>
+            </div>
+            <div class="employment-item">
+                <div class="employment-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Build Your Portfolio</h4>
+                    <p class="text-sm text-gray-600 mt-1">Upload your best original work. Strong, well-described portfolio pieces are the biggest factor in getting hired.</p>
+                </div>
+            </div>
+            <div class="employment-item">
+                <div class="employment-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Get Verified</h4>
+                    <p class="text-sm text-gray-600 mt-1">Submit your ID (and optionally a qualification certificate) for review to earn the verified badge and build client trust.</p>
+                </div>
+            </div>
+            <div class="employment-item">
+                <div class="employment-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Set Your Availability</h4>
+                    <p class="text-sm text-gray-600 mt-1">Open slots for consultation calls so clients can book time with you directly.</p>
+                </div>
+            </div>
+            <div class="employment-item">
+                <div class="employment-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Win Projects</h4>
+                    <p class="text-sm text-gray-600 mt-1">Send proposals on the job board, respond to client messages, and offer retainer plans for recurring work.</p>
+                </div>
+            </div>
+            <div class="employment-item">
+                <div class="employment-icon">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-gray-900">Sell Digital Assets</h4>
+                    <p class="text-sm text-gray-600 mt-1">List templates, presets, beats, fonts, and other digital products in the marketplace for clients to buy and download.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box info">
+            <strong>Remember:</strong> Creators must deliver original or properly licensed work and keep all payments on the platform. See the Creator Agreement for details.
+        </div>
+    </div>
+
+    <!-- Agencies Panel -->
+    <div id="panel-agencies" role="tabpanel" aria-labelledby="tab-agencies" class="content-panel" aria-hidden="true">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Agencies &amp; Studios</h2>
+            <p class="text-sm text-slate-500 mt-2">Teams offering services together</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm p-6 sm:p-8 mb-6">
+            <div class="right-item">
+                <div class="right-number">1</div>
+                <div>
+                    <h4>What is an agency on Ujuzi.Space?</h4>
+                    <p>An agency or studio is a team of creators presenting their services under one brand, such as a design studio, a production house, or a digital marketing agency.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">2</div>
+                <div>
+                    <h4>When should I hire an agency instead of an individual?</h4>
+                    <p>Agencies suit larger or multi-disciplinary projects, like a full brand launch with design, video, and copy, where one team coordinates everything. Individual creators are often a great fit for focused tasks.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">3</div>
+                <div>
+                    <h4>How do I set up an agency?</h4>
+                    <p>Create an agency profile, add your team members, and showcase your combined portfolio. Your team can then send proposals and take on projects as the agency.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">4</div>
+                <div>
+                    <h4>Do the same protections apply?</h4>
+                    <p>Yes. Agency projects use the same milestone escrow, workrooms, and dispute resolution process as projects with individual creators.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box success">
+            <strong>Tip:</strong> Ask agencies who will work on your project day to day, and check those team members' portfolios.
+        </div>
+    </div>
+
+    <!-- Refunds & Disputes Panel -->
+    <div id="panel-disputes" role="tabpanel" aria-labelledby="tab-disputes" class="content-panel" aria-hidden="true">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Refunds &amp; Disputes</h2>
+            <p class="text-sm text-slate-500 mt-2">What happens when a project doesn't go to plan</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-sm p-6 sm:p-8 mb-6">
+            <div class="right-item">
+                <div class="right-number">1</div>
+                <div>
+                    <h4>The work isn't what I asked for. What should I do?</h4>
+                    <p>Start by explaining the issue to the creator in your workroom and request changes against the agreed brief. Most issues are resolved with a revision or an adjusted timeline.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">2</div>
+                <div>
+                    <h4>How do I raise a dispute?</h4>
+                    <p>If you can't reach agreement, open a dispute on the affected milestone. The funds are frozen in escrow and our support team steps in to mediate.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">3</div>
+                <div>
+                    <h4>How are disputes decided?</h4>
+                    <p>Support reviews the brief, proposal, messages, workroom notes, and delivered files from both sides, then releases the funds to the creator, refunds the client, or splits the amount based on work completed.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">4</div>
+                <div>
+                    <h4>Can I get a refund?</h4>
+                    <p>Funds still in escrow can be refunded if the creator doesn't deliver or a dispute is decided in your favour. Milestones you have already approved and released are treated as accepted.</p>
+                </div>
+            </div>
+            <div class="right-item">
+                <div class="right-number">5</div>
+                <div>
+                    <h4>What about cancelled bookings or digital purchases?</h4>
+                    <p>Contact support with your M-Pesa transaction reference. Eligibility for a refund depends on the booking or purchase and the applicable terms.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box warning">
+            <strong>Important:</strong> Keep communication and payments on Ujuzi.Space. We can only mediate disputes and issue refunds for work arranged and paid for through the platform.
+        </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="mt-14 relative overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-br from-[#0A66C2] via-[#0858a8] to-slate-900 p-8 sm:p-10 text-center shadow-xl shadow-slate-900/15">
+        <div class="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
+        <div class="absolute -left-12 bottom-0 h-32 w-32 rounded-full bg-white/5 blur-2xl pointer-events-none" aria-hidden="true"></div>
+        <div class="relative">
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-100/90">Next step</p>
+            <h3 class="mt-2 text-2xl sm:text-3xl font-bold text-white tracking-tight">Ready to start your project?</h3>
+            <p class="mt-3 max-w-lg mx-auto text-sm sm:text-base text-blue-100/95 leading-relaxed">
+                Browse verified creators, ask the community a question, or let the AI assistant help you scope your project.
+            </p>
+            <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                <a href="{% url 'creators_directory' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#0A66C2] shadow-md hover:bg-blue-50 transition-colors">
+                    Find a creator
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                    </svg>
+                </a>
+                <a href="{% url 'questions_list' %}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white hover:bg-white/15 transition-colors">
+                    Browse Q&amp;A
+                </a>
+                <a href="{% url 'ai_chat' %}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-transparent px-6 py-3.5 text-sm font-semibold text-white/95 hover:bg-white/10 transition-colors">
+                    AI assistant
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <p class="mt-10 text-center">
+        <a href="{% url 'home' %}" class="text-sm font-medium text-slate-500 hover:text-[#0A66C2] transition-colors">&larr; Back to home</a>
+    </p>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script nonce="{{ request.csp_nonce }}">
+function showPanel(panelId, btn) {
+    document.querySelectorAll('.topic-btn').forEach(function (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+
+    document.querySelectorAll('.content-panel').forEach(function (panel) {
+        panel.classList.remove('active');
+        panel.setAttribute('aria-hidden', 'true');
+    });
+    var target = document.getElementById('panel-' + panelId);
+    target.classList.add('active');
+    target.setAttribute('aria-hidden', 'false');
+
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    try {
+        history.replaceState(null, '', '#' + panelId);
+    } catch (e) { /* ignore */ }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    var hash = (window.location.hash || '').replace(/^#/, '');
+    var ids = ['hiring', 'payments', 'fees', 'verification', 'creators', 'agencies', 'disputes'];
+    if (hash && ids.indexOf(hash) !== -1) {
+        var tabBtn = document.getElementById('tab-' + hash);
+        if (tabBtn) showPanel(hash, tabBtn);
+    }
+});
+</script>
+{% endblock %}

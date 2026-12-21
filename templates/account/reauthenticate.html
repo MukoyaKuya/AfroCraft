@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Password | Ujuzi.Space{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-10">
+  <div class="bg-white rounded-2xl border border-gray-200 p-6">
+    <h1 class="text-2xl font-bold text-gray-900">Confirm it is you</h1>
+    <p class="mt-2 text-sm text-gray-500">Enter your password before continuing with this sensitive action.</p>
+    <form method="post" class="mt-6 space-y-4">
+      {% csrf_token %}
+      {{ redirect_field }}
+      {% if form.non_field_errors %}<p class="text-sm text-red-600">{{ form.non_field_errors.0 }}</p>{% endif %}
+      <div>
+        <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+        <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}" required autocomplete="current-password"
+               class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+        {% if form.password.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password.errors.0 }}</p>{% endif %}
+      </div>
+      <button type="submit" class="w-full px-6 py-2.5 bg-[#0A66C2] hover:bg-[#004182] text-white font-medium rounded-xl transition-colors">Continue</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

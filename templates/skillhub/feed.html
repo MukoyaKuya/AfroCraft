@@ -1,0 +1,1451 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+{% load rich_text %}
+{% load media_filters %}
+
+{% block title %}SkillHub | Ujuzi.Space{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/skillhub.css' %}">
+<link rel="alternate" type="application/rss+xml" title="Ujuzi.Space RSS Feed" href="{% url 'rss_feed' %}">
+<style>
+    .composer-trigger {
+        appearance: none;
+        width: 100%;
+        text-align: left;
+        cursor: pointer;
+        font: inherit;
+    }
+
+    .composer-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 23, 42, 0.58);
+        backdrop-filter: blur(4px);
+    }
+
+    .composer-overlay.is-open {
+        display: flex;
+    }
+
+    .composer-dialog {
+        width: min(680px, 100%);
+        max-height: min(880px, calc(100vh - 40px));
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+    }
+
+    .composer-header,
+    .composer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 20px;
+    }
+
+    .composer-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        border-bottom: 1px solid #e2e8f0;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+    }
+
+    .composer-header h2 {
+        margin: 0;
+        color: #0f172a;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .composer-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #475569;
+        cursor: pointer;
+    }
+
+    .composer-body {
+        display: grid;
+        gap: 16px;
+        padding: 20px;
+    }
+
+    .composer-field {
+        display: grid;
+        gap: 7px;
+    }
+
+    .composer-field label {
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .composer-field input,
+    .composer-field select,
+    .composer-field textarea {
+        box-sizing: border-box;
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        color: #0f172a;
+        font: inherit;
+        padding: 11px 12px;
+        outline: none;
+    }
+
+    .composer-field textarea {
+        min-height: 150px;
+        resize: vertical;
+    }
+
+    .composer-field input:focus,
+    .composer-field select:focus,
+    .composer-field textarea:focus {
+        border-color: #f97316;
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+    }
+
+    .composer-field-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .composer-image-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .composer-image-name {
+        overflow: hidden;
+        color: #64748b;
+        font-size: 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .composer-error {
+        display: none;
+        padding: 11px 12px;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 13px;
+    }
+
+    .composer-error.is-visible {
+        display: block;
+    }
+
+    .composer-actions {
+        position: sticky;
+        bottom: 0;
+        border-top: 1px solid #e2e8f0;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+    }
+
+    .composer-submit {
+        min-width: 130px;
+        border: 0;
+        border-radius: 8px;
+        background: #f97316;
+        color: #fff;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 11px 18px;
+    }
+
+    .composer-submit:disabled {
+        cursor: wait;
+        opacity: 0.65;
+    }
+
+    [data-theme="dark"] .composer-dialog,
+    [data-theme="dark"] .composer-header,
+    [data-theme="dark"] .composer-actions,
+    [data-theme="dark"] .composer-field input,
+    [data-theme="dark"] .composer-field select,
+    [data-theme="dark"] .composer-field textarea {
+        border-color: #374151;
+        background: #111827;
+        color: #f8fafc;
+    }
+
+    [data-theme="dark"] .composer-header h2,
+    [data-theme="dark"] .composer-field label {
+        color: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+        .composer-overlay {
+            align-items: flex-end;
+            padding: 0;
+        }
+
+        .composer-dialog {
+            max-height: 94vh;
+            border-radius: 12px 12px 0 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ujuzi-container">
+    <!-- Left Sidebar -->
+    <aside>
+
+        <div class="communities-card">
+            <div class="communities-header">Topics</div>
+            <a href="?filter=all"
+                class="community-item {% if not request.GET.filter or request.GET.filter == 'all' %}active{% endif %}">
+                <span class="community-icon"
+                    style="background: linear-gradient(135deg, #ea580c, #fb923c); color: white;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <circle cx="10" cy="10" r="4" />
+                    </svg>
+                </span>
+                All Posts
+            </a>
+            {% if user.is_authenticated %}
+            <a href="?filter=saved" class="community-item {% if request.GET.filter == 'saved' %}active{% endif %}">
+                <span class="community-icon" style="background: #fef3c7; color: #d97706;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                </span>
+                Saved
+            </a>
+            {% endif %}
+            <a href="?filter=WEB_DEV" class="community-item {% if request.GET.filter == 'WEB_DEV' %}active{% endif %}">
+                <span class="community-icon" style="background: #fce7f3; color: #db2777;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </span>
+                Web & App Dev
+            </a>
+            <a href="?filter=UI_UX" class="community-item {% if request.GET.filter == 'UI_UX' %}active{% endif %}">
+                <span class="community-icon" style="background: #d1fae5; color: #059669;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </span>
+                UI/UX Design
+            </a>
+            <a href="?filter=GRAPHIC_DESIGN"
+                class="community-item {% if request.GET.filter == 'GRAPHIC_DESIGN' %}active{% endif %}">
+                <span class="community-icon" style="background: #dbeafe; color: #2563eb;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </span>
+                Graphic & Brand
+            </a>
+            <a href="?filter=AI_DATA"
+                class="community-item {% if request.GET.filter == 'AI_DATA' %}active{% endif %}">
+                <span class="community-icon" style="background: #fee2e2; color: #dc2626;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2a11.954 11.954 0 01-7.834-3.056zM10 14a1 1 0 100-2 1 1 0 000 2zm1-4a1 1 0 11-2 0V7a1 1 0 112 0v3z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </span>
+                AI & Data
+            </a>
+            <a href="?filter=DIGITAL_MARKETING"
+                class="community-item {% if request.GET.filter == 'DIGITAL_MARKETING' %}active{% endif %}">
+                <span class="community-icon" style="background: #f1f5f9; color: #475569;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </span>
+                Digital Marketing
+            </a>
+        </div>
+
+        <!-- Resources -->
+        <div class="communities-card" style="margin-top: 12px;">
+            <div class="communities-header">Resources</div>
+            <a href="{% url 'faq' %}" class="community-item">
+                <span class="community-icon" style="background: #f0fdf4; color: #16a34a;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </span>
+                Help &amp; FAQ
+            </a>
+            <a href="{% url 'creators_directory' %}" class="community-item">
+                <span class="community-icon" style="background: #ffedd5; color: #ea580c;">
+                    <svg width="14" height="14" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                            d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+                    </svg>
+                </span>
+                Find Creators
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Feed -->
+    <main>
+        <div class="start-post">
+            <div class="start-post-top">
+                <img src="{{ user|profile_image_or_default }}" alt="{{ user.username }}" class="avatar post-avatar"
+                    style="object-fit: cover;">
+                {% if user.is_authenticated %}
+                <button type="button" class="start-input composer-trigger open-composer">
+                    SkillHub, Quick One
+                </button>
+                {% else %}
+                <a href="{% url 'ask_question' %}" class="start-input">SkillHub, Quick One</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if user.is_authenticated %}
+        <div id="composer-overlay" class="composer-overlay" aria-hidden="true">
+            <section class="composer-dialog" role="dialog" aria-modal="true" aria-labelledby="composer-title">
+                <div class="composer-header">
+                    <h2 id="composer-title">Create a SkillHub post</h2>
+                    <button type="button" class="composer-close" id="composer-close" aria-label="Close composer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6 6 18M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <form id="hub-composer-form" action="{% url 'ask_question' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="composer-body">
+                        <div class="composer-field">
+                            <label for="composer-post-title">Title</label>
+                            <input id="composer-post-title" name="title" type="text" maxlength="200" required
+                                placeholder="What would you like the creator community to discuss?">
+                            <div class="composer-field-meta">
+                                <span>Keep it clear and specific.</span>
+                                <span id="composer-title-count">0 / 200</span>
+                            </div>
+                        </div>
+
+                        <div class="composer-field">
+                            <label for="composer-skill-category">Topic</label>
+                            <select id="composer-skill-category" name="skill_category">
+                                <option value="">General discussion</option>
+                                {% for value, label in skill_categories %}
+                                <option value="{{ value }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="composer-field">
+                            <label for="composer-post-content">Post</label>
+                            <textarea id="composer-post-content" name="content" maxlength="2000" required
+                                placeholder="Share the question, facts, insight, or issue you want the community to consider."></textarea>
+                            <div class="composer-field-meta">
+                                <span>Avoid sharing sensitive personal information.</span>
+                                <span id="composer-content-count">0 / 2000</span>
+                            </div>
+                        </div>
+
+                        <div class="composer-field">
+                            <label for="composer-image">Image <span style="font-weight:400;color:#64748b;">(optional)</span></label>
+                            <div class="composer-image-row">
+                                <input id="composer-image" name="image" type="file" accept="image/jpeg,image/png">
+                                <span class="composer-image-name" id="composer-image-name">JPEG or PNG, maximum 5MB</span>
+                            </div>
+                        </div>
+
+                        <div id="composer-error" class="composer-error" role="alert"></div>
+                    </div>
+                    <div class="composer-actions">
+                        <span style="color:#64748b;font-size:12px;">Your post will appear in SkillHub immediately.</span>
+                        <button type="submit" class="composer-submit" id="composer-submit">Post</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+        {% endif %}
+
+        <!-- Search Bar -->
+        <div class="feed-search" style="margin-bottom: 12px;">
+            <form action="" method="get" style="position: relative;">
+                {% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+                {% if current_filter and current_filter != 'all' %}<input type="hidden" name="filter"
+                    value="{{ current_filter }}">{% endif %}
+                <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search discussions..."
+                    class="form-control" style="padding-left: 44px; border-radius: 20px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                    style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #666;">
+                    <path
+                        d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                </svg>
+            </form>
+        </div>
+
+        <div class="sort-bar">
+            <a href="?sort=recent{% if request.GET.filter %}&filter={{ request.GET.filter }}{% endif %}"
+                class="sort-tab {% if current_sort != 'top' %}active{% endif %}">Recent</a>
+            <a href="?sort=top{% if request.GET.filter %}&filter={{ request.GET.filter }}{% endif %}"
+                class="sort-tab {% if current_sort == 'top' %}active{% endif %}">Top</a>
+        </div>
+
+        <div id="posts-container">
+            {% include 'skillhub/partials/feed_post_list.html' %}
+        </div>
+
+        <div id="loading-skeleton" style="display: none;">
+            <!-- Skeleton Post Card -->
+            <div class="post-card" style="padding: 16px;">
+                <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                    <div
+                        style="width: 48px; height: 48px; background: rgba(0,0,0,0.05); border-radius: 50%; animation: pulse 1.5s infinite;">
+                    </div>
+                    <div style="flex: 1;">
+                        <div
+                            style="width: 40%; height: 14px; background: rgba(0,0,0,0.05); border-radius: 4px; margin-bottom: 8px; animation: pulse 1.5s infinite;">
+                        </div>
+                        <div
+                            style="width: 25%; height: 12px; background: rgba(0,0,0,0.05); border-radius: 4px; animation: pulse 1.5s infinite;">
+                        </div>
+                    </div>
+                </div>
+                <div
+                    style="width: 90%; height: 16px; background: rgba(0,0,0,0.05); border-radius: 4px; margin-bottom: 8px; animation: pulse 1.5s infinite;">
+                </div>
+                <div
+                    style="width: 100%; height: 60px; background: rgba(0,0,0,0.05); border-radius: 4px; animation: pulse 1.5s infinite;">
+                </div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes pulse {
+                0% {
+                    opacity: 0.6;
+                }
+
+                50% {
+                    opacity: 0.3;
+                }
+
+                100% {
+                    opacity: 0.6;
+                }
+            }
+
+            [data-theme="dark"] #loading-skeleton .post-card>div,
+            [data-theme="dark"] #loading-skeleton .post-card>div>div {
+                background: rgba(255, 255, 255, 0.05) !important;
+            }
+
+            @keyframes livePostGlow {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.28);
+                    transform: translateY(-4px);
+                }
+
+                100% {
+                    box-shadow: 0 0 0 0 rgba(234, 88, 12, 0);
+                    transform: translateY(0);
+                }
+            }
+
+            .post-card.live-post-new {
+                animation: livePostGlow 900ms ease-out;
+            }
+        </style>
+
+        {% if has_more %}
+        <div style="text-align: center; padding: 20px;">
+            <div class="spinner-border text-primary" id="loading"></div>
+        </div>
+        {% endif %}
+    </main>
+
+    <!-- Right Sidebar -->
+    <aside>
+        <div class="aside-card">
+            <div class="aside-header">Latest Updates</div>
+            <div class="aside-body" id="legal-updates-container">
+                <div style="text-align: center; padding: 16px; color: var(--text-secondary);">
+                    Loading...
+                </div>
+            </div>
+        </div>
+
+        <div class="aside-card">
+            <div class="aside-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <span>Sponsored</span>
+            </div>
+            <div class="aside-body" style="padding: 0;">
+                {% if active_ad %}
+                <a href="{{ active_ad.link_url|default:'#' }}" {% if active_ad.link_url %}target="_blank" {% endif %}
+                    class="block group relative overflow-hidden">
+                    {% if active_ad.media_type == 'VIDEO' %}
+                    <video src="{{ active_ad.media_file.url }}" autoplay muted loop playsinline
+                        class="w-full h-auto object-cover"></video>
+                    {% else %}
+                    <img src="{{ active_ad.media_file.url }}" alt="{{ active_ad.title }}"
+                        class="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105">
+                    {% endif %}
+                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors"></div>
+                    <!-- Verified Badge on Ad -->
+                    {% if active_ad.advertiser.is_creator %}
+                    <div
+                        class="absolute top-2 right-2 bg-white/90 backdrop-blur px-2 py-0.5 rounded-lg text-[10px] font-bold text-gray-900 shadow-sm flex items-center gap-1">
+                        <svg class="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        Verified
+                    </div>
+                    {% endif %}
+                </a>
+                <div class="p-3">
+                    <h4 class="font-bold text-sm text-gray-900 mb-1 leading-tight">{{ active_ad.title }}</h4>
+                    <p class="text-[10px] text-gray-500 mb-3 uppercase tracking-wide">Sponsored by {% if active_ad.advertiser %}{{ active_ad.advertiser.get_full_name|default:active_ad.advertiser.username }}{% elif active_ad.advertiser_name %}{{ active_ad.advertiser_name }}{% else %}Ujuzi.Space{% endif %}</p>
+                    <a href="{{ active_ad.link_url|default:'#' }}"
+                        class="block w-full text-center py-2 rounded-lg bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 transition-colors shadow-sm">
+                        Learn More
+                    </a>
+                </div>
+                {% else %}
+                <!-- Self Promo placeholder -->
+                <a href="#" class="block group relative overflow-hidden">
+                    <img src="{% static 'images/ad_placeholder.webp' %}" alt="Premium Services"
+                        class="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
+                        loading="lazy">
+                    <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors"></div>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- Theme Toggle Button -->
+<button id="theme-toggle" class="theme-toggle-btn" title="Toggle Dark Mode">
+    <svg id="moon-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        style="display: block;">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+    <svg id="sun-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        style="display: none; color: #FDB813;">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    </svg>
+</button>
+
+<div id="feed-config"
+    data-next-page="{{ next_page|default:2 }}"
+    data-has-more="{{ has_more|yesno:'true,false' }}"
+    data-current-sort="{{ current_sort|default:'new' }}"
+    data-current-filter="{{ current_filter|default:'all' }}"
+    data-search-query="{{ search_query|default:'' }}">
+</div>
+<script nonce="{{ request.csp_nonce }}">
+    function toggleSeeMore(e, btn) {
+        e.preventDefault();
+        var container = btn.closest('.post-text-preview');
+        if (!container) return;
+
+        if (container.classList.contains('is-collapsed')) {
+            container.classList.remove('is-collapsed');
+            container.classList.add('is-expanded');
+            btn.textContent = 'Show less';
+        } else {
+            container.classList.add('is-collapsed');
+            container.classList.remove('is-expanded');
+            btn.textContent = 'Read more';
+        }
+    }
+
+    function applyLiveCommentUpdate(data) {
+        const count = Number.parseInt(data.comment_count, 10) || 0;
+        document.querySelectorAll(`.post-card[data-id="${data.id}"]`).forEach(card => {
+            const wrapper = card.querySelector('.comment-count-wrapper');
+            if (!wrapper) return;
+            wrapper.dataset.count = count;
+            wrapper.textContent = `${count} comment${count === 1 ? '' : 's'}`;
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const config = document.getElementById('feed-config').dataset;
+        let page = parseInt(config.nextPage);
+        let loading = false;
+        let hasMore = config.hasMore === 'true';
+        const postsContainer = document.getElementById('posts-container');
+        const currentUserId = {% if request.user.is_authenticated %}{{ request.user.id }}{% else %}null{% endif %};
+
+        // Inline Ujuzi.Space post composer
+        const composerOverlay = document.getElementById('composer-overlay');
+        const composerForm = document.getElementById('hub-composer-form');
+        const composerTitle = document.getElementById('composer-post-title');
+        const composerContent = document.getElementById('composer-post-content');
+        const composerImage = document.getElementById('composer-image');
+        const composerError = document.getElementById('composer-error');
+        const composerSubmit = document.getElementById('composer-submit');
+
+        function updateComposerCounters() {
+            const titleCount = document.getElementById('composer-title-count');
+            const contentCount = document.getElementById('composer-content-count');
+            if (titleCount && composerTitle) titleCount.textContent = `${composerTitle.value.length} / 200`;
+            if (contentCount && composerContent) contentCount.textContent = `${composerContent.value.length} / 2000`;
+        }
+
+        function openComposer(event) {
+            if (!composerOverlay) return;
+            if (event) event.preventDefault();
+            composerOverlay.classList.add('is-open');
+            composerOverlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            window.setTimeout(() => composerTitle?.focus(), 80);
+        }
+
+        function closeComposer() {
+            if (!composerOverlay) return;
+            composerOverlay.classList.remove('is-open');
+            composerOverlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            composerError?.classList.remove('is-visible');
+        }
+
+        document.addEventListener('click', event => {
+            const trigger = event.target.closest('.open-composer');
+            if (trigger && composerOverlay) {
+                openComposer(event);
+            }
+        });
+
+        document.getElementById('composer-close')?.addEventListener('click', closeComposer);
+        composerOverlay?.addEventListener('click', event => {
+            if (event.target === composerOverlay) closeComposer();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && composerOverlay?.classList.contains('is-open')) closeComposer();
+        });
+        composerTitle?.addEventListener('input', updateComposerCounters);
+        composerContent?.addEventListener('input', updateComposerCounters);
+        composerImage?.addEventListener('change', () => {
+            const imageName = document.getElementById('composer-image-name');
+            if (imageName) imageName.textContent = composerImage.files[0]?.name || 'JPEG or PNG, maximum 5MB';
+        });
+        updateComposerCounters();
+
+        composerForm?.addEventListener('submit', event => {
+            event.preventDefault();
+            const title = composerTitle.value.trim();
+            const content = composerContent.value.trim();
+
+            if (title.length < 10 || content.length < 20) {
+                composerError.textContent = 'Add a descriptive title and a little more detail before posting.';
+                composerError.classList.add('is-visible');
+                return;
+            }
+
+            const image = composerImage.files[0];
+            if (image && (!['image/jpeg', 'image/png'].includes(image.type) || image.size > 5 * 1024 * 1024)) {
+                composerError.textContent = 'Images must be JPEG or PNG and no larger than 5MB.';
+                composerError.classList.add('is-visible');
+                return;
+            }
+
+            composerError.classList.remove('is-visible');
+            composerSubmit.disabled = true;
+            composerSubmit.textContent = 'Posting...';
+
+            fetch(composerForm.action, {
+                method: 'POST',
+                body: new FormData(composerForm),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(async response => {
+                    const contentType = response.headers.get('content-type') || '';
+                    const data = contentType.includes('application/json')
+                        ? await response.json()
+                        : null;
+                    if (!response.ok) {
+                        if (response.status === 403) {
+                            throw new Error('Your session expired. Refresh the page and try posting again.');
+                        }
+                        if (response.status === 413) {
+                            throw new Error('The selected image is too large. Choose an image smaller than 5MB.');
+                        }
+                        throw new Error(data?.error || 'Unable to publish the post. Please try again.');
+                    }
+                    if (!data) throw new Error('The post was published, but Ujuzi.Space could not refresh it automatically.');
+                    return data;
+                })
+                .then(data => {
+                    closeComposer();
+                    composerForm.reset();
+                    document.getElementById('composer-image-name').textContent = 'JPEG or PNG, maximum 5MB';
+                    updateComposerCounters();
+                    fetchAndPrependLivePost(data.id);
+                })
+                .catch(error => {
+                    composerError.textContent = error.message;
+                    composerError.classList.add('is-visible');
+                })
+                .finally(() => {
+                    composerSubmit.disabled = false;
+                    composerSubmit.textContent = 'Post';
+                });
+        });
+
+        // Theme Toggle Logic
+        const toggleBtn = document.getElementById('theme-toggle');
+        const moonIcon = document.getElementById('moon-icon');
+        const sunIcon = document.getElementById('sun-icon');
+        const html = document.documentElement;
+
+        // Check local storage for theme
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'dark') {
+            html.setAttribute('data-theme', 'dark');
+            if (moonIcon) moonIcon.style.display = 'none';
+            if (sunIcon) sunIcon.style.display = 'block';
+        }
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                if (html.getAttribute('data-theme') === 'dark') {
+                    html.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                    if (moonIcon) moonIcon.style.display = 'block';
+                    if (sunIcon) sunIcon.style.display = 'none';
+                } else {
+                    html.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    if (moonIcon) moonIcon.style.display = 'none';
+                    if (sunIcon) sunIcon.style.display = 'block';
+                }
+            });
+        }
+
+        // Toast Notification Helper
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.position = 'fixed';
+            toast.style.bottom = '80px';
+            toast.style.left = '50%';
+            toast.style.transform = 'translateX(-50%)';
+            toast.style.background = type === 'error' ? '#D93025' : '#057642';
+            toast.style.color = 'white';
+            toast.style.padding = '12px 24px';
+            toast.style.borderRadius = '8px';
+            toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            toast.style.zIndex = '10000';
+            toast.style.fontWeight = '600';
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s';
+
+            document.body.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.style.opacity = '1';
+            });
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function shouldInsertLivePost(post) {
+            const currentSort = config.currentSort || 'new';
+            const currentFilter = config.currentFilter || 'all';
+            const searchQuery = (config.searchQuery || '').trim();
+
+            if (searchQuery || currentFilter === 'saved' || currentSort === 'top') {
+                return false;
+            }
+
+            return currentFilter === 'all' || currentFilter === post.skill_category;
+        }
+
+        function removeEmptyFeedState() {
+            if (!postsContainer) return;
+            const emptyState = postsContainer.querySelector('.post-card:not([data-id])');
+            if (emptyState) emptyState.remove();
+        }
+
+        function fetchAndPrependLivePost(postId) {
+            if (!postsContainer || document.querySelector(`.post-card[data-id="${postId}"]`)) {
+                return;
+            }
+
+            fetch(`/web/skill-hub/posts/${encodeURIComponent(postId)}/`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(handleResponse)
+                .then(data => {
+                    if (!data.html || document.querySelector(`.post-card[data-id="${data.id}"]`)) {
+                        return;
+                    }
+                    removeEmptyFeedState();
+                    postsContainer.insertAdjacentHTML('afterbegin', data.html);
+                    const card = postsContainer.querySelector(`.post-card[data-id="${data.id}"]`);
+                    if (card) {
+                        card.classList.add('live-post-new');
+                        setTimeout(() => card.classList.remove('live-post-new'), 1000);
+                    }
+                    loadLatestUpdates();
+                })
+                .catch(err => console.error('Failed to load live Ujuzi.Space post:', err));
+        }
+
+        let skillHubSocket = null;
+        let skillHubReconnectTimer = null;
+        let skillHubHeartbeatTimer = null;
+        let skillHubReconnectDelay = 1000;
+        let engagementSyncTimer = null;
+
+        function applyLiveLikeUpdate(data) {
+            document.querySelectorAll(`.post-card[data-id="${data.id}"]`).forEach(card => {
+                const countSpan = card.querySelector('.like-count');
+                if (countSpan) countSpan.textContent = data.like_count;
+                const labelSpan = card.querySelector('.like-label');
+                if (labelSpan) labelSpan.textContent = data.like_count === 1 ? 'like' : 'likes';
+
+                // A like button is personalized. Only change its state for
+                // the browser belonging to the user who performed the vote.
+                if (currentUserId !== data.voter_id) return;
+
+                const voteBtn = card.querySelector('.vote-btn');
+                const icon = voteBtn?.querySelector('svg');
+                if (!voteBtn) return;
+
+                voteBtn.classList.toggle('liked', data.voted);
+                voteBtn.style.color = data.voted ? '#0073b1' : '';
+                if (icon) icon.setAttribute('fill', data.voted ? 'currentColor' : 'none');
+            });
+        }
+
+        function syncVisibleEngagementCounts() {
+            const ids = [...document.querySelectorAll('.post-card[data-id]')]
+                .map(card => card.dataset.id)
+                .filter(Boolean);
+            if (!ids.length) return;
+
+            fetch(`/web/skill-hub/like-counts/?ids=${encodeURIComponent(ids.join(','))}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(handleResponse)
+                .then(data => {
+                    (data.posts || []).forEach(post => applyLiveLikeUpdate({
+                        id: post.id,
+                        voter_id: currentUserId,
+                        voted: post.liked,
+                        like_count: post.like_count
+                    }));
+                    (data.posts || []).forEach(post => applyLiveCommentUpdate({
+                        id: post.id,
+                        comment_count: post.comment_count
+                    }));
+                })
+                .catch(error => console.warn('Unable to reconcile Ujuzi.Space engagement counts:', error));
+        }
+
+        function connectUjuziSpaceSocket() {
+            if (!window.WebSocket) return;
+            if (skillHubSocket && (
+                skillHubSocket.readyState === WebSocket.OPEN ||
+                skillHubSocket.readyState === WebSocket.CONNECTING
+            )) return;
+
+            const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+
+            const socket = new WebSocket(`${wsScheme}://${window.location.host}/ws/skillhub/`);
+            skillHubSocket = socket;
+
+            socket.onopen = () => {
+                skillHubReconnectDelay = 1000;
+                window.clearTimeout(skillHubReconnectTimer);
+                window.clearInterval(skillHubHeartbeatTimer);
+                skillHubHeartbeatTimer = window.setInterval(() => {
+                    if (socket.readyState === WebSocket.OPEN) {
+                        socket.send(JSON.stringify({ type: 'ping' }));
+                    }
+                }, 25000);
+                syncVisibleEngagementCounts();
+            };
+
+            socket.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'post.created' && shouldInsertLivePost(data)) {
+                    fetchAndPrependLivePost(data.id);
+                } else if (data.type === 'post.like_updated') {
+                    applyLiveLikeUpdate(data);
+                } else if (data.type === 'post.comment_updated') {
+                    applyLiveCommentUpdate(data);
+                    loadLatestUpdates();
+                }
+            };
+
+            socket.onclose = () => {
+                if (skillHubSocket === socket) skillHubSocket = null;
+                window.clearInterval(skillHubHeartbeatTimer);
+                window.clearTimeout(skillHubReconnectTimer);
+                skillHubReconnectTimer = window.setTimeout(connectUjuziSpaceSocket, skillHubReconnectDelay);
+                skillHubReconnectDelay = Math.min(skillHubReconnectDelay * 2, 15000);
+            };
+
+            socket.onerror = () => socket.close();
+        }
+
+        connectUjuziSpaceSocket();
+        engagementSyncTimer = window.setInterval(syncVisibleEngagementCounts, 5000);
+
+        // Infinite Scroll
+        window.addEventListener('scroll', () => {
+            if (loading || !hasMore) return;
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 500) {
+                loadMore();
+            }
+        });
+
+        function loadMore() {
+            if (loading || !hasMore) return;
+            loading = true;
+
+            // Show skeleton
+            const skeleton = document.getElementById('loading-skeleton');
+            const spinner = document.getElementById('loading'); // The bootstrap spinner
+            if (skeleton) skeleton.style.display = 'block';
+            if (spinner) spinner.style.display = 'inline-block';
+
+            const url = new URL(window.location);
+            url.searchParams.set('page', page);
+
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.html && postsContainer) postsContainer.insertAdjacentHTML('beforeend', data.html);
+                    hasMore = data.has_more;
+                    page = data.next_page;
+                    if (!hasMore) {
+                        const loader = document.getElementById('loading');
+                        if (loader) loader.remove();
+                    }
+                    loading = false;
+                })
+                .catch(() => {
+                    if (skeleton) skeleton.style.display = 'none';
+                    if (spinner) spinner.style.display = 'none';
+                    loading = false;
+                })
+                .finally(() => {
+                    if (skeleton) skeleton.style.display = 'none';
+                });
+        }
+
+        // Event Delegation for Buttons
+        document.addEventListener('click', e => {
+            // Vote Button (Questions) - OPTIMISTIC UI UPDATE
+            const voteBtn = e.target.closest('.vote-btn');
+            if (voteBtn) {
+                if (voteBtn.tagName === 'A') return; // Let unauthenticated users redirect
+
+                // DEBOUNCE: Prevent multiple clicks
+                if (voteBtn.dataset.processing === 'true') {
+                    e.preventDefault();
+                    return;
+                }
+
+                e.preventDefault();
+                voteBtn.dataset.processing = 'true';
+                const questionId = voteBtn.dataset.id;
+                const icon = voteBtn.querySelector('svg');
+                const card = voteBtn.closest('.post-card');
+                const countSpan = card.querySelector('.like-count');
+                const labelSpan = card.querySelector('.like-label');
+
+                // Save current state for rollback
+                const wasLiked = voteBtn.classList.contains('liked');
+                const currentCount = parseInt(countSpan?.textContent || '0');
+
+                // OPTIMISTIC UPDATE - Use add/remove instead of toggle
+                if (wasLiked) {
+                    voteBtn.classList.remove('liked');
+                    voteBtn.style.color = '';
+                    if (icon) icon.setAttribute('fill', 'none');
+                    const optimisticCount = Math.max(0, currentCount - 1);
+                    if (countSpan) countSpan.textContent = optimisticCount;
+                    if (labelSpan) labelSpan.textContent = optimisticCount === 1 ? 'like' : 'likes';
+                } else {
+                    voteBtn.classList.add('liked');
+                    voteBtn.style.color = '#0073b1';
+                    if (icon) icon.setAttribute('fill', 'currentColor');
+                    const optimisticCount = currentCount + 1;
+                    if (countSpan) countSpan.textContent = optimisticCount;
+                    if (labelSpan) labelSpan.textContent = optimisticCount === 1 ? 'like' : 'likes';
+                }
+
+                // Add subtle animation
+                voteBtn.style.transform = 'scale(1.1)';
+                setTimeout(() => voteBtn.style.transform = '', 200);
+
+                fetch(`/questions/${questionId}/upvote/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                    .then(handleResponse)
+                    .then(data => {
+                        if (data.success) {
+                            // Sync with server state (in case of race conditions)
+                            if (countSpan) countSpan.textContent = data.new_count;
+                            if (labelSpan) labelSpan.textContent = data.new_count === 1 ? 'like' : 'likes';
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Vote failed:', err);
+                        // ROLLBACK on error
+                        voteBtn.classList.toggle('liked', wasLiked);
+                        if (wasLiked) {
+                            voteBtn.style.color = '#0073b1';
+                            if (icon) icon.setAttribute('fill', 'currentColor');
+                        } else {
+                            voteBtn.style.color = '';
+                            if (icon) icon.setAttribute('fill', 'none');
+                        }
+                        if (countSpan) countSpan.textContent = currentCount;
+                        if (labelSpan) labelSpan.textContent = currentCount === 1 ? 'like' : 'likes';
+
+                        if (err.message === 'Authentication required') {
+                            showToast('Please login to vote', 'error');
+                        } else {
+                            showToast('Could not update vote', 'error');
+                        }
+                    })
+                    .finally(() => {
+                        voteBtn.dataset.processing = 'false';
+                    });
+            }
+
+            // Vote Button (Answers/Comments)
+            const answerVoteBtn = e.target.closest('.answer-vote-btn');
+            if (answerVoteBtn) {
+                e.preventDefault();
+                const answerId = answerVoteBtn.dataset.id;
+                const icon = answerVoteBtn.querySelector('svg');
+                const countSpan = answerVoteBtn.querySelector('.vote-count');
+
+                fetch(`/answers/${answerId}/upvote/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                })
+                    .then(handleResponse)
+                    .then(data => {
+                        if (data.success) {
+                            if (data.voted) {
+                                answerVoteBtn.classList.add('text-blue-600', 'dark:text-blue-400');
+                                if (icon) icon.setAttribute('fill', 'currentColor');
+                            } else {
+                                answerVoteBtn.classList.remove('text-blue-600', 'dark:text-blue-400');
+                                if (icon) icon.setAttribute('fill', 'none');
+                            }
+
+                            if (countSpan) {
+                                countSpan.textContent = data.new_count;
+                                countSpan.style.display = data.new_count > 0 ? 'inline' : 'none';
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        if (err.message === 'Authentication required') {
+                            showToast('Please login to like comments', 'error');
+                        } else {
+                            console.error('Answer vote failed:', err);
+                        }
+                    });
+            }
+
+            // Follow Button
+            const followBtn = e.target.closest('.follow-btn');
+            if (followBtn) {
+                e.preventDefault();
+                const id = followBtn.dataset.id;
+                if (!id) return;
+
+                // Optimistic UI update
+                const originalText = followBtn.textContent;
+                followBtn.textContent = '...';
+
+                fetch(`/creators/${id}/toggle-save/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                    .then(handleResponse)
+                    .then(data => {
+                        if (data.saved) {
+                            followBtn.innerHTML = '✓ Following';
+                            followBtn.style.background = 'var(--accent-bg)';
+                            followBtn.style.color = 'var(--accent)';
+                            followBtn.style.border = '1px solid transparent';
+                            showToast('Creator followed');
+                        } else {
+                            followBtn.textContent = '+ Follow';
+                            followBtn.style.background = 'transparent';
+                            followBtn.style.color = 'var(--accent)';
+                            followBtn.style.border = '1px solid var(--accent)';
+                            showToast('Creator unfollowed');
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        followBtn.textContent = originalText; // Revert on error
+                        if (err.message === 'Authentication required') {
+                            showToast('Please login to follow', 'error');
+                        } else {
+                            showToast('Action failed', 'error');
+                        }
+                    });
+            }
+
+            // Save Button (Bookmarking)
+            const saveBtn = e.target.closest('.save-btn');
+            if (saveBtn) {
+                e.preventDefault();
+                const questionId = saveBtn.dataset.id;
+
+                fetch(`/questions/${questionId}/save/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                    .then(handleResponse)
+                    .then(data => {
+                        if (data.success) {
+                            const textSpan = saveBtn.querySelector('.save-text');
+                            const icon = saveBtn.querySelector('svg');
+
+                            if (data.saved) {
+                                saveBtn.classList.add('active');
+                                if (textSpan) textSpan.textContent = 'Saved';
+                                if (icon) icon.setAttribute('fill', 'currentColor');
+                            } else {
+                                saveBtn.classList.remove('active');
+                                if (textSpan) textSpan.textContent = 'Save';
+                                if (icon) icon.setAttribute('fill', 'none');
+                            }
+                            showToast(data.saved ? 'Post saved' : 'Post removed from saved');
+                        }
+                    })
+                    .catch(err => {
+                        if (err.message === 'Authentication required') {
+                            showToast('Please login to save', 'error');
+                        } else {
+                            showToast('Action failed', 'error');
+                        }
+                    });
+            }
+        });
+
+        // Helper to handle Redirects (Auth)
+        function handleResponse(response) {
+            // If server redirected to login page (which usually returns 200 OK HTML)
+            if (response.redirected && response.url.includes('login')) {
+                window.location.href = response.url;
+                throw new Error('Redirecting to login');
+            }
+
+            // Check for HTML response (implies error or login page returned with 200)
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('text/html')) {
+                window.location.href = "{% url 'client_login' %}?next=" + encodeURIComponent(window.location.pathname);
+                throw new Error('Received HTML instead of JSON');
+            }
+
+            if (!response.ok) {
+                if (response.status === 401 || response.status === 403) {
+                    window.location.href = "{% url 'client_login' %}?next=" + encodeURIComponent(window.location.pathname);
+                    throw new Error('Authentication required');
+                }
+                throw new Error('Network response was not ok');
+            }
+
+            return response.json();
+        }
+
+        // Reply Logic
+        window.toggleReplyForm = function (id) {
+            const form = document.getElementById(`reply-form-${id}`);
+            if (form) {
+                form.classList.toggle('hidden');
+                if (!form.classList.contains('hidden')) {
+                    const textarea = form.querySelector('textarea');
+                    if (textarea) textarea.focus();
+                }
+            }
+        }
+
+        window.handleReplySubmit = function (event, parentId, questionId) {
+            event.preventDefault();
+            const form = event.target;
+            const button = form.querySelector('button[type="submit"]');
+            const content = form.querySelector('textarea').value;
+
+            // Optimistic UI could be complex here, so we stick to reload for now
+            button.disabled = true;
+
+            fetch(`/questions/${questionId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                body: `content=${encodeURIComponent(content)}&parent_id=${parentId}`
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Reload modal to show new nested comment
+                        openCommentModal(questionId);
+                        applyLiveCommentUpdate({ id: questionId, comment_count: data.comment_count });
+                    } else {
+                        alert('Error posting reply');
+                        button.disabled = false;
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    button.disabled = false;
+                });
+        }
+        // Fetch latest Ujuzi.Space activity and community updates.
+        const updatesContainer = document.getElementById('legal-updates-container');
+        function loadLatestUpdates() {
+            if (!updatesContainer) return;
+
+            fetch('{% url "skill_hub_updates" %}', { cache: 'no-store' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.updates && data.updates.length > 0) {
+                        updatesContainer.innerHTML = '';
+                        data.updates.forEach(item => {
+                            const el = document.createElement('div');
+                            el.className = 'news-item cursor-pointer hover:bg-gray-50';
+                            el.onclick = () => window.location.href = item.url;
+
+                            const title = document.createElement('div');
+                            title.className = 'news-title font-semibold text-gray-900 group-hover:text-blue-600 transition-colors';
+                            title.textContent = item.title;
+
+                            const meta = document.createElement('div');
+                            meta.className = 'news-meta text-xs text-gray-500 mt-1';
+                            meta.textContent = item.meta;
+
+                            el.appendChild(title);
+                            el.appendChild(meta);
+                            updatesContainer.appendChild(el);
+                        });
+                    } else {
+                        updatesContainer.innerHTML = '<div class="p-4 text-center text-gray-500 text-sm">No updates available</div>';
+                    }
+                })
+                .catch(err => {
+                    console.error('Failed to load updates:', err);
+                    updatesContainer.innerHTML = '<div class="p-4 text-center text-red-500 text-sm">Failed to load updates</div>';
+                });
+        }
+
+        loadLatestUpdates();
+        window.setInterval(loadLatestUpdates, 30000);
+    });
+</script>
+
+
+<!-- Comment Modal Overlay -->
+<div id="comment-modal"
+    class="fixed inset-0 bg-slate-900/45 z-50 hidden flex items-center justify-center p-4 backdrop-blur-[2px] transition-opacity opacity-0"
+    onclick="if(event.target === this) closeCommentModal()">
+    <div id="comment-modal-content"
+        class="bg-white w-full max-w-4xl rounded-3xl shadow-[0_24px_80px_rgba(15,23,42,0.28)] h-[min(86vh,820px)] flex flex-col transform transition-all scale-95 opacity-0 duration-200 overflow-hidden ring-1 ring-white/50">
+        <!-- Content injected here -->
+        <div class="flex items-center justify-center h-full">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+    function openCommentModal(id) {
+        const modal = document.getElementById('comment-modal');
+        const content = document.getElementById('comment-modal-content');
+
+        // Show modal with animation
+        modal.classList.remove('hidden');
+        // Force reflow
+        void modal.offsetWidth;
+
+        modal.classList.remove('opacity-0');
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100');
+
+        // Set loading state if empty or new id
+        content.innerHTML = '<div class="flex items-center justify-center h-full"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div></div>';
+
+        // Timeout for slow connections
+        const loadTimeout = setTimeout(() => {
+            content.innerHTML = `
+                <div class="p-8 text-center">
+                    <div class="text-gray-500 mb-4">Loading is taking longer than expected...</div>
+                    <button onclick="openCommentModal(${id})" class="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        }, 10000); // 10 second timeout
+
+        // Fetch partial
+        fetch(`/questions/${id}/`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(response => {
+                clearTimeout(loadTimeout); // Clear timeout on success
+                console.log('Comment fetch response:', response.status, response.statusText);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.text();
+            })
+            .then(html => {
+                console.log('Comment HTML received, length:', html.length);
+                content.innerHTML = html;
+                // Focus textarea if exists
+                const textarea = content.querySelector('textarea');
+                if (textarea) setTimeout(() => textarea.focus(), 100);
+            })
+            .catch(err => {
+                clearTimeout(loadTimeout);
+                console.error('Failed to load comments - Full error:', err);
+                console.error('Error type:', err.constructor.name);
+                console.error('Error message:', err.message);
+                content.innerHTML = `
+                    <div class="p-8 text-center">
+                        <div class="text-red-500 mb-4">Failed to load comments</div>
+                        <div class="text-xs text-gray-500 mb-4">Error: ${err.message}</div>
+                        <button onclick="openCommentModal(${id})" class="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">
+                            Retry
+                        </button>
+                    </div>
+                `;
+            });
+    }
+
+    function closeCommentModal() {
+        const modal = document.getElementById('comment-modal');
+        const content = document.getElementById('comment-modal-content');
+
+        modal.classList.add('opacity-0');
+        content.classList.remove('scale-100');
+        content.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 200);
+    }
+
+    function handleCommentSubmit(event, id) {
+        event.preventDefault();
+        const form = event.target;
+        const button = form.querySelector('button[type="submit"]');
+        const content = form.querySelector('textarea').value;
+
+        // Disable button
+        button.disabled = true;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>';
+
+        fetch(`/questions/${id}/`, {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: `content=${encodeURIComponent(content)}`
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Reload modal to show new comment
+                    openCommentModal(id);
+                    applyLiveCommentUpdate({ id, comment_count: data.comment_count });
+                } else {
+                    alert('Error posting comment');
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                button.disabled = false;
+                button.innerHTML = originalText;
+            });
+    }
+</script>
+{% endblock %}

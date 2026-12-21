@@ -1,0 +1,117 @@
+{% load static %}
+
+<!-- Trust Section - Deep Dark Background -->
+<section class="bg-[#0B0F19] py-20 border-y border-white/[0.05] relative overflow-hidden">
+    <!-- Decorative background elements -->
+    <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-orange-500/5 blur-[120px] rounded-full -mr-48 -mt-48"></div>
+    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-500/5 blur-[120px] rounded-full -ml-48 -mb-48"></div>
+    
+    <div class="container mx-auto px-4 max-w-6xl relative z-10">
+        
+        <!-- Header -->
+        <div class="mb-14 text-center md:text-left">
+            <h3 class="text-3xl md:text-4xl font-extrabold text-white mb-4 tracking-tight">
+                Why clients choose <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-orange-600">Ujuzi.Space</span>
+            </h3>
+            <p class="text-lg text-gray-400 max-w-2xl leading-relaxed">
+                Find independent creators, explore their services, and manage project work in one place.
+            </p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-14">
+            
+            <!-- Creator Services -->
+            <div class="group bg-white/[0.03] backdrop-blur-xl rounded-2xl p-8 border border-white/[0.05] hover:border-orange-500/30 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_rgba(249,115,22,0.1)]">
+                <div class="flex flex-col gap-6">
+                    <!-- Verified Creators Badge -->
+                    <div class="bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-4 rounded-2xl w-fit border border-white/[0.05] group-hover:bg-white/[0.1] transition-colors flex items-center gap-2">
+                        <svg class="w-6 h-6 text-orange-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                        <span class="text-white font-bold text-lg">Verified</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                             <p class="text-2xl font-bold text-white tracking-tight">Verified Creators</p>
+                             <div class="w-5 h-5 bg-orange-500/20 rounded-full flex items-center justify-center">
+                                 <svg class="w-3 h-3 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
+                                     <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                 </svg>
+                             </div>
+                        </div>
+                        <p class="text-gray-400 leading-relaxed">Identity-checked creators with portfolios you can review before you hire.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Creators -->
+            <div class="group bg-white/[0.03] backdrop-blur-xl rounded-2xl p-8 border border-white/[0.05] hover:border-blue-500/30 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_rgba(59,130,246,0.1)]">
+                <div class="flex flex-col gap-6">
+                    <div class="bg-gradient-to-br from-blue-500/20 to-blue-500/5 p-4 rounded-2xl w-fit border border-blue-500/10 group-hover:bg-blue-500/20 transition-colors">
+                        <div class="text-3xl font-black text-blue-400 font-mono">{{ creator_count }}{% if creator_count > 500 %}+{% endif %}</div>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-white mb-2 tracking-tight">Skilled Creators</p>
+                        <p class="text-gray-400 leading-relaxed">Discover independent professionals offering digital skills and services.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments -->
+            <div class="group bg-white/[0.03] backdrop-blur-xl rounded-2xl p-8 border border-white/[0.05] hover:border-green-500/30 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_40px_-15px_rgba(34,197,94,0.1)]">
+                <div class="flex flex-col gap-6">
+                    <!-- Payment options -->
+                    <div class="bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-4 rounded-2xl w-fit border border-white/[0.05] group-hover:bg-white/[0.1] transition-colors">
+                        <span class="text-white font-bold text-lg">Pay</span>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-bold text-white mb-2 tracking-tight">Secure Payments</p>
+                        <p class="text-gray-400 leading-relaxed">Use the platform's payment and escrow tools for eligible project work.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Trust Markers -->
+        <div class="flex flex-wrap gap-8 items-center justify-center text-sm border-t border-white/[0.05] pt-12">
+            <div class="flex items-center gap-3 text-gray-400 group cursor-default">
+                <div class="w-10 h-10 bg-white/[0.03] rounded-full flex items-center justify-center border border-white/[0.05] group-hover:border-orange-500/30 transition-colors">
+                    <svg class="w-5 h-5 text-orange-500/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <span class="font-medium group-hover:text-gray-300 transition-colors">Project and service tools</span>
+            </div>
+            <div class="flex items-center gap-3 text-gray-400 group cursor-default">
+                <div class="w-10 h-10 bg-white/[0.03] rounded-full flex items-center justify-center border border-white/[0.05] group-hover:border-blue-500/30 transition-colors">
+                    <svg class="w-5 h-5 text-blue-500/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                </div>
+                <span class="font-medium group-hover:text-gray-300 transition-colors">Data encrypted & secure</span>
+            </div>
+            <div class="flex items-center gap-3 text-gray-400 group cursor-default">
+                <div class="w-10 h-10 bg-white/[0.03] rounded-full flex items-center justify-center border border-white/[0.05] group-hover:border-green-500/30 transition-colors">
+                    <svg class="w-5 h-5 text-green-500/70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <span class="font-medium group-hover:text-gray-300 transition-colors">Creator and client community</span>
+            </div>
+        </div>
+
+        <!-- Call to action -->
+        <div class="text-center mt-12">
+            <a href="{% url 'services' %}" class="inline-flex items-center gap-3 px-6 py-3 bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.1] rounded-full text-orange-400 hover:text-orange-300 font-semibold transition-all group overflow-hidden relative">
+                <span class="relative z-10">Explore creator services</span>
+                <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                </svg>
+                <div class="absolute inset-0 bg-gradient-to-r from-orange-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            </a>
+        </div>
+
+    </div>
+</section>

@@ -1,0 +1,714 @@
+/* Ujuzi.Space admin interface styling */
+
+:root {
+    --azure-blue: #0078D4;
+    --slate-800: #1E293B;
+    --slate-600: #475569;
+    --slate-400: #94A3B8;
+    --slate-100: #F1F5F9;
+}
+
+/* Global Type & Baseline */
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Data Tables (Changelists) */
+#changelist {
+    background: transparent !important;
+}
+
+#changelist table {
+    border-radius: 1.5rem !important;
+    overflow: hidden !important;
+    border: 1px solid #E2E8F0 !important;
+    background: #fff !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+}
+
+#changelist table thead th {
+    background: #F8FAFC !important;
+    padding: 16px !important;
+    font-weight: 800 !important;
+    font-size: 0.7rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: var(--slate-600) !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+}
+
+#changelist table thead th a {
+    color: inherit !important;
+}
+
+#changelist table tbody tr td {
+    padding: 14px 16px !important;
+    font-size: 0.85rem !important;
+    color: var(--slate-800) !important;
+    border-bottom: 1px solid #F8FAFC !important;
+}
+
+#changelist table tbody tr:hover td {
+    background-color: var(--slate-100) !important;
+}
+
+/* Forms (Changeforms) */
+.module {
+    padding: 2rem !important;
+}
+
+.form-row {
+    padding: 1.5rem 0 !important;
+    border-bottom: 1px solid #F1F5F9 !important;
+}
+
+label {
+    font-weight: 700 !important;
+    color: var(--slate-800) !important;
+    font-size: 0.8rem !important;
+    margin-bottom: 0.5rem !important;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+input[type=text], input[type=password], input[type=email], textarea, select {
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 12px 16px !important;
+    font-size: 0.9rem !important;
+    width: 100% !important;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02) !important;
+    transition: all 0.2s ease !important;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--azure-blue) !important;
+    box-shadow: 0 0 0 4px rgba(0, 120, 212, 0.1) !important;
+    outline: none !important;
+}
+
+/* Minimalist Data-Grid Reset & Spatial Neutralization */
+#changelist-filter {
+    display: none !important; 
+    width: 0 !important;
+    margin: 0 !important;
+}
+
+#changelist.filtered {
+    margin-right: 0 !important;
+}
+
+#changelist.filtered #changelist-form {
+    margin-right: 0 !important;
+    width: 100% !important;
+}
+
+#changelist {
+    display: block !important;
+    width: 100% !important;
+    background: transparent !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#changelist-form {
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+.filtered #changelist-form {
+    margin: 0 !important;
+    width: 100% !important;
+}
+
+/*
+ * Django reserves 270px for #changelist-filter whenever the element exists,
+ * even when our admin theme hides it. Reclaim that column across every
+ * changelist so search, actions, results, and pagination share one alignment.
+ */
+body.change-list #content,
+body.change-list #content-main,
+body.change-list .colM,
+body.change-list #changelist,
+body.change-list #changelist .changelist-form-container,
+body.change-list #changelist .changelist-form-container > div,
+body.change-list #changelist-form,
+body.change-list #toolbar,
+body.change-list .actions,
+body.change-list .results,
+body.change-list .paginator {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+}
+
+body.change-list #changelist .changelist-form-container {
+    display: block !important;
+}
+
+body.change-list #changelist .changelist-form-container:has(#changelist-filter) > div,
+body.change-list #changelist .changelist-form-container:not(:has(#changelist-filter)) > div {
+    width: 100% !important;
+    max-width: none !important;
+    flex: none !important;
+}
+
+body.change-list #changelist-filter {
+    display: none !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.change-list .results {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+}
+
+body.change-list .results table {
+    width: 100% !important;
+    min-width: max-content !important;
+}
+
+/* Refined changelist workspace */
+body.change-list #content-main {
+    position: relative !important;
+}
+
+body.change-list .object-tools {
+    display: flex !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    margin: 0 0 14px !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+body.change-list .object-tools li {
+    margin: 0 !important;
+}
+
+body.change-list .object-tools a,
+body.change-list .object-tools a:link,
+body.change-list .object-tools a:visited {
+    display: inline-flex !important;
+    float: none !important;
+    align-items: center !important;
+    min-height: 42px !important;
+    padding: 0 18px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background-color: #0f172a !important;
+    background-image: none !important;
+    color: #fff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12) !important;
+}
+
+body.change-list .object-tools a.addlink::before {
+    content: "\f067";
+    margin-right: 8px;
+    font-family: "Font Awesome 5 Free";
+    font-size: 10px;
+    font-weight: 900;
+}
+
+body.change-list #toolbar {
+    margin: 0 0 14px !important;
+    padding: 10px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+body.change-list #changelist-search {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.change-list #changelist-search > br.clear,
+body.change-list #changelist-search > .help {
+    display: none !important;
+}
+
+body.change-list #changelist-search > div {
+    display: grid !important;
+    grid-template-columns: 34px minmax(0, 1fr) auto !important;
+    gap: 8px !important;
+    align-items: center !important;
+}
+
+body.change-list #changelist-search label {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+}
+
+body.change-list #changelist-search label img {
+    width: 16px !important;
+    height: 16px !important;
+    opacity: 0.52 !important;
+}
+
+body.change-list #toolbar #searchbar {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+}
+
+body.change-list #toolbar #searchbar:focus {
+    border-color: #94a3b8 !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.16) !important;
+}
+
+body.change-list #toolbar form input[type="submit"] {
+    height: 40px !important;
+    margin: 0 !important;
+    padding: 0 18px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: #0f172a !important;
+    color: #fff !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+}
+
+body.change-list #changelist-form > .actions {
+    min-height: 54px !important;
+    margin: 0 0 14px !important;
+    padding: 8px 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+body.change-list #changelist-form > .actions label {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    color: #64748b !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.05em !important;
+}
+
+body.change-list #changelist-form > .actions select {
+    box-sizing: border-box !important;
+    width: min(300px, 38vw) !important;
+    height: 36px !important;
+    margin: 0 !important;
+    padding: 0 34px 0 10px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 7px !important;
+    background-color: #f8fafc !important;
+    color: #334155 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+body.change-list #changelist-form > .actions .button {
+    height: 36px !important;
+    padding: 0 15px !important;
+    border-radius: 7px !important;
+    background: #334155 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+}
+
+body.change-list #changelist-form > .actions .action-counter {
+    margin-left: auto !important;
+    color: #94a3b8 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+}
+
+body.change-list .results {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045) !important;
+}
+
+body.change-list #changelist table {
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+body.change-list #changelist table thead th {
+    height: 46px !important;
+    padding: 0 14px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    color: #64748b !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+}
+
+body.change-list #changelist table tbody th,
+body.change-list #changelist table tbody td {
+    height: 58px !important;
+    padding: 9px 14px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    background: #fff !important;
+    color: #334155 !important;
+    font-size: 12px !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+}
+
+body.change-list #changelist table tbody th {
+    color: #0f172a !important;
+    font-size: 13px !important;
+    font-weight: 750 !important;
+}
+
+body.change-list #changelist table tbody tr:last-child th,
+body.change-list #changelist table tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+body.change-list #changelist table tbody tr:hover th,
+body.change-list #changelist table tbody tr:hover td {
+    background: #f8fafc !important;
+}
+
+body.change-list .action-checkbox-column,
+body.change-list td.action-checkbox {
+    width: 42px !important;
+    text-align: center !important;
+}
+
+body.change-list input[type="checkbox"] {
+    width: 15px !important;
+    height: 15px !important;
+    accent-color: #2563eb !important;
+}
+
+body.change-list .admin-count-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 28px !important;
+    height: 24px !important;
+    padding: 0 8px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 999px !important;
+    background: #f8fafc !important;
+    color: #475569 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+}
+
+body.change-list .admin-delete-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    min-height: 32px !important;
+    padding: 0 10px !important;
+    border: 1px solid #fecaca !important;
+    border-radius: 7px !important;
+    background: #fff !important;
+    color: #dc2626 !important;
+    font-size: 11px !important;
+    font-weight: 750 !important;
+    text-decoration: none !important;
+}
+
+body.change-list .admin-delete-link:hover {
+    border-color: #fca5a5 !important;
+    background: #fef2f2 !important;
+}
+
+body.change-list #changelist .changelist-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 58px !important;
+    margin-top: 12px !important;
+    padding: 8px 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+
+body.change-list #changelist .changelist-footer .paginator {
+    width: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #64748b !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+
+body.change-list #changelist .changelist-footer input.default {
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    border-radius: 7px !important;
+    background: #2563eb !important;
+    color: #fff !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+}
+
+@media (max-width: 820px) {
+    body.change-list #changelist-form > .actions {
+        flex-wrap: wrap !important;
+    }
+
+    body.change-list #changelist-form > .actions label {
+        width: 100% !important;
+    }
+
+    body.change-list #changelist-form > .actions select {
+        width: 100% !important;
+    }
+
+    body.change-list #changelist-form > .actions .action-counter {
+        margin-left: 0 !important;
+    }
+}
+
+/* Integrated Search Bar (Single-Line Surgical Density) */
+#changelist-search {
+    background: #ffffff !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 4px 8px !important;
+    margin-bottom: 24px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: 44px !important; /* Extremely compact */
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
+}
+
+#changelist-search h2 {
+    display: none !important;
+}
+
+#changelist-search label {
+    display: none !important;
+}
+
+#changelist-search input[type="text"] {
+    flex: 1 !important;
+    border: none !important;
+    height: 100% !important;
+    background: transparent !important;
+    font-size: 0.8rem !important;
+    color: var(--slate-800) !important;
+    box-shadow: none !important;
+    padding: 0 8px !important;
+    margin: 0 !important;
+}
+
+#changelist-search input[type="submit"] {
+    background: var(--slate-900) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 6px !important;
+    padding: 0 16px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    cursor: pointer !important;
+    height: 32px !important;
+    margin: 0 !important;
+}
+
+/* Precise Data Ledger (Flexible Layout) */
+#changelist table {
+    width: 100% !important;
+    table-layout: auto !important; /* Switch to auto for better column distribution */
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    background: #ffffff !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+}
+
+#changelist table thead th {
+    padding: 14px 18px !important;
+    background: #F8FAFC !important;
+    color: var(--slate-400) !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    border-bottom: 2px solid #F1F5F9 !important;
+    text-align: left !important;
+}
+
+#changelist table tbody tr td {
+    padding: 14px 18px !important;
+    border-bottom: 1px solid #F8FAFC !important;
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+}
+
+/* Individual Column Control */
+td.field-email, td.field-title {
+    color: var(--slate-900) !important;
+    font-weight: 700 !important;
+    max-width: 450px !important; /* More room for emails */
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+td.field-content_preview, td.field-preview {
+    color: var(--slate-600) !important;
+    font-size: 11px !important;
+    opacity: 0.8 !important;
+    max-width: 600px !important;
+}
+
+/* High-Contrast Data */
+#changelist table tbody tr td a, 
+td.field-title, td.field-full_name, td.field-email {
+    color: var(--slate-900) !important;
+    font-weight: 700 !important;
+}
+
+/* Surgical Truncation for Previews */
+td.field-content_preview, td.field-preview {
+    color: var(--slate-600) !important;
+    font-size: 11px !important;
+    opacity: 0.8 !important;
+    max-width: 500px !important; /* Expansion allowed */
+}
+
+/* Date Hierarchy & Breadcrumbs Cleanup */
+.xfull { display: block !important; margin-bottom: 10px !important; }
+.date-hierarchy {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    color: var(--slate-400) !important;
+    margin-bottom: 20px !important;
+    display: block !important;
+}
+
+.date-hierarchy a {
+    color: var(--azure-blue) !important;
+    margin: 0 5px !important;
+}
+
+/* Elegance & Depth Extensions */
+:root {
+    --azure-blue: #0078D4;
+    --indigo-700: #4338CA;
+    --slate-900: #0F172A;
+    --shadow-soft: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 10px -2px rgba(0, 0, 0, 0.03);
+    --shadow-premium: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Glassmorphism Header */
+header {
+    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+}
+
+/* Unified Action Bar */
+.actions {
+    background: #fff !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 1rem !important;
+    padding: 12px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    box-shadow: var(--shadow-soft) !important;
+    margin-bottom: 2rem !important;
+}
+
+.actions select {
+    border: none !important;
+    background: transparent !important;
+    font-weight: 700 !important;
+    font-size: 0.75rem !important;
+    color: var(--slate-600) !important;
+    width: auto !important;
+    cursor: pointer;
+}
+
+.actions .button {
+    background: var(--slate-900) !important;
+    color: #fff !important;
+    padding: 8px 20px !important;
+    border-radius: 8px !important;
+    font-size: 0.7rem !important;
+}
+
+/* Add Buttons (Add User, etc) */
+.addlink {
+    background: linear-gradient(135deg, var(--azure-blue) 0%, var(--indigo-700) 100%) !important;
+    color: #fff !important;
+    padding: 10px 24px !important;
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 120, 212, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+.addlink:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 120, 212, 0.4) !important;
+}
+
+/* Active Nav State Depth */
+nav a.bg-blue-50 {
+    box-shadow: 0 4px 6px -1px rgba(0, 120, 212, 0.1) !important;
+    border: 1px solid rgba(0, 120, 212, 0.1) !important;
+}
+
+/* Typography Refinement */
+h1, h2, h3 {
+    letter-spacing: -0.025em !important;
+}
+
+/* Soft Border Tables */
+#changelist table {
+    border: 1px solid rgba(226, 232, 240, 0.8) !important;
+    box-shadow: var(--shadow-soft) !important;
+}
+
+#changelist table thead th {
+    border-bottom: 2px solid #F1F5F9 !important;
+}

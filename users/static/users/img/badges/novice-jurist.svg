@@ -1,0 +1,41 @@
+<svg width="140" height="160" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#nj_shadow)">
+    <!-- Emerald ribbon -->
+    <path d="M28 88H112V158L70 136L28 158V88Z" fill="#059669"/>
+    <path d="M28 80H112V150L70 128L28 150V80Z" fill="#065F46"/>
+    <path d="M112 158V88H104V152L112 158Z" fill="#047857"/>
+    <path d="M28 158V88H36V152L28 158Z" fill="#047857"/>
+    <rect x="28" y="92" width="84" height="48" fill="url(#nj_ribbon_fade)"/>
+
+    <!-- Outer gold rim -->
+    <circle cx="70" cy="62" r="54" fill="#FFDE69" stroke="#6E5600" stroke-width="1.5"/>
+    <circle cx="70" cy="62" r="46" fill="#9C7A01"/>
+    <circle cx="70" cy="62" r="40" fill="#065F46" stroke="#D1A635" stroke-width="5"/>
+
+    <!-- Graduation cap -->
+    <path d="M70 38L34 52L70 66L106 52L70 38Z" fill="#FFDE69"/>
+    <path d="M70 38L34 52L70 54.5L106 52L70 38Z" fill="#FFF1A8"/>
+    <path d="M48 56V72C48 72 56 80 70 80C84 80 92 72 92 72V56L70 66L48 56Z" fill="#047857"/>
+    <path d="M48 56L70 66L92 56V60L70 70L48 60V56Z" fill="#10B981"/>
+    <!-- Tassel -->
+    <path d="M106 52V74" stroke="#FFDE69" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="106" cy="78" r="4" fill="#FBBF24"/>
+    <!-- Cap button -->
+    <circle cx="70" cy="50" r="3.5" fill="#F59E0B"/>
+  </g>
+  <defs>
+    <filter id="nj_shadow" x="0" y="0" width="140" height="160" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset dx="3" dy="3"/>
+      <feGaussianBlur stdDeviation="2.5"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="drop"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="drop"/>
+    </filter>
+    <linearGradient id="nj_ribbon_fade" x1="70" y1="92" x2="70" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#065F46" stop-opacity="0"/>
+      <stop offset="1" stop-color="#022C22" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+</svg>

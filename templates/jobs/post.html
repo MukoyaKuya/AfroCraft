@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Post a Project | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Breadcrumbs -->
+    {% include 'components/breadcrumbs.html' with items=breadcrumbs %}
+
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">Post a Project</h1>
+        <p class="text-gray-500 mt-1">Describe your project requirements and receive proposals from qualified creators and agencies</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
+        <form method="POST" class="p-8 space-y-6">
+            {% csrf_token %}
+
+            <!-- Job Title -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-900 mb-2">Project Title *</label>
+                <input type="text" name="title" required placeholder="e.g., Build custom SaaS platform or Mobile App UI/UX"
+                       class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent transition-all text-gray-900">
+                <p class="text-xs text-gray-500 mt-1">Keep it clear and specific to attract top African digital creators</p>
+            </div>
+
+            <!-- Job Type -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-900 mb-2">Contract / Project Type *</label>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {% for value, label in job_types %}
+                    <label class="relative flex items-center justify-center p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-[#0A66C2] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-blue-50 transition-all">
+                        <input type="radio" name="job_type" value="{{ value }}" required class="sr-only peer">
+                        <div class="text-center">
+                            {% if value == 'DESIGN_CREATIVE' %}
+                            <svg class="w-6 h-6 mx-auto mb-1 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                            </svg>
+                            {% elif value == 'CONSULTING' %}
+                            <svg class="w-6 h-6 mx-auto mb-1 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                            </svg>
+                            {% elif value == 'CONTENT_WRITING' %}
+                            <svg class="w-6 h-6 mx-auto mb-1 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            {% elif value == 'VIDEO_AUDIO' %}
+                            <svg class="w-6 h-6 mx-auto mb-1 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            {% else %}
+                            <svg class="w-6 h-6 mx-auto mb-1 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            {% endif %}
+                            <span class="text-xs font-medium text-gray-700">{{ label }}</span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                <p class="text-xs text-gray-500 mt-2">
+                    <strong class="text-purple-600">Note:</strong> Milestone escrow protects your budget until deliverables are approved
+                </p>
+            </div>
+
+            <!-- Skill Category & County -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2">Category & Skill *</label>
+                    <select name="skill_category" required
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        <option value="">Select digital skill category</option>
+                        {% for value, label in skill_categories %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2">Location *</label>
+                    <select name="county" required
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        <option value="">Select county</option>
+                        {% for value, label in counties %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-900 mb-2">Project Brief & Deliverables *</label>
+                <textarea name="description" required rows="6" placeholder="Describe your project requirements in detail. Include:
+- Background on your brand or product
+- What work needs to be done
+- Any specific requirements or qualifications
+- Timeline expectations"
+                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent resize-none"></textarea>
+            </div>
+
+            <!-- Budget Section -->
+            <div class="bg-gray-50 rounded-xl p-6">
+                <label class="block text-sm font-semibold text-gray-900 mb-4">Budget</label>
+
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <label class="relative flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-[#0A66C2] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-white bg-white transition-all">
+                        <input type="radio" name="budget_type" value="FIXED" class="sr-only peer">
+                        <span class="text-sm font-medium text-gray-700">Fixed Price</span>
+                    </label>
+                    <label class="relative flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-[#0A66C2] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-white bg-white transition-all">
+                        <input type="radio" name="budget_type" value="HOURLY" class="sr-only peer">
+                        <span class="text-sm font-medium text-gray-700">Hourly Rate</span>
+                    </label>
+                    <label class="relative flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-[#0A66C2] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-white bg-white transition-all">
+                        <input type="radio" name="budget_type" value="NEGOTIABLE" class="sr-only peer" checked>
+                        <span class="text-sm font-medium text-gray-700">Negotiable</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">Min Budget (KES)</label>
+                        <input type="number" name="budget_min" placeholder="e.g., 5000"
+                               class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">Max Budget (KES)</label>
+                        <input type="number" name="budget_max" placeholder="e.g., 50000"
+                               class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deadline & Urgency -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2">Deadline (Optional)</label>
+                    <input type="date" name="deadline"
+                           class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+                <div class="flex items-end">
+                    <label class="flex items-center gap-3 cursor-pointer p-4 border border-gray-200 rounded-xl w-full hover:border-red-300 has-[:checked]:border-red-500 has-[:checked]:bg-red-50 transition-all">
+                        <input type="checkbox" name="urgency" class="w-5 h-5 rounded text-red-600 border-gray-300 focus:ring-red-500">
+                        <div>
+                            <span class="font-medium text-gray-900">🔥 Mark as Urgent</span>
+                            <p class="text-xs text-gray-500">Gets priority visibility</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="pt-4 border-t border-gray-100">
+                <button type="submit" class="w-full bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl">
+                    Post Project
+                </button>
+                <p class="text-xs text-center text-gray-500 mt-3">
+                    By posting, you agree to our Terms of Service. Escrow payment secures your funds until delivery.
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

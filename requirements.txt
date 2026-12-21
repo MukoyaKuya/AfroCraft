@@ -1,0 +1,82 @@
+# Ujuzi.Space Dependencies
+# =======================
+# Install with: pip install -r requirements.txt
+
+# Django Framework
+Django>=6.1,<6.2
+
+# Production Web Server (replaces runserver)  
+# Usage: daphne config.asgi:application  OR  gunicorn config.wsgi:application
+gunicorn>=21.0
+gevent>=23.0  # Async worker for better concurrency
+daphne>=4.0   # ASGI server for WebSocket support (Django Channels)
+uvicorn>=0.30  # ASGI worker for Gunicorn multi-process HTTP/WebSocket serving
+
+# WebSocket / Real-time (Django Channels)
+channels>=4.0
+channels-redis>=4.0
+
+# PDF text extraction for AI Document Review (optional, graceful fallback if missing)
+pdfminer.six>=20221105
+
+# Database URL Parser (enables PostgreSQL via DATABASE_URL)
+dj-database-url>=2.0
+
+# PostgreSQL Driver (required for production)
+psycopg2-binary>=2.9
+
+# Static Files (already installed, listed for completeness)
+whitenoise>=6.6
+
+# Content Security Policy
+django-csp>=3.8
+
+# Environment Variables
+python-dotenv>=1.0
+
+# Image Processing (for profile photos, logos)
+Pillow>=10.0
+
+# Rate Limiting (for API protection)
+django-ratelimit>=4.0
+
+# HTTP Requests
+requests>=2.31.0
+
+# Google Cloud Storage (for media files in production)
+django-storages[google]>=1.14
+google-cloud-storage>=2.10
+
+# Math filters for templates
+django-mathfilters>=1.0
+
+# AI / LLM Integration
+google-genai>=0.8.0        # New official Gemini SDK (replaces deprecated google-generativeai)
+groq>=0.9.0                # Groq Cloud fallback provider
+markdown>=3.4
+icalendar>=5.0  # iCal/Google Calendar export for advocates
+# Rich text editors:
+# - Runtime editor: django-ckeditor-5 (active)
+django-ckeditor-5>=0.2.12
+
+# Bot & Spam Prevention
+django-recaptcha>=4.0  # Google reCAPTCHA integration
+python-Levenshtein>=0.25  # Fast string similarity for duplicate detection
+disposable-email-domains>=0.0.95  # Block temporary email services
+
+# Security & Performance (Added for optimization)
+bleach>=6.1.0  # HTML sanitization for user content
+pyclamd>=0.4.0      # ClamAV daemon client for antivirus scanning
+pypdf>=5.0.0        # PDF parsing and sanitisation
+django-cors-headers>=4.3.0  # CORS protection for API endpoints
+sentry-sdk>=1.40.0  # Error monitoring and tracking
+celery>=5.3.0  # Background task queue
+redis>=5.0.0  # Celery broker and caching backend
+django-silk>=5.0.4  # SQL query profiling and optimization
+django-allauth>=65.19.0,<66  # Social authentication (supports Django 6.1)
+qrcode>=7.4.2            # QR generation for django-allauth TOTP MFA setup
+fido2>=1.1.0             # Imported by django-allauth MFA WebAuthn support
+meilisearch>=0.41.1     # Search engine client for legal research
+PyJWT>=2.8.0            # Required for Google Social Auth
+cryptography>=42.0.0    # Required for secure JWT decoding
+django-ninja>=1.7.1,<1.8  # REST API Framework (Django 6.1 support)

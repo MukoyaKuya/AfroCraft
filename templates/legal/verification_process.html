@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Creator Verification | {{ PLATFORM_NAME }}{% endblock %}
+
+{% block content %}
+<main class="min-h-screen bg-slate-50 py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl font-bold text-slate-900">Creator verification</h1>
+            <p class="mt-4 text-lg text-slate-600">How profile verification works on {{ PLATFORM_NAME }}.</p>
+        </header>
+
+        <div class="space-y-8 rounded-2xl bg-white p-8 shadow-sm">
+            <section>
+                <h2 class="text-2xl font-bold text-slate-900">Manual profile review</h2>
+                <p class="mt-3 leading-relaxed text-slate-700">
+                    Verification is reviewed by our operations team. New profiles are not automatically verified.
+                    Every request joins a manual review queue, and a reviewer may ask for more information before making a decision.
+                </p>
+            </section>
+
+            <section>
+                <h2 class="text-2xl font-bold text-slate-900">What we review</h2>
+                <ul class="mt-3 list-inside list-disc space-y-2 text-slate-700">
+                    <li><strong>Identity:</strong> creators upload a government-issued ID so we can confirm they are who they say they are.</li>
+                    <li><strong>Portfolio:</strong> we check that portfolio pieces and profile details are consistent and appear to be the creator's own work.</li>
+                    <li><strong>Qualifications (optional):</strong> creators may upload a qualification or training certificate to support the skills listed on their profile.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2 class="text-2xl font-bold text-slate-900">Review status</h2>
+                <ul class="mt-3 list-inside list-disc space-y-2 text-slate-700">
+                    <li><strong>Pending:</strong> the profile is waiting for review.</li>
+                    <li><strong>In progress:</strong> a reviewer is assessing the submitted information.</li>
+                    <li><strong>Verified:</strong> a reviewer approved the profile information they assessed.</li>
+                    <li><strong>Needs attention:</strong> the request was not approved or more information is required.</li>
+                </ul>
+            </section>
+
+            <section class="rounded-xl border border-amber-200 bg-amber-50 p-6">
+                <h2 class="text-xl font-bold text-slate-900">What a verification badge means</h2>
+                <p class="mt-2 leading-relaxed text-slate-700">
+                    The badge indicates that a platform reviewer approved the profile review. It is not a guarantee
+                    of work quality, a certification, or an endorsement of a creator's services. Clients should
+                    review portfolios, scope, and terms before commissioning work.
+                </p>
+            </section>
+
+            <section>
+                <h2 class="text-2xl font-bold text-slate-900">Questions or concerns</h2>
+                <p class="mt-3 text-slate-700">Contact our support team if you have questions about a profile's review status.</p>
+                <a class="mt-3 inline-block font-semibold text-orange-700 hover:underline" href="mailto:{{ PLATFORM_EMAIL }}">{{ PLATFORM_EMAIL }}</a>
+            </section>
+
+            <div class="pt-2 text-center">
+                <a href="{% url 'creators_directory' %}" class="inline-flex rounded-lg bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700">
+                    Browse creators
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

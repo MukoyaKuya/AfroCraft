@@ -1,0 +1,257 @@
+# Production VPS compose — pulls immutable GHCR images promoted by CD.
+#
+# Required env (on VPS / in CD SSH step):
+#   UJUZI_IMAGE       e.g. ghcr.io/<owner>/ujuzi-space
+#   IMAGE_TAG         e.g. sha-abc1234  (from docker/metadata-action)
+#   DOMAIN, POSTGRES_*, ENV_FILE, etc. (see .env.vps.example)
+#
+# Local rebuild is intentionally unsupported here. Use docker-compose.yml for
+# development builds.
+
+x-app-image: &app-image
+  image: ${UJUZI_IMAGE:?Set UJUZI_IMAGE to ghcr.io/<owner>/ujuzi-space}:${IMAGE_TAG:?Set IMAGE_TAG to the promoted digest tag e.g. sha-abc1234}
+  pull_policy: always
+
+services:
+  db:
+    image: postgres:15.8-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - backend
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1-p3
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}"
+      POOL_MODE: "transaction"
+      AUTH_TYPE: "scram-sha-256"
+      MAX_CLIENT_CONN: "${PGBOUNCER_MAX_CLIENT_CONN:-600}"
+      DEFAULT_POOL_SIZE: "${PGBOUNCER_DEFAULT_POOL_SIZE:-80}"
+      LISTEN_PORT: "6432"
+    ports:
+      - "127.0.0.1:6432:6432"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pgrep", "pgbouncer"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - backend
+
+  # One-shot release job: run BEFORE web/worker containers start.
+  # Guarantees schema consistency and prevents migration race conditions
+  # that would occur if each web container ran migrations independently.
+  migrate:
+    <<: *app-image
+    restart: "no"
+    env_file:
+      - ${ENV_FILE:-.env.vps}
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DEBUG: "False"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:6432/${POSTGRES_DB}
+    command: ["bash", "./deploy/migrate.sh"]
+    volumes:
+      # Collect static files into the shared volume so Caddy can serve them.
+      - static_data:/app/staticfiles
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+    networks:
+      - backend
+
+  web:
+    <<: *app-image
+    restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-.env.vps}
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DEBUG: "False"
+      WEB_CONCURRENCY: "${WEB_CONCURRENCY:-6}"
+      ALLOWED_HOSTS: ${DOMAIN},www.${DOMAIN}
+      CSRF_TRUSTED_ORIGINS: https://${DOMAIN},https://www.${DOMAIN}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:6432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      CACHE_BACKEND: django.core.cache.backends.redis.RedisCache
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+      CLAMAV_FAIL_CLOSED: "True"
+      # Caddy sits on the Docker bridge; trust that range for X-Forwarded-For.
+      TRUSTED_PROXY_IPS: "${TRUSTED_PROXY_IPS:-172.16.0.0/12,127.0.0.1,::1}"
+    command: ["sh", "./deploy/start-vps.sh"]
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    networks:
+      - backend
+
+  worker:
+    <<: *app-image
+    restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-.env.vps}
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DEBUG: "False"
+      ALLOWED_HOSTS: ${DOMAIN},www.${DOMAIN}
+      CSRF_TRUSTED_ORIGINS: https://${DOMAIN},https://www.${DOMAIN}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:6432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      CACHE_BACKEND: django.core.cache.backends.redis.RedisCache
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+      CLAMAV_FAIL_CLOSED: "True"
+    # Consume every declared queue (default Celery only listens on "default").
+    command: >
+      celery -A config worker --loglevel=info
+      -Q default,email,payments,notifications,cleanup
+      --prefetch-multiplier=1
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    networks:
+      - backend
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamav_data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "echo \"PING\" | nc -w 2 localhost 3310 | grep -q \"PONG\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - backend
+
+  beat:
+    <<: *app-image
+    restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-.env.vps}
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DEBUG: "False"
+      ALLOWED_HOSTS: ${DOMAIN},www.${DOMAIN}
+      CSRF_TRUSTED_ORIGINS: https://${DOMAIN},https://www.${DOMAIN}
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@pgbouncer:6432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      CACHE_BACKEND: django.core.cache.backends.redis.RedisCache
+    command: celery -A config beat --loglevel=info --schedule=/var/lib/celery/celerybeat-schedule
+    volumes:
+      - celery_beat_data:/var/lib/celery
+    depends_on:
+      pgbouncer:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+
+  flower:
+    image: mher/flower:2.0
+    restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-.env.vps}
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      FLOWER_UNAUTHENTICATED_API: "False"
+    command:
+      - --broker=redis://redis:6379/0
+      - --broker_api=redis://redis:6379/0
+      - --basic_auth=${FLOWER_USER:-admin}:${FLOWER_PASSWORD}
+      - --url_prefix=flower
+      - --port=5555
+    depends_on:
+      - redis
+    networks:
+      - backend
+
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - media_data:/srv/media:ro
+      # Static files served directly by Caddy — bypasses Django worker threads.
+      # Populated by the migrate one-shot via `python manage.py collectstatic`.
+      - static_data:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      web:
+        condition: service_started
+    networks:
+      - backend
+
+networks:
+  backend:
+
+volumes:
+  postgres_data:
+  redis_data:
+  media_data:
+  # Static files volume — populated by migrate one-shot, served by Caddy.
+  static_data:
+  clamav_data:
+  celery_beat_data:
+  caddy_data:
+  caddy_config:

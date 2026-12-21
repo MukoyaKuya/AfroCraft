@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Disallow sensitive paths
+Disallow: /admin/
+Disallow: /portal/
+Disallow: /accounts/
+Disallow: /api/
+# Sitemap location
+Sitemap: {{ site_url }}/sitemap.xml

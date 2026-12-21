@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Saved Creators | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                </svg>
+            </a>
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Saved Creators</h1>
+                <p class="text-gray-500">Your bookmarked creators for quick access</p>
+            </div>
+        </div>
+        <a href="{% url 'creators_directory' %}"
+           class="inline-flex items-center gap-2 px-4 py-2 bg-[#0A66C2] hover:bg-[#004182] text-white text-sm font-medium rounded-xl transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            Find More Creators
+        </a>
+    </div>
+
+    {% if saved_creators %}
+    <!-- Saved Creators Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for saved in saved_creators %}
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-lg transition-shadow relative group">
+            <!-- Unsave Button -->
+            <button onclick="toggleSave({{ saved.creator.pk }}, this)"
+                    class="absolute top-4 right-4 w-8 h-8 bg-red-50 hover:bg-red-100 text-red-500 rounded-full flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
+                </svg>
+            </button>
+
+            <div class="text-center">
+                <!-- Profile Image -->
+                {% if saved.creator.profile_image %}
+                <img src="{{ saved.creator.profile_image.url }}"
+                     class="w-20 h-20 rounded-full mx-auto mb-4 object-cover border-4 border-gray-100">
+                {% else %}
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ saved.creator.user.username }}"
+                     class="w-20 h-20 rounded-full mx-auto mb-4 bg-gray-100">
+                {% endif %}
+
+                <!-- Name & Badge -->
+                <h3 class="font-bold text-gray-900">{{ saved.creator.user.get_full_name }}</h3>
+                <p class="text-sm text-gray-500 mb-2">{{ saved.creator.get_skill_category_display }}</p>
+
+                {% if saved.creator.is_verified %}
+                <span class="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-[#0A66C2] rounded-full text-xs font-medium">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    Verified
+                </span>
+                {% endif %}
+
+                <!-- Stats -->
+                <div class="flex items-center justify-center gap-4 mt-4 text-sm text-gray-500">
+                    <span class="flex items-center gap-1">
+                        <span class="text-yellow-500">★</span>
+                        {{ saved.creator.rating|floatformat:1 }}
+                    </span>
+                    <span>•</span>
+                    <span>{{ saved.creator.get_city_display }}</span>
+                </div>
+
+                <!-- Hourly Rate -->
+                {% if saved.creator.hourly_rate %}
+                <p class="mt-3 text-lg font-bold text-[#0A66C2]">
+                    KES {{ saved.creator.hourly_rate|floatformat:0 }}<span class="text-sm font-normal text-gray-500">/hr</span>
+                </p>
+                {% endif %}
+
+                <!-- View Profile Button -->
+                <a href="{% url 'creator_detail' saved.creator.pk %}"
+                   class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-xl transition-colors">
+                    View Profile
+                </a>
+            </div>
+
+            <p class="text-xs text-gray-400 text-center mt-4">Saved {{ saved.saved_at|timesince }} ago</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-16">
+        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 mb-2">No Saved Creators Yet</h3>
+        <p class="text-gray-500 mb-6">Start exploring our directory and save creators you're interested in.</p>
+        <a href="{% url 'creators_directory' %}"
+           class="inline-flex items-center gap-2 px-6 py-3 bg-[#0A66C2] hover:bg-[#004182] text-white font-medium rounded-xl transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+            Browse Creator Directory
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+function toggleSave(creatorId, button) {
+    fetch(`/creators/${creatorId}/toggle-save/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (!data.saved) {
+            // Creator was unsaved, remove the card
+            button.closest('.bg-white').remove();
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+{% endblock %}

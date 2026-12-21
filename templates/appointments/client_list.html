@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% load media_filters %}
+
+{% block title %}My Appointments | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">My Appointments</h1>
+        <a href="{% url 'creators_directory' %}" class="bg-[#0A66C2] hover:bg-[#004182] text-white text-sm font-semibold px-4 py-2 rounded-full transition-colors">
+            Book New Session
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex gap-2 mb-6 overflow-x-auto no-scrollbar pb-2">
+        <a href="{% url 'client_appointments' %}"
+           class="px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if not filter %}bg-gray-900 text-white{% else %}bg-white border border-gray-200 text-gray-600 hover:bg-gray-50{% endif %}">
+            All
+        </a>
+        <a href="?status=PENDING"
+           class="px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if filter == 'PENDING' %}bg-yellow-100 text-yellow-800 border-yellow-200{% else %}bg-white border border-gray-200 text-gray-600 hover:bg-gray-50{% endif %}">
+            Pending Payment
+        </a>
+        <a href="?status=CONFIRMED"
+           class="px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if filter == 'CONFIRMED' %}bg-green-100 text-green-800 border-green-200{% else %}bg-white border border-gray-200 text-gray-600 hover:bg-gray-50{% endif %}">
+            Confirmed
+        </a>
+        <a href="?status=COMPLETED"
+           class="px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if filter == 'COMPLETED' %}bg-blue-100 text-blue-800 border-blue-200{% else %}bg-white border border-gray-200 text-gray-600 hover:bg-gray-50{% endif %}">
+            Completed
+        </a>
+        <a href="?status=CANCELLED"
+           class="px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if filter == 'CANCELLED' %}bg-red-100 text-red-800 border-red-200{% else %}bg-white border border-gray-200 text-gray-600 hover:bg-gray-50{% endif %}">
+            Cancelled
+        </a>
+    </div>
+
+    <!-- List -->
+    <div class="space-y-4">
+        {% for appointment in appointments %}
+        <div class="group bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all duration-300 relative overflow-hidden">
+            <!-- Status Stripe -->
+            <div class="absolute top-0 left-0 w-1.5 h-full
+                {% if appointment.status == 'PENDING' %}bg-yellow-400
+                {% elif appointment.status == 'CONFIRMED' %}bg-green-500
+                {% elif appointment.status == 'COMPLETED' %}bg-blue-600
+                {% elif appointment.status == 'CANCELLED' %}bg-red-500
+                {% else %}bg-gray-300{% endif %}">
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6 pl-3">
+                <!-- Creator Info -->
+                <div class="flex items-start gap-4 md:w-1/3">
+                    <div class="relative flex-shrink-0">
+                        <img src="{{ appointment.creator.user|profile_image_or_default }}" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm" alt="{{ appointment.creator.user.get_full_name }}">
+
+                        <!-- Status Badge (Mobile) -->
+                        <div class="md:hidden absolute -bottom-2 -right-2">
+                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm
+                                {% if appointment.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                                {% elif appointment.status == 'CONFIRMED' %}bg-green-100 text-green-800
+                                {% elif appointment.status == 'COMPLETED' %}bg-blue-100 text-blue-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {{ appointment.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium uppercase tracking-wide mb-1">Session With</p>
+                        <h3 class="font-bold text-gray-900 text-lg leading-tight">{{ appointment.creator.user.get_full_name }}</h3>
+                        <p class="text-sm text-gray-600 mt-0.5">{{ appointment.creator.get_skill_category_display }}</p>
+                    </div>
+                </div>
+
+                <!-- Appointment Details -->
+                <div class="flex-1 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6">
+                    <div class="grid grid-cols-2 gap-4 mb-3">
+                        <div>
+                            <p class="text-xs text-gray-400 font-medium uppercase">Date</p>
+                            <p class="font-semibold text-gray-900 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                {{ appointment.date|date:"D, M j, Y" }}
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400 font-medium uppercase">Time</p>
+                            <p class="font-semibold text-gray-900 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                {{ appointment.time|time:"g:i A" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if appointment.message %}
+                    <div class="bg-gray-50 rounded-lg p-3 text-sm text-gray-600 italic">
+                        "{{ appointment.message|truncatechars:80 }}"
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-row md:flex-col items-center justify-end gap-3 border-t md:border-t-0 md:border-l border-gray-100 pt-4 md:pt-0 md:pl-6 md:w-48">
+
+                    <!-- Status Badge (Desktop) -->
+                    <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 mb-auto
+                        {% if appointment.status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                        {% elif appointment.status == 'CONFIRMED' %}bg-green-100 text-green-800
+                        {% elif appointment.status == 'COMPLETED' %}bg-blue-100 text-blue-800
+                        {% endif %}">
+                        {{ appointment.get_status_display }}
+                    </span>
+
+                    <div class="flex items-center gap-2 w-full">
+                        {% if appointment.status == 'PENDING' %}
+                        <a href="{% url 'checkout' appointment.id %}" class="flex-1 text-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-lg transition-colors shadow-sm hover:shadow">
+                            Pay Now
+                        </a>
+                        {% endif %}
+
+                        {% if appointment.status == 'CONFIRMED' %}
+                            {% if appointment.meeting_link %}
+                            <a href="{{ appointment.meeting_link }}" target="_blank" class="flex-1 text-center px-4 py-2 bg-[#0A66C2] hover:bg-[#004182] text-white text-sm font-bold rounded-lg transition-colors shadow-sm flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                Join
+                            </a>
+                            {% else %}
+                            <span class="flex-1 text-center text-xs text-gray-500 font-medium bg-gray-100 py-2 rounded-lg">Link Pending</span>
+                            {% endif %}
+                            <a href="{% url 'reschedule_appointment' appointment.id %}" class="px-3 py-2 border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-bold rounded-lg transition-colors" title="Reschedule">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            </a>
+                        {% endif %}
+
+                        {% if appointment.status == 'COMPLETED' %}
+                            {% if appointment.has_review %}
+                                <div class="flex-1 text-center">
+                                    <span class="px-3 py-1.5 bg-yellow-50 text-yellow-700 text-xs font-bold rounded-lg border border-yellow-200 inline-block">
+                                        ★ {{ appointment.review.rating }}
+                                    </span>
+                                </div>
+                            {% else %}
+                                <a href="{% url 'submit_review' appointment.id %}" class="flex-1 text-center px-4 py-2 bg-white border border-[#0A66C2] text-[#0A66C2] hover:bg-blue-50 text-sm font-bold rounded-lg transition-colors">
+                                    Rate
+                                </a>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if appointment.status == 'CANCELLED' %}
+                            <span class="flex-1 text-center text-xs text-red-500 font-medium bg-red-50 py-2 rounded-lg border border-red-100">Cancelled</span>
+                        {% endif %}
+
+                        <!-- Cancel Button (only for active appointments) -->
+                        {% if appointment.status == 'PENDING' or appointment.status == 'CONFIRMED' %}
+                        <form action="{% url 'delete_appointment' appointment.id %}" method="POST" class="inline-flex delete-appointment-form" data-confirm-message="This will cancel your booking with {{ appointment.creator.user.get_full_name }} on {{ appointment.date|date:'M j' }} at {{ appointment.time|time:'g:i A' }}.">
+                            {% csrf_token %}
+                            <button type="submit" class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors no-loader" title="Cancel Appointment">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        <!-- View Details -->
+                        <a href="{% url 'appointment_detail' appointment.id %}" class="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-colors" title="View Details">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-20 bg-white rounded-xl border border-dashed border-gray-300">
+            <div class="w-20 h-20 bg-blue-50 text-[#0A66C2] rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900">No Appointments Yet</h3>
+            <p class="text-gray-500 mt-2 max-w-sm mx-auto">Book a session with one of our expert digital creators to get your project started.</p>
+            <a href="{% url 'creators_directory' %}" class="inline-flex items-center gap-2 mt-8 px-8 py-3 bg-[#0A66C2] hover:bg-[#004182] text-white font-bold rounded-full transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                Find a Creator
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Cancel confirmation modal -->
+<div id="cancel-appt-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cancel-appt-title">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" data-close-cancel-modal></div>
+    <div class="relative w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+        <div class="px-5 pt-5 pb-4">
+            <div class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                </svg>
+            </div>
+            <h3 id="cancel-appt-title" class="text-center text-base font-bold text-slate-900">Cancel appointment?</h3>
+            <p id="cancel-appt-message" class="mt-1.5 text-center text-sm text-slate-500 leading-relaxed">
+                This will cancel your booking. You can book another time later.
+            </p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 px-5 pb-5">
+            <button type="button" data-close-cancel-modal
+                    class="py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+                Keep it
+            </button>
+            <button type="button" id="confirm-cancel-appt"
+                    class="py-2.5 rounded-xl bg-red-600 text-sm font-semibold text-white hover:bg-red-700 transition-colors">
+                Yes, cancel
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script nonce="{{ request.csp_nonce }}">
+(function () {
+    var modal = document.getElementById('cancel-appt-modal');
+    var messageEl = document.getElementById('cancel-appt-message');
+    var confirmBtn = document.getElementById('confirm-cancel-appt');
+    var pendingForm = null;
+    if (!modal || !confirmBtn) return;
+
+    function openModal(form) {
+        pendingForm = form;
+        var msg = form.getAttribute('data-confirm-message');
+        if (msg && messageEl) messageEl.textContent = msg;
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal() {
+        pendingForm = null;
+        modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    document.querySelectorAll('.delete-appointment-form').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            openModal(form);
+        });
+    });
+
+    modal.querySelectorAll('[data-close-cancel-modal]').forEach(function (el) {
+        el.addEventListener('click', closeModal);
+    });
+
+    confirmBtn.addEventListener('click', function () {
+        if (!pendingForm) return;
+        var form = pendingForm;
+        closeModal();
+        HTMLFormElement.prototype.submit.call(form);
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends 'admin/base_admin.html' %}
+{% load humanize %}
+
+{% block admin_title %}User Reports & Disputes{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Reports & Disputes</h1>
+            <p class="text-gray-500">Manage user reports for scams, slow progress, and other issues.</p>
+        </div>
+        <div class="flex gap-2">
+            <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-semibold">
+                {{ pending_reports }} Pending
+            </span>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-wrap gap-4 items-center">
+        <span class="text-sm font-medium text-gray-700">Filter Status:</span>
+        <a href="?status=" class="px-3 py-1 rounded-lg text-sm {% if not current_status %}bg-gray-100 text-gray-900 font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">All</a>
+        <a href="?status=pending" class="px-3 py-1 rounded-lg text-sm {% if current_status == 'pending' %}bg-red-100 text-red-700 font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">Pending</a>
+        <a href="?status=investigating" class="px-3 py-1 rounded-lg text-sm {% if current_status == 'investigating' %}bg-yellow-100 text-yellow-700 font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">Investigating</a>
+        <a href="?status=resolved" class="px-3 py-1 rounded-lg text-sm {% if current_status == 'resolved' %}bg-green-100 text-green-700 font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">Resolved</a>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reporter</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reported User</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issue</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for report in reports %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        #{{ report.id }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="ml-0">
+                                <div class="text-sm font-medium text-gray-900">{{ report.reporter.get_full_name }}</div>
+                                <div class="text-sm text-gray-500">{{ report.reporter.get_role_display }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                             <div class="ml-0">
+                                <div class="text-sm font-medium text-gray-900">{{ report.reported_user.get_full_name }}</div>
+                                <div class="text-sm text-gray-500">{{ report.reported_user.get_role_display }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 mb-1">
+                            {{ report.get_category_display }}
+                        </span>
+                        <p class="text-sm text-gray-600 line-clamp-2" title="{{ report.description }}">{{ report.description }}</p>
+                        {% if report.evidence_file %}
+                        <a href="{% url 'protected_reports_media' path=report.evidence_file.name|cut:'reports/' %}" target="_blank" class="text-xs text-blue-600 hover:underline mt-1 block">View Evidence</a>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if report.status == 'PENDING' %}
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Pending</span>
+                        {% elif report.status == 'INVESTIGATING' %}
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Investigating</span>
+                        {% elif report.status == 'RESOLVED' %}
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Resolved</span>
+                        {% else %}
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Dismissed</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ report.created_at|date:"M d, Y" }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button onclick="openModal('report-modal-{{ report.id }}')" class="text-indigo-600 hover:text-indigo-900">Manage</button>
+                    </td>
+                </tr>
+
+
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                        No reports matching current filters.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modals -->
+{% for report in reports %}
+<div id="report-modal-{{ report.id }}" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Manage Report #{{ report.id }}</h3>
+            <div class="mt-2 text-left">
+                <p class="text-sm text-gray-500"><span class="font-bold">Issue:</span> {{ report.description }}</p>
+                <form method="POST" action="{% url 'admin_reports' %}" class="mt-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="report_id" value="{{ report.id }}">
+
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Admin Notes</label>
+                    <textarea name="admin_notes" rows="3" class="w-full p-2 border rounded mb-4 text-sm">{{ report.admin_notes }}</textarea>
+
+                    <div class="grid grid-cols-1 gap-2">
+                        <button type="submit" name="action" value="investigate" class="w-full bg-yellow-100 text-yellow-700 py-2 rounded hover:bg-yellow-200">Mark Investigating</button>
+                        <button type="submit" name="action" value="resolve" class="w-full bg-green-100 text-green-700 py-2 rounded hover:bg-green-200">Mark Resolved</button>
+                        <button type="submit" name="action" value="dismiss" class="w-full bg-gray-100 text-gray-700 py-2 rounded hover:bg-gray-200">Dismiss</button>
+                    </div>
+                </form>
+            </div>
+            <div class="items-center px-4 py-3">
+                <button onclick="closeModal('report-modal-{{ report.id }}')" class="px-4 py-2 bg-gray-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script nonce="{{ request.csp_nonce }}">
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.remove('hidden');
+    }
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.add('hidden');
+    }
+</script>
+{% endblock %}

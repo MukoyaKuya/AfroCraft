@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load core_extras %}
+
+{% block title %}Articles & Resources | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="text-center mb-10">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Creator Articles & Resources</h1>
+        <p class="text-gray-500 max-w-2xl mx-auto">Stay informed with expert insights on digital skills, product design, engineering, and growing your creative business.</p>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="mb-8 flex flex-wrap justify-center gap-2">
+        <a href="{% url 'article_list' %}" 
+           class="px-4 py-2 rounded-full text-sm font-medium transition-colors {% if not current_category %}bg-blue-600 text-white shadow-md{% else %}bg-white text-gray-600 border border-gray-200 hover:border-blue-300 hover:text-blue-600{% endif %}">
+            All Articles
+        </a>
+        {% for cat_val, cat_label in categories %}
+        <a href="{% url 'article_list' %}?category={{ cat_val }}" 
+           class="px-4 py-2 rounded-full text-sm font-medium transition-colors {% if current_category == cat_val %}bg-blue-600 text-white shadow-md{% else %}bg-white text-gray-600 border border-gray-200 hover:border-blue-300 hover:text-blue-600{% endif %}">
+            {{ cat_label }}
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if articles %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for article in articles %}
+        <a href="{% url 'article_detail' slug=article.slug %}"
+           class="relative flex h-full flex-col bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-lg transition-shadow group">
+            <!-- Image -->
+            {% if article.image %}
+            <img src="{{ article.image.url }}" alt="{{ article.title }}"
+                 class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+                 onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=600&h=300&fit=crop'; this.classList.remove('object-cover'); this.classList.add('object-cover');  this.parentElement.querySelector('.img-error')?.classList.remove('hidden');">
+            {% else %}
+            <div class="w-full h-48 bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+                <svg class="w-16 h-16 text-white/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+            {% endif %}
+
+            <!-- Category Badge -->
+            <div class="absolute top-4 left-4">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/90 text-blue-700 shadow-sm backdrop-blur-sm">
+                    {{ article.get_category_display }}
+                </span>
+            </div>
+
+            <!-- Content -->
+            <div class="flex flex-1 flex-col p-5">
+                <h3 class="text-base font-bold text-gray-900 leading-snug mb-3 group-hover:text-blue-600 transition-colors line-clamp-2 min-h-[2.75rem]">
+                    {{ article.title }}
+                </h3>
+                <p class="text-sm text-gray-500 leading-relaxed line-clamp-3 mb-5">
+                    {% if article.meta_description %}
+                        {{ article.meta_description|truncatewords:24 }}
+                    {% else %}
+                        {{ article.content|html_excerpt:24 }}
+                    {% endif %}
+                </p>
+
+                <div class="mt-auto flex items-center justify-between text-xs text-gray-400 pt-1">
+                    <span>{{ article.created_at|date:"M d, Y" }}</span>
+                    <span>{{ article.views }} views</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if articles.has_other_pages %}
+    <div class="mt-8 flex justify-center">
+        <nav class="flex items-center gap-1">
+            {% if articles.has_previous %}
+            <a href="?page={{ articles.previous_page_number }}" class="px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 bg-white hover:bg-gray-50">Previous</a>
+            {% endif %}
+            <span class="px-4 py-2 text-sm text-gray-500">Page {{ articles.number }} of {{ articles.paginator.num_pages }}</span>
+            {% if articles.has_next %}
+            <a href="?page={{ articles.next_page_number }}" class="px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 bg-white hover:bg-gray-50">Next</a>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-12 bg-white rounded-xl border border-gray-200">
+        <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+        </svg>
+        <h3 class="text-lg font-medium text-gray-900 mb-1">No articles yet</h3>
+        <p class="text-gray-500">Check back soon for creator guides, insights, and resources.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

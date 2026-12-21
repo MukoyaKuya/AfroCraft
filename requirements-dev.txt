@@ -1,0 +1,14 @@
+-r requirements.txt
+
+pytest>=8.3.0
+pytest-django>=4.9.0
+factory-boy>=3.3.0
+ruff>=0.8.0
+djlint>=1.36.0
+pip-audit>=2.7.0
+coverage>=7.6.0
+pre-commit>=4.0.0
+hypothesis>=6.100.0
+mypy>=1.14.0
+django-stubs>=6.1.0
+playwright>=1.49.0  # browser E2E tests (sitewide/tests/e2e); run `python -m playwright install chromium`

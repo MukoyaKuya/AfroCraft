@@ -1,0 +1,165 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: ujuzi_db
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ujuzi_db}
+      POSTGRES_USER: ${POSTGRES_USER:-ujuzi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ujuzi_pass}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ujuzi_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: ujuzi_redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:56379:6379"
+    networks:
+      - ujuzi_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: ujuzi_web
+    command: ./start.sh
+    volumes:
+      - .:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.dev
+      - PORT=8080
+      - RUN_MIGRATIONS=true
+      - DATABASE_URL=postgres://${POSTGRES_USER:-ujuzi}:${POSTGRES_PASSWORD:-ujuzi_pass}@pgbouncer:6432/${POSTGRES_DB:-ujuzi_db}
+      - CLAMAV_HOST=clamav
+      - CLAMAV_PORT=3310
+      - CLAMAV_FAIL_CLOSED=False
+    env_file:
+      - ${ENV_FILE:-.env.docker}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
+    networks:
+      - ujuzi_net
+
+  worker:
+    build: .
+    container_name: ujuzi_worker
+    command: >
+      celery -A config worker --loglevel=info
+      -Q default,email,payments,notifications,cleanup
+      --prefetch-multiplier=1
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.dev
+      - DATABASE_URL=postgres://${POSTGRES_USER:-ujuzi}:${POSTGRES_PASSWORD:-ujuzi_pass}@pgbouncer:6432/${POSTGRES_DB:-ujuzi_db}
+      - CLAMAV_HOST=clamav
+      - CLAMAV_PORT=3310
+      - CLAMAV_FAIL_CLOSED=False
+    volumes:
+      - .:/app
+      - media_volume:/app/media
+    env_file:
+      - ${ENV_FILE:-.env.docker}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config inspect ping -d celery@$$(hostname) --timeout=5 | grep -q pong"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 60s
+    networks:
+      - ujuzi_net
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1-p3
+    container_name: ujuzi_pgbouncer
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgres://${POSTGRES_USER:-ujuzi}:${POSTGRES_PASSWORD:-ujuzi_pass}@db:5432/${POSTGRES_DB:-ujuzi_db}"
+      POOL_MODE: "transaction"
+      AUTH_TYPE: "scram-sha-256"
+      MAX_CLIENT_CONN: "100"
+      DEFAULT_POOL_SIZE: "25"
+      LISTEN_PORT: "6432"
+    ports:
+      - "127.0.0.1:6432:6432"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pgrep", "pgbouncer"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - ujuzi_net
+
+  clamav:
+    image: clamav/clamav:1.4
+    container_name: ujuzi_clamav
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:53310:3310"
+    volumes:
+      - clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "echo \"PING\" | nc -w 2 localhost 3310 | grep -q \"PONG\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - ujuzi_net
+
+  nginx:
+    build: ./nginx
+    container_name: ujuzi_proxy
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    depends_on:
+      - web
+    networks:
+      - ujuzi_net
+
+networks:
+  ujuzi_net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
+  clamav_db:

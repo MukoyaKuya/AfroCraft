@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Digital Services & Skill Categories | Ujuzi.Space{% endblock %}
+{% block meta_description %}Explore digital skill categories and hire verified African creators, developers, designers, and specialists on Ujuzi.Space.{% endblock %}
+
+{% block extra_css %}
+<style>
+  .services-shell {
+    background: #f8fafc;
+    color: #111827;
+  }
+  .skill-card {
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 200ms ease,
+                box-shadow 200ms ease;
+  }
+  .skill-card:hover {
+    transform: translateY(-4px);
+    border-color: #ea580c;
+    box-shadow: 0 16px 36px rgba(234, 88, 12, 0.12);
+  }
+  .search-container {
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="services-shell min-h-[calc(100vh-64px)] pb-16">
+  <!-- Hero Section -->
+  <section class="border-b border-slate-200/80 bg-gradient-to-b from-orange-50/60 via-slate-50 to-white py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-3xl text-center">
+        <span class="inline-flex items-center gap-2 rounded-full bg-orange-100/80 px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest text-orange-700 border border-orange-200/60 shadow-sm">
+          <svg class="h-3.5 w-3.5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path>
+          </svg>
+          Ujuzi.Space Talent &amp; Services
+        </span>
+        <h1 class="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-5xl leading-tight">
+          Find the Digital Skills &amp; Services You Need
+        </h1>
+        <p class="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+          Connect with vetted African creators, engineers, designers, and specialists. Escrow-protected milestone payments with direct M-Pesa billing.
+        </p>
+
+        <!-- Live Search Bar -->
+        <form action="{% url 'creators_directory' %}" method="GET" class="mt-8">
+          <div class="search-container mx-auto flex max-w-2xl items-center rounded-2xl border border-slate-200 bg-white p-2 transition-all focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-100">
+            <div class="pl-3.5 pr-2 text-slate-400">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"></path>
+              </svg>
+            </div>
+            <input
+              type="text"
+              name="search"
+              placeholder="Search skills, services, or tech stack (e.g. Django, Flutter, Figma, SEO)..."
+              class="w-full bg-transparent px-2 py-2.5 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none"
+            >
+            <button
+              type="submit"
+              class="inline-flex shrink-0 items-center justify-center rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-700 active:scale-95"
+            >
+              Search
+            </button>
+          </div>
+        </form>
+
+        <!-- Quick Skill Filter Tags with Modern SVG Vector Icons -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
+          <span class="font-bold text-slate-500">Popular:</span>
+          <a href="{% url 'creators_directory' %}?skill_category=WEB_DEV" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-sm border border-slate-200/90 hover:border-orange-500 hover:text-orange-600 hover:shadow-md transition-all group">
+            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-blue-50 text-blue-600 group-hover:bg-orange-50 group-hover:text-orange-600 transition-colors">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5"/></svg>
+            </span>
+            <span>Web &amp; Apps</span>
+          </a>
+          <a href="{% url 'creators_directory' %}?skill_category=UI_UX" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-sm border border-slate-200/90 hover:border-orange-500 hover:text-orange-600 hover:shadow-md transition-all group">
+            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-purple-50 text-purple-600 group-hover:bg-orange-50 group-hover:text-orange-600 transition-colors">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 0 0-5.78 1.128 2.25 2.25 0 0 1-2.4 2.245 4.5 4.5 0 0 0 8.4-1.603 3.002 3.002 0 0 0-.22-1.77ZM17.25 6.75l3.75 3.75-10.5 10.5H6.75v-3.75l10.5-10.5Z"/></svg>
+            </span>
+            <span>UI/UX Design</span>
+          </a>
+          <a href="{% url 'creators_directory' %}?skill_category=GRAPHIC_DESIGN" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-sm border border-slate-200/90 hover:border-orange-500 hover:text-orange-600 hover:shadow-md transition-all group">
+            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-amber-50 text-amber-600 group-hover:bg-orange-50 group-hover:text-orange-600 transition-colors">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008Z"/></svg>
+            </span>
+            <span>Brand Identity</span>
+          </a>
+          <a href="{% url 'creators_directory' %}?skill_category=AI_DATA" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-sm border border-slate-200/90 hover:border-orange-500 hover:text-orange-600 hover:shadow-md transition-all group">
+            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 group-hover:bg-orange-50 group-hover:text-orange-600 transition-colors">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Zm.75-12h9v9h-9v-9Z"/></svg>
+            </span>
+            <span>AI &amp; Automation</span>
+          </a>
+          <a href="{% url 'creators_directory' %}?skill_category=CONTENT_WRITING" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-sm border border-slate-200/90 hover:border-orange-500 hover:text-orange-600 hover:shadow-md transition-all group">
+            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-rose-50 text-rose-600 group-hover:bg-orange-50 group-hover:text-orange-600 transition-colors">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>
+            </span>
+            <span>Copywriting</span>
+          </a>
+          <a href="{% url 'creators_directory' %}?skill_category=DIGITAL_MARKETING" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-sm border border-slate-200/90 hover:border-orange-500 hover:text-orange-600 hover:shadow-md transition-all group">
+            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-orange-50 text-orange-600 group-hover:bg-orange-500 group-hover:text-white transition-colors">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941"/></svg>
+            </span>
+            <span>Digital Marketing</span>
+          </a>
+          <a href="{% url 'creators_directory' %}?skill_category=VIDEO_ANIMATION" class="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 font-semibold text-slate-700 shadow-sm border border-slate-200/90 hover:border-orange-500 hover:text-orange-600 hover:shadow-md transition-all group">
+            <span class="flex h-4 w-4 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 group-hover:bg-orange-50 group-hover:text-orange-600 transition-colors">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/></svg>
+            </span>
+            <span>Video &amp; Motion</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skill Domains / Marketplace Categories Grid -->
+  <section class="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-xs font-black uppercase tracking-wider text-orange-600">Explore Specialties</p>
+        <h2 class="text-2xl font-black text-slate-950 sm:text-3xl">Browse by Digital Skill Area</h2>
+        <p class="mt-1 text-sm text-slate-600">Select any category to view verified African freelancers and creators.</p>
+      </div>
+      <a href="{% url 'creators_directory' %}" class="inline-flex items-center gap-2 rounded-xl bg-orange-50 px-4 py-2 text-sm font-bold text-orange-600 hover:bg-orange-100 transition">
+        Browse All Creators
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+        </svg>
+      </a>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {% for category in marketplace_categories %}
+      <a
+        href="{% url 'creators_directory' %}?skill_category={{ category.skill_category }}"
+        class="skill-card group relative flex flex-col justify-between rounded-2xl bg-white p-6 sm:p-7 text-left no-underline cursor-pointer"
+        aria-label="Browse {{ category.name }}"
+      >
+        <div>
+          <!-- Icon & Badge Header -->
+          <div class="mb-5 flex items-center justify-between">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-600 shadow-sm transition-all duration-200 group-hover:bg-orange-600 group-hover:text-white">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="{{ category.icon }}"></path>
+              </svg>
+            </div>
+            {% if category.badge %}
+            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 transition group-hover:bg-orange-100 group-hover:text-orange-800">
+              {{ category.badge }}
+            </span>
+            {% endif %}
+          </div>
+
+          <!-- Title & Description -->
+          <h3 class="text-lg font-black text-slate-950 transition-colors group-hover:text-orange-600">
+            {{ category.name }}
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-slate-600 line-clamp-3">
+            {{ category.description }}
+          </p>
+
+          <!-- Skill Tech Tags -->
+          {% if category.skills %}
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {% for skill in category.skills %}
+            <span class="rounded-md bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 border border-slate-100 transition group-hover:bg-orange-50 group-hover:text-orange-700 group-hover:border-orange-200">
+              {{ skill }}
+            </span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Card Footer -->
+        <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs font-semibold text-slate-500">
+          <span class="text-slate-500">
+            {% if category.creator_count and category.creator_count > 0 %}
+              {{ category.creator_count }} Creator{{ category.creator_count|pluralize }}
+            {% else %}
+              Verified Talent
+            {% endif %}
+          </span>
+          <span class="inline-flex items-center gap-1 font-bold text-orange-600 transition group-hover:text-orange-700">
+            Explore
+            <svg class="h-3.5 w-3.5 transform transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+            </svg>
+          </span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Ready-to-Order Digital Services (if present) -->
+  {% if services %}
+  <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-xs font-black uppercase tracking-wider text-orange-600">Fixed-Price Packages</p>
+        <h2 class="text-2xl font-black text-slate-950 sm:text-3xl">Popular Packaged Services</h2>
+        <p class="mt-1 text-sm text-slate-600">Pre-defined scope, transparent milestone pricing, and verified deliverables.</p>
+      </div>
+      <a href="{% url 'creators_directory' %}" class="inline-flex items-center gap-2 text-sm font-bold text-orange-600 hover:text-orange-700">
+        All Services &amp; Packages &rarr;
+      </a>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {% for service in services|slice:":8" %}
+      <a
+        href="{% url 'service_detail' service.slug %}"
+        class="skill-card group flex flex-col justify-between rounded-2xl bg-white p-6 text-left no-underline cursor-pointer"
+      >
+        <div>
+          <div class="mb-3 flex items-center justify-between">
+            <span class="rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700">
+              {{ service.category.name|default:"Package" }}
+            </span>
+            <span class="text-slate-400 group-hover:text-orange-600 transition">
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"></path>
+              </svg>
+            </span>
+          </div>
+          <h3 class="text-base font-bold text-slate-900 group-hover:text-orange-600 transition-colors">
+            {{ service.name }}
+          </h3>
+          <p class="mt-2 text-xs leading-relaxed text-slate-600 line-clamp-2">
+            {{ service.description|default:"Professional deliverables tailored to your business needs." }}
+          </p>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+          <span class="font-medium text-slate-500">Starting from</span>
+          <span class="font-extrabold text-orange-600">
+            {{ service.base_price_note|default:"KSh 2,500" }}
+          </span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Trust & Platform Guarantee Strip -->
+  <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <div class="grid gap-6 rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div class="flex items-start gap-4">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"></path>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-slate-900">Escrow Protected</h4>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">Payment is released only after you review and approve finished milestones.</p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-green-50 text-green-600">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15A2.25 2.25 0 0 0 2.25 6.75v10.5A2.25 2.25 0 0 0 4.5 19.5Z"></path>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-slate-900">Direct M-Pesa Payouts</h4>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">Seamless mobile billing and fast M-Pesa wallet disbursements in KES.</p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"></path>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-slate-900">Vetted Portfolios</h4>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">Examine verified GitHub code, Figma designs, and genuine client reviews.</p>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-4">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3.69-3.091a32.96 32.96 0 0 1-3.06-.072A2.25 2.25 0 0 1 10 14.894V10.61c0-.97.616-1.813 1.5-2.097m5.25-4.5c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3.69-3.091a32.96 32.96 0 0 1-3.06-.072A2.25 2.25 0 0 1 6 10.394V6.11c0-.97.616-1.813 1.5-2.097"></path>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-bold text-slate-900">WorkRoom Collaboration</h4>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">Built-in messaging, file sharing, and project milestone approvals.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Two-Way CTA -->
+  <section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+    <div class="overflow-hidden rounded-3xl bg-slate-950 p-8 sm:p-12 text-white shadow-2xl relative">
+      <div class="relative z-10 flex flex-col items-center justify-between gap-8 lg:flex-row text-center lg:text-left">
+        <div class="max-w-xl">
+          <span class="text-xs font-black tracking-widest text-orange-400 uppercase">Custom Scope or Need to Hire Fast?</span>
+          <h3 class="mt-2 text-2xl font-black sm:text-3xl text-white">Post your project and receive proposals from top African creators</h3>
+          <p class="mt-2 text-sm text-slate-400">Describe your project requirements, set your budget, and get responses from verified talents within hours.</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+          <a
+            href="{% url 'post_job' %}"
+            class="rounded-xl bg-orange-600 px-6 py-3.5 text-sm font-bold text-white shadow-md hover:bg-orange-500 transition-all active:scale-95"
+          >
+            Post a Project &rarr;
+          </a>
+          <a
+            href="{% url 'creators_directory' %}"
+            class="rounded-xl bg-slate-800 border border-slate-700 px-6 py-3.5 text-sm font-bold text-slate-200 hover:bg-slate-700 transition-all"
+          >
+            Browse All Creators
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

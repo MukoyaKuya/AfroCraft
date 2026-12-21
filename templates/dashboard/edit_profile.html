@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load mathfilters %}
+
+{% block title %}Edit Profile | Ujuzi.Space{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'vendor/cropperjs/cropper.min.css' %}">
+<style>
+    .cropper-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+    .cropper-modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    .cropper-modal-content {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem;
+        max-width: 550px;
+        width: 90%;
+        max-height: 90vh;
+        overflow: auto;
+        transform: scale(0.9);
+        transition: transform 0.3s ease;
+    }
+    .cropper-modal-overlay.active .cropper-modal-content {
+        transform: scale(1);
+    }
+    .cropper-container-wrapper {
+        max-height: 400px;
+        overflow: hidden;
+        border-radius: 1rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+    #cropper-image {
+        max-width: 100%;
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex items-center gap-4 mb-8">
+        <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Edit Profile</h1>
+            <p class="text-gray-500">Update your professional information</p>
+            <div class="mt-2 text-sm text-amber-600 bg-amber-50 px-3 py-1 rounded-full inline-block border border-amber-200">
+                You can update your profile {{ 3|sub:user.profile_update_count }} more times.
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% else %}bg-green-50 text-green-700 border border-green-200{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Form -->
+    <form method="POST" enctype="multipart/form-data" class="space-y-6" id="edit-profile-form">
+        {% csrf_token %}
+
+        <!-- Profile Image Section -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">
+            <div class="flex flex-col md:flex-row items-center gap-8">
+                <div class="relative group shrink-0">
+                    {% if profile.profile_image %}
+                        <img src="{{ profile.profile_image.url }}"
+                             id="profile-preview"
+                             class="w-32 h-32 rounded-3xl object-cover ring-4 ring-slate-50 shadow-xl transition-all group-hover:ring-blue-100">
+                    {% else %}
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed={{ user.username }}"
+                             id="profile-preview"
+                             class="w-32 h-32 rounded-3xl bg-slate-50 object-cover ring-4 ring-slate-50 shadow-xl">
+                    {% endif %}
+                    <label for="profile_image_input" class="absolute inset-0 flex items-center justify-center bg-slate-900/40 rounded-3xl opacity-0 group-hover:opacity-100 cursor-pointer transition-all">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </label>
+                </div>
+                
+                <div class="flex-grow space-y-3">
+                    <h3 class="text-lg font-bold text-slate-900">Profile Photo</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">Ensure your photo is well-lit and professional. This is the first thing clients will see.</p>
+                    <div class="flex items-center gap-3">
+                        <input type="file" id="profile_image_input" name="profile_image" accept="image/*" class="hidden" onchange="openCropper(this)">
+                        <button type="button" onclick="document.getElementById('profile_image_input').click()" class="px-5 py-2 bg-slate-900 text-white text-xs font-bold uppercase tracking-wider rounded-lg hover:bg-black transition-colors">
+                            Upload New Photo
+                        </button>
+                    </div>
+                </div>
+                <!-- Hidden input to store cropped image data -->
+                <input type="hidden" name="cropped_image_data" id="cropped_image_data">
+            </div>
+        </div>
+
+        <!-- Personal Info -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h3 class="font-semibold text-gray-900 mb-4">Personal Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                    <input type="text" name="first_name" value="{{ user.first_name }}"
+                           class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                    <input type="text" name="last_name" value="{{ user.last_name }}"
+                           class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <input type="tel" name="phone" value="{{ profile.phone }}" placeholder="+254 700 000 000"
+                           class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Languages</label>
+                    <input type="text" name="languages" value="{{ profile.languages }}"
+                           class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+            </div>
+        </div>
+
+        <!-- Location & Specialty -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h3 class="font-semibold text-gray-900 mb-4">Location & Specialty</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">County</label>
+                    <select name="city"
+                            class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        <option value="NAIROBI" {% if profile.city == 'NAIROBI' %}selected{% endif %}>Nairobi</option>
+                        <option value="MOMBASA" {% if profile.city == 'MOMBASA' %}selected{% endif %}>Mombasa</option>
+                        <option value="KISUMU" {% if profile.city == 'KISUMU' %}selected{% endif %}>Kisumu</option>
+                        <option value="NAKURU" {% if profile.city == 'NAKURU' %}selected{% endif %}>Nakuru</option>
+                        <option value="UASIN_GISHU" {% if profile.city == 'UASIN_GISHU' %}selected{% endif %}>Uasin Gishu</option>
+                        <option value="KIAMBU" {% if profile.city == 'KIAMBU' %}selected{% endif %}>Kiambu</option>
+                        <option value="MACHAKOS" {% if profile.city == 'MACHAKOS' %}selected{% endif %}>Machakos</option>
+                        <option value="KAJIADO" {% if profile.city == 'KAJIADO' %}selected{% endif %}>Kajiado</option>
+                        <option value="NYERI" {% if profile.city == 'NYERI' %}selected{% endif %}>Nyeri</option>
+                        <option value="MERU" {% if profile.city == 'MERU' %}selected{% endif %}>Meru</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Skill Category</label>
+                    <select name="skill_category"
+                            class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        <option value="WEB_DEV" {% if profile.skill_category == 'WEB_DEV' %}selected{% endif %}>Web & App Development</option>
+                        <option value="UI_UX" {% if profile.skill_category == 'UI_UX' %}selected{% endif %}>UI/UX & Product Design</option>
+                        <option value="GRAPHIC_DESIGN" {% if profile.skill_category == 'GRAPHIC_DESIGN' %}selected{% endif %}>Graphic & Brand Identity</option>
+                        <option value="CONTENT_WRITING" {% if profile.skill_category == 'CONTENT_WRITING' %}selected{% endif %}>Content & Copywriting</option>
+                        <option value="DIGITAL_MARKETING" {% if profile.skill_category == 'DIGITAL_MARKETING' %}selected{% endif %}>Digital Marketing & SEO</option>
+                        <option value="VIDEO_ANIMATION" {% if profile.skill_category == 'VIDEO_ANIMATION' %}selected{% endif %}>Video Editing & Animation</option>
+                        <option value="AI_DATA" {% if profile.skill_category == 'AI_DATA' %}selected{% endif %}>AI, Machine Learning & Data</option>
+                        <option value="AUDIO_MUSIC" {% if profile.skill_category == 'AUDIO_MUSIC' %}selected{% endif %}>Audio & Music Production</option>
+                        <option value="BUSINESS_CONSULTING" {% if profile.skill_category == 'BUSINESS_CONSULTING' %}selected{% endif %}>Business & Growth Consulting</option>
+                        <option value="COMMERCIAL" {% if profile.skill_category == 'COMMERCIAL' %}selected{% endif %}>E-Commerce & Digital Business</option>
+                        <option value="VIRTUAL_ASSISTANCE" {% if profile.skill_category == 'VIRTUAL_ASSISTANCE' %}selected{% endif %}>Virtual Assistance & Operations</option>
+                        <option value="CYBERSECURITY" {% if profile.skill_category == 'CYBERSECURITY' %}selected{% endif %}>Cybersecurity & Cloud</option>
+                        <option value="OTHER" {% if profile.skill_category == 'OTHER' %}selected{% endif %}>Other Creative Services</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Affiliation -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h3 class="font-semibold text-gray-900 mb-4">Affiliation</h3>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Agency</label>
+                <select name="agency" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                    <option value="">-- Freelance / No Agency --</option>
+                    {% for agency in agencies %}
+                    <option value="{{ agency.id }}" {% if profile.agency_id == agency.id %}selected{% endif %}>{{ agency.name }}</option>
+                    {% endfor %}
+                </select>
+                <p class="text-xs text-gray-500 mt-2">
+                    Don't see your agency? <a href="{% url 'agency_request' %}" target="_blank" class="text-[#0A66C2] hover:underline">Request to add it here</a>.
+                </p>
+            </div>
+        </div>
+
+        <!-- Professional Experience -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h3 class="font-semibold text-gray-900 mb-4">Professional Experience</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Years of Experience</label>
+                    <input type="number" name="years_of_experience" value="{{ profile.years_of_experience }}" min="0"
+                           class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Projects Completed</label>
+                    <input type="number" name="projects_completed" value="{{ profile.projects_completed }}" min="0"
+                           class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Education / Training</label>
+                    <input type="text" name="education" value="{{ profile.education }}" placeholder="e.g., BA Graphic Design, Google UX Certificate"
+                           class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+            </div>
+        </div>
+
+        <!-- Rate & Bio -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h3 class="font-semibold text-gray-900 mb-4">Rate & Bio</h3>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Hourly Rate (KES)</label>
+                <input type="number" name="hourly_rate" value="{{ profile.hourly_rate }}" min="0" step="500"
+                       class="w-full md:w-1/3 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Professional Bio</label>
+                <textarea name="bio" rows="4"
+                          class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent resize-none"
+                          placeholder="Tell clients about your experience, expertise, and approach...">{{ profile.bio }}</textarea>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-4 pt-6">
+            <button type="submit"
+                    class="flex-1 py-4 bg-slate-900 text-white font-bold uppercase tracking-wider rounded-2xl hover:bg-black shadow-lg shadow-slate-200 transition-all active:scale-[0.98]">
+                Save Changes & Update Profile
+            </button>
+            <a href="{% url 'dashboard' %}"
+               class="px-8 py-4 bg-white border border-slate-200 text-slate-600 font-bold uppercase tracking-wider rounded-2xl hover:bg-slate-50 transition-all text-center">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Cropper Modal -->
+<div id="cropper-modal" class="cropper-modal-overlay">
+    <div class="cropper-modal-content">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="text-xl font-bold text-gray-900">Refine Headshot</h3>
+                <p class="text-sm text-gray-500 mt-1">Adjust position and zoom for the perfect profile</p>
+            </div>
+            <button type="button" onclick="closeCropperModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div class="cropper-container-wrapper mb-8">
+            <img id="cropper-image" src="" alt="Crop preview">
+        </div>
+
+        <div class="flex gap-4">
+            <button type="button" onclick="closeCropperModal()"
+                    class="flex-1 py-3 px-4 border border-gray-200 text-gray-700 font-bold uppercase tracking-wider text-[10px] rounded-xl hover:bg-gray-50 transition-colors">
+                Cancel
+            </button>
+            <button type="button" onclick="applyCrop()"
+                    class="flex-1 py-3 px-4 bg-blue-600 text-white font-bold uppercase tracking-wider text-[10px] rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-colors">
+                Apply Selection
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/cropperjs/cropper.min.js' %}"></script>
+
+<script nonce="{{ request.csp_nonce }}">
+let cropper = null;
+
+function openCropper(input) {
+    if (!window.Cropper) {
+        return;
+    }
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            const cropperImage = document.getElementById('cropper-image');
+            cropperImage.src = e.target.result;
+
+            if (cropper) {
+                cropper.destroy();
+            }
+
+            // Show modal
+            document.getElementById('cropper-modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            cropperImage.onload = function() {
+                cropper = new Cropper(cropperImage, {
+                    aspectRatio: 1, // Profile headshots are square
+                    viewMode: 1,
+                    dragMode: 'move',
+                    autoCropArea: 0.9,
+                    restore: false,
+                    guides: true,
+                    center: true,
+                    highlight: false,
+                    cropBoxMovable: true,
+                    cropBoxResizable: true,
+                    toggleDragModeOnDblclick: false,
+                    minContainerWidth: 300,
+                    minContainerHeight: 300,
+                });
+            };
+        };
+
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function closeCropperModal() {
+    document.getElementById('cropper-modal').classList.remove('active');
+    document.body.style.overflow = '';
+
+    if (cropper) {
+        cropper.destroy();
+        cropper = null;
+    }
+
+    // Reset file input so same file can be re-selected
+    document.getElementById('profile_image_input').value = '';
+}
+
+function applyCrop() {
+    if (!cropper) return;
+
+    const canvas = cropper.getCroppedCanvas({
+        width: 600,
+        height: 600,
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high',
+    });
+
+    const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    document.getElementById('cropped_image_data').value = croppedDataUrl;
+
+    // Update preview
+    document.getElementById('profile-preview').src = croppedDataUrl;
+
+    closeCropperModal();
+}
+</script>
+{% endblock %}

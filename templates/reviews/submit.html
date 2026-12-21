@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Rate Your Experience | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-2xl border border-gray-200 p-8 shadow-sm">
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Rate Your Experience</h2>
+        <p class="text-gray-600 mb-6">How was your session with Creator {{ appointment.creator.user.get_full_name }}?</p>
+
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div class="bg-red-50 text-red-600 p-4 rounded-xl text-sm">
+                {{ form.errors }}
+            </div>
+            {% endif %}
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Rating (1-5 Stars)</label>
+                {{ form.rating }}
+                <p class="text-xs text-gray-400 mt-1">5 is Excellent, 1 is Poor</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Your Review</label>
+                {{ form.comment }}
+            </div>
+
+            <div class="flex items-center gap-4 pt-4">
+                <button type="submit" class="flex-1 bg-[#0A66C2] text-white font-semibold py-3 px-6 rounded-full hover:bg-[#004182] transition-colors">
+                    Submit Review
+                </button>
+                <a href="{% url 'client_appointments' %}" class="px-6 py-3 text-gray-600 hover:bg-gray-50 rounded-full font-medium transition-colors">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

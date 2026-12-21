@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load media_filters %}
+
+{% block title %}SkillHub Forum | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Breadcrumbs -->
+        {% include 'components/breadcrumbs.html' with items=breadcrumbs %}
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- Main Content: Questions Feed -->
+            <div class="flex-1 min-w-0">
+
+                <!-- Search & Filters Header -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">SkillHub Forum</h1>
+                            <p class="text-gray-500 text-sm">Join the discussion with {{ questions.paginator.count }} questions</p>
+                        </div>
+                        <a href="{% url 'ask_question' %}" class="px-6 py-2.5 bg-[#0A66C2] text-white rounded-lg font-semibold hover:bg-[#004182] transition-colors shadow-sm whitespace-nowrap">
+                            Ask Question
+                        </a>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <form method="GET" class="relative mb-6">
+                        <input type="text" name="q" value="{{ query|default:'' }}"
+                               class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent outline-none transition-all"
+                               placeholder="Search for skills, topics, questions, or keywords...">
+                        <svg class="w-5 h-5 text-gray-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <!-- Preserve other filters -->
+                        {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+                        {% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+                    </form>
+
+                    <!-- Filter Chips & Sort -->
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <!-- Categories (Scrollable) -->
+                        <div class="flex gap-2 overflow-x-auto pb-2 w-full sm:w-auto scrollbar-hide">
+                            <a href="?{% if query %}q={{ query }}&{% endif %}sort={{ current_sort }}"
+                               class="px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if not current_category %}bg-[#0A66C2] text-white{% else %}bg-gray-100 text-gray-600 hover:bg-gray-200{% endif %}">
+                                All Topics
+                            </a>
+                            {% for code, label in skill_categories %}
+                            <a href="?category={{ code }}{% if query %}&q={{ query }}{% endif %}&sort={{ current_sort }}"
+                               class="px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors {% if current_category == code %}bg-[#0A66C2] text-white{% else %}bg-gray-100 text-gray-600 hover:bg-gray-200{% endif %}">
+                                {{ label }}
+                            </a>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Sort Dropdown -->
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <form method="GET" class="m-0 relative">
+                                {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+                                {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+                                <select name="sort" onchange="this.form.submit()" class="text-sm font-medium text-gray-700 bg-gray-100 border border-gray-200 rounded-lg py-2 pl-3 pr-10 focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent cursor-pointer appearance-none">
+                                    <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>⏱ Newest</option>
+                                    <option value="popular" {% if current_sort == 'popular' %}selected{% endif %}>🔥 Most Popular</option>
+                                    <option value="unanswered" {% if current_sort == 'unanswered' %}selected{% endif %}>❓ Unanswered</option>
+                                </select>
+                                <svg class="w-4 h-4 text-gray-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questions List -->
+                <div class="space-y-4">
+                    {% for question in questions %}
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow group">
+                        <!-- Meta Header -->
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center gap-3">
+                                <img src="{{ question.author|profile_image_or_default }}" class="w-8 h-8 rounded-full object-cover bg-gray-100">
+                                <div>
+                                    <span class="text-xs font-bold text-gray-900 block">{{ question.author.get_full_name|default:question.author.username }}</span>
+                                    <span class="text-[10px] text-gray-500">{{ question.created_at|timesince }} ago</span>
+                                </div>
+                            </div>
+
+                            {% if question.skill_category %}
+                            <span class="px-2 py-1 bg-blue-50 text-[#0A66C2] text-xs font-semibold rounded-md">
+                                {{ question.get_skill_category_display }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Content -->
+                        <a href="{% url 'question_detail' question.pk %}" class="block group-hover:opacity-100 transition-opacity">
+                            <h3 class="text-lg font-bold text-gray-900 mb-2 group-hover:text-[#0A66C2] transition-colors">{{ question.title }}</h3>
+                            <p class="text-gray-600 text-sm line-clamp-2 mb-4">{{ question.content }}</p>
+                        </a>
+
+                        <!-- Footer Actions -->
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                            <div class="flex items-center gap-4">
+                                <!-- Upvote Button -->
+                                <button
+                                        class="flex items-center gap-1.5 text-sm font-medium transition-colors {% if user in question.votes.all %}text-[#0A66C2]{% else %}text-gray-500 hover:text-gray-700{% endif %}"
+                                        id="vote-btn-{{ question.pk }}">
+                                    <svg class="w-5 h-5" fill="{% if user in question.votes.all %}currentColor{% else %}none{% endif %}" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path>
+                                    </svg>
+                                    <span id="vote-count-{{ question.pk }}">{{ question.vote_count }}</span>
+                                </button>
+
+                                <!-- Answer Count -->
+                                <a href="{% url 'question_detail' question.pk %}" class="flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-700">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                    </svg>
+                                    {{ question.answers_total }} answers
+                                </a>
+                            </div>
+
+                            <!-- Checkmark if answered -->
+                            {% if question.answers_total > 0 %}
+                            <div class="flex items-center gap-1.5 text-xs font-bold text-green-700 bg-green-100 px-3 py-1.5 rounded-full shadow-sm border border-green-200">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                </svg>
+                                Answered
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-16 bg-white rounded-xl border border-dashed border-gray-300">
+                        <img src="{% static 'images/illustrations/empty_questions.png' %}" alt="No questions" class="mx-auto h-48 w-64 object-contain mb-4">
+                        <h3 class="text-lg font-bold text-gray-900 mb-2">No discussions found</h3>
+                        <p class="text-gray-500 mb-6">Try adjusting your filters or be the first to participate.</p>
+                        <a href="{% url 'ask_question' %}" class="px-6 py-2 bg-[#0A66C2] text-white rounded-lg font-bold hover:bg-[#004182] transition-colors">
+                            Ask a Question
+                        </a>
+                    </div>
+                    {% endfor %}
+
+                    <!-- Pagination -->
+                    {% if questions.paginator.num_pages > 1 %}
+                    <div class="mt-8 flex justify-center">
+                        <nav class="flex gap-2">
+                            {% if questions.has_previous %}
+                            <a href="?page={{ questions.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-50">Previous</a>
+                            {% endif %}
+
+                            <span class="px-3 py-1 bg-[#0A66C2] text-white rounded-md font-bold">{{ questions.number }}</span>
+
+                            {% if questions.has_next %}
+                            <a href="?page={{ questions.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}" class="px-3 py-1 bg-white border border-gray-300 rounded-md hover:bg-gray-50">Next</a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sidebar (Optional, maybe Top Creators or Rules) -->
+            <div class="hidden lg:block w-80 shrink-0 space-y-6">
+                <!-- Community Guidelines Card -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="font-bold text-gray-900 mb-4">Guidelines</h3>
+                    <ul class="space-y-3 text-sm text-gray-600">
+                        <li class="flex items-start gap-2">
+                            <span class="text-green-500">✓</span>
+                            <span>Be respectful and professional</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-green-500">✓</span>
+                            <span>Protect client confidentiality</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-green-500">✓</span>
+                            <span>No soliciting or advertising</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+function toggleUpvote(questionId) {
+    const btn = document.getElementById(`vote-btn-${questionId}`);
+    const countSpan = document.getElementById(`vote-count-${questionId}`);
+    const svg = btn.querySelector('svg');
+
+    fetch(`/questions/${questionId}/upvote/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => {
+        if (response.status === 401) {
+            window.location.href = "{% url 'client_login' %}";
+            return;
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            countSpan.textContent = data.new_count;
+            if (data.voted) {
+                btn.classList.add('text-[#0A66C2]');
+                btn.classList.remove('text-gray-500');
+                svg.classList.add('fill-current');
+                svg.setAttribute('fill', 'currentColor');
+            } else {
+                btn.classList.remove('text-[#0A66C2]');
+                btn.classList.add('text-gray-500');
+                svg.classList.remove('fill-current');
+                svg.setAttribute('fill', 'none');
+            }
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('[id^="vote-btn-"]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const pk = btn.id.replace('vote-btn-', '');
+      toggleUpvote(pk);
+    });
+  });
+});
+</script>
+{% endblock %}

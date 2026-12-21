@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Template Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .success { color: green; font-weight: bold; }
+        .fail { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Django Template Engine Diagnostic</h1>
+    <h2>Test 1: Simple Variable</h2>
+    <p>Expected: <span class="success">TEMPLATE_RENDERING_WORKS</span></p>
+    <p>Actual: <span class="{% if test_variable == 'TEMPLATE_RENDERING_WORKS' %}success{% else %}fail{% endif %}">{{ test_variable }}</span></p>
+    <h2>Test 2: Number</h2>
+    <p>Expected: <span class="success">42</span></p>
+    <p>Actual: <span class="{% if test_number == 42 %}success{% else %}fail{% endif %}">{{ test_number }}</span></p>
+    <h2>Test 3: Loop</h2>
+    <p>Expected: <span class="success">item1, item2, item3</span></p>
+    <p>Actual: <span class="success">{% for item in test_list %}{{ item }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></p>
+    <h2>Test 4: Filters</h2>
+    <p>Expected: <span class="success">TEMPLATE_RENDERING_WORKS</span></p>
+   <p>Actual: <span class="success">{{ test_variable|upper }}</span></p>
+    <hr>
+    <p><strong>If you see actual values matching expected values above, Django template rendering is working correctly.</strong></p>
+    <p><strong>If you see raw template tags like {{ test_variable }}, the template engine is NOT rendering.</strong></p>
+</body>
+</html>

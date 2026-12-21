@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8 safe-area-pb">
+    <!-- Wallet Card -->
+    <div class="bg-gray-900 rounded-2xl p-8 text-white shadow-xl mb-8 relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-8 opacity-10">
+            <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M20 7h-4V4c0-1.103-.897-2-2-2h-4c-1.103 0-2 .897-2 2v5H4c-1.103 0-2 .897-2 2v9a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9c0-1.103-.897-2-2-2zM4 11h4v8H4v-8zm6-1V4h4v6h-4zm6 9V11h4v8h-4z"></path></svg>
+        </div>
+
+        <div class="relative z-10">
+            <p class="text-gray-400 text-sm font-medium uppercase tracking-wider mb-1">Total Balance</p>
+            <h1 class="text-5xl font-bold mb-6">{{ wallet.currency }} {{ wallet.balance }}</h1>
+
+            <div class="flex gap-4">
+                <button class="bg-white text-gray-900 px-6 py-2.5 rounded-lg font-semibold hover:bg-gray-100 transition shadow-lg">
+                    Withdraw Funds
+                </button>
+                <button class="bg-gray-800 text-gray-300 border border-gray-700 px-6 py-2.5 rounded-lg font-medium hover:bg-gray-700 transition">
+                    Transaction Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+            <h2 class="font-semibold text-gray-900">Transaction History</h2>
+            <button class="text-sm text-[#0A66C2] hover:underline">Download Statement</button>
+        </div>
+
+        {% if transactions %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+                    <tr>
+                        <th class="px-6 py-3 font-medium">Date</th>
+                        <th class="px-6 py-3 font-medium">Description</th>
+                        <th class="px-6 py-3 font-medium">Type</th>
+                        <th class="px-6 py-3 font-medium text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for t in transactions %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ t.created_at|date:"M d, Y H:i" }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900 font-medium">{{ t.reference }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-1 rounded text-xs font-medium
+                                {% if t.transaction_type == 'DEPOSIT' or t.transaction_type == 'EARNING' %}bg-green-100 text-green-700
+                                {% elif t.transaction_type == 'WITHDRAWAL' or t.transaction_type == 'FEE' %}bg-red-100 text-red-700
+                                {% else %}bg-gray-100 text-gray-700{% endif %}">
+                                {{ t.get_transaction_type_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-right font-bold
+                            {% if t.amount > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                            {% if t.amount > 0 %}+{% endif %}{{ t.amount }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-12 text-center text-gray-500">
+            <p>No transactions found.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Account Settings | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="flex items-center gap-4 mb-8">
+        <a href="{% url 'dashboard' %}" class="text-gray-400 hover:text-gray-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Account Settings</h1>
+            <p class="text-gray-500">Manage your account security and preferences</p>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200{% else %}bg-green-50 text-green-700 border border-green-200{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Two-Factor Authentication Section -->
+    <div class="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+        <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.75l2 2 4-4m5.25-4.5A11.25 11.25 0 0112 21 11.25 11.25 0 013.75 6.25L12 3l8.25 3.25z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900">Two-Factor Authentication</h3>
+                    <p class="text-sm text-gray-500">
+                        {% if is_mfa_enabled %}
+                        Your account has an extra verification step for withdrawals, releases, documents, and staff tools.
+                        {% else %}
+                        Add an authenticator app before using withdrawals, releases, protected documents, or staff tools.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <span class="shrink-0 inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold {% if is_mfa_enabled %}bg-emerald-50 text-emerald-700{% else %}bg-amber-50 text-amber-700{% endif %}">
+                {% if is_mfa_enabled %}Enabled{% else %}Required for sensitive actions{% endif %}
+            </span>
+        </div>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+            <a href="{% url 'mfa_index' %}"
+               class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-xl transition-colors">
+                Manage two-factor authentication
+            </a>
+            <p class="text-xs text-gray-500">Use an authenticator app and keep recovery codes somewhere private.</p>
+        </div>
+    </div>
+
+    <!-- Change Password Section -->
+    <div class="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-[#0A66C2]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-gray-900">Change Password</h3>
+                <p class="text-sm text-gray-500">Update your password regularly for better security</p>
+            </div>
+        </div>
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="change_password">
+
+            <div>
+                <label for="current-password" class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                <div class="relative">
+                    <input type="password" name="current_password" id="current-password" required
+                           class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                    <button type="button"
+                            class="password-toggle absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-gray-400 hover:text-[#0A66C2] focus:outline-none"
+                            data-target="current-password"
+                            aria-label="Show password"
+                            aria-pressed="false">
+                        <svg class="eye-open w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.269 2.943 9.542 7-1.273 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <svg class="eye-closed hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.73 5.08A10.8 10.8 0 0112 5c4.478 0 8.269 2.943 9.542 7a11.1 11.1 0 01-2.14 3.59M6.61 6.61A11.03 11.03 0 002.458 12C3.732 16.057 7.523 19 12 19c1.51 0 2.94-.34 4.22-.95M14.12 14.12A3 3 0 019.88 9.88"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="new-password" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                    <div class="relative">
+                        <input type="password" name="new_password" id="new-password" required minlength="8"
+                               class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        <button type="button"
+                                class="password-toggle absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-gray-400 hover:text-[#0A66C2] focus:outline-none"
+                                data-target="new-password"
+                                aria-label="Show password"
+                                aria-pressed="false">
+                            <svg class="eye-open w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.269 2.943 9.542 7-1.273 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <svg class="eye-closed hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.73 5.08A10.8 10.8 0 0112 5c4.478 0 8.269 2.943 9.542 7a11.1 11.1 0 01-2.14 3.59M6.61 6.61A11.03 11.03 0 002.458 12C3.732 16.057 7.523 19 12 19c1.51 0 2.94-.34 4.22-.95M14.12 14.12A3 3 0 019.88 9.88"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                    <div class="relative">
+                        <input type="password" name="confirm_password" id="confirm-password" required minlength="8"
+                               class="w-full pl-4 pr-12 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        <button type="button"
+                                class="password-toggle absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-gray-400 hover:text-[#0A66C2] focus:outline-none"
+                                data-target="confirm-password"
+                                aria-label="Show password"
+                                aria-pressed="false">
+                            <svg class="eye-open w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.269 2.943 9.542 7-1.273 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <svg class="eye-closed hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.73 5.08A10.8 10.8 0 0112 5c4.478 0 8.269 2.943 9.542 7a11.1 11.1 0 01-2.14 3.59M6.61 6.61A11.03 11.03 0 002.458 12C3.732 16.057 7.523 19 12 19c1.51 0 2.94-.34 4.22-.95M14.12 14.12A3 3 0 019.88 9.88"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <button type="submit"
+                    class="px-6 py-2.5 bg-[#0A66C2] hover:bg-[#004182] text-white font-medium rounded-xl transition-colors">
+                Update Password
+            </button>
+        </form>
+    </div>
+
+    <!-- Update Email Section -->
+    <div class="bg-white rounded-2xl border border-gray-200 p-6 mb-6">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-gray-900">Email Address</h3>
+                <p class="text-sm text-gray-500">Currently: {{ user.email }}</p>
+            </div>
+        </div>
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_email">
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">New Email Address</label>
+                        <input type="email" name="new_email" required placeholder="name@example.com"
+                       class="w-full md:w-2/3 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+            </div>
+            <div>
+                <label for="email-current-password" class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                <input type="password" name="current_password" id="email-current-password" required autocomplete="current-password"
+                       class="w-full md:w-2/3 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+            </div>
+            <button type="submit"
+                    class="px-6 py-2.5 bg-[#0A66C2] hover:bg-[#004182] text-white font-medium rounded-xl transition-colors">
+                Update Email
+            </button>
+        </form>
+    </div>
+
+    <!-- Account Info -->
+    <div class="bg-white rounded-2xl border border-gray-200 p-6">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 bg-gray-100 rounded-xl flex items-center justify-center">
+                <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-gray-900">Account Information</h3>
+                <p class="text-sm text-gray-500">Your account details</p>
+            </div>
+        </div>
+
+        <div class="space-y-3 text-sm">
+            <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                <span class="text-gray-500">Username</span>
+                <span class="font-medium text-gray-900">@{{ user.username }}</span>
+            </div>
+            <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                <span class="text-gray-500">Account Type</span>
+                <span class="inline-flex items-center gap-1 px-2 py-1 {% if user.role == 'CREATOR' %}bg-blue-100 text-[#0A66C2]{% elif user.role == 'AGENCY_ADMIN' %}bg-purple-100 text-purple-700{% else %}bg-gray-100 text-gray-600{% endif %} rounded-full text-xs font-medium">
+                    {{ user.get_role_display }}
+                </span>
+            </div>
+            <div class="flex items-center justify-between py-2">
+                <span class="text-gray-500">Member Since</span>
+                <span class="font-medium text-gray-900">{{ user.date_joined|date:"M d, Y" }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

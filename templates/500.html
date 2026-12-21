@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Server Error | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<main class="relative min-h-[85vh] flex items-center justify-center bg-white overflow-hidden py-20 px-4 sm:px-6 lg:px-8">
+    <!-- Background Ambient Gradients -->
+    <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[650px] bg-gradient-to-tr from-red-200/50 via-orange-100/40 to-amber-100/30 rounded-full blur-3xl -z-10 pointer-events-none animate-pulse"></div>
+    <div class="absolute bottom-10 left-10 w-[350px] h-[350px] bg-blue-100/40 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto w-full text-center relative z-10">
+        
+        <!-- Status Pill -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-50 border border-red-100 text-red-600 text-xs font-bold uppercase tracking-wider mb-8 shadow-sm animate-bounce">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            System Alert: Temporary Technical Pause
+        </div>
+
+        <!-- Animated 500 Graphic & Title -->
+        <div class="relative inline-block mb-4">
+            <h1 class="text-7xl sm:text-8xl md:text-9xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-gray-900 via-red-600 to-orange-600 drop-shadow-sm select-none">
+                500
+            </h1>
+            <div class="absolute -top-3 -right-6 sm:-top-4 sm:-right-8 bg-white/90 backdrop-blur-md p-2 sm:p-2.5 rounded-2xl shadow-lg border border-gray-100 text-red-500 transform -rotate-12 animate-float-slow">
+                <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4 leading-tight">
+            Oops! Our Servers Hit an <span class="text-red-600">Unexpected Glitch</span>.
+        </h2>
+        
+        <p class="text-base sm:text-lg text-gray-600 max-w-xl mx-auto mb-10 font-medium leading-relaxed">
+            We're experiencing temporary technical difficulties on our end. Our engineers have been notified and are working actively to restore full service.
+        </p>
+
+        <!-- Status & Reassurance Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto mb-12 text-left">
+            <!-- Card 1: Data Protected -->
+            <div class="bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-100 shadow-sm flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-green-50 text-green-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 text-sm mb-1">100% Data Secure</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Your account and project records are still available. Please retry in a moment.</p>
+                </div>
+            </div>
+
+            <!-- Card 2: Auto Recovery -->
+            <div class="bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-100 shadow-sm flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 text-sm mb-1">Active Recovery</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Our system automatically attempts connection restores every few seconds.</p>
+                </div>
+            </div>
+
+            <!-- Card 3: Priority Support -->
+            <div class="bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-100 shadow-sm flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-900 text-sm mb-1">On High Alert</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Our technical team is actively investigating this incident report.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4 mb-12">
+            <button onclick="window.location.reload();" class="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 hover:bg-orange-500 hover:shadow-orange-500/40 transform active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Try Refreshing
+            </button>
+            <a href="{% url 'home' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-black hover:bg-gray-800 px-6 py-3.5 text-sm font-bold text-white shadow-md transform active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                Return to Homepage
+            </a>
+            <a href="https://wa.me/254700000000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 rounded-xl bg-green-50 border border-green-200 px-6 py-3.5 text-sm font-bold text-green-700 hover:bg-green-100 transform active:scale-95 transition-all">
+                <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.28.06.39-.065c.11-.124.462-.54.585-.726.123-.187.246-.156.419-.091.173.065 1.101.52 1.289.614.188.093.314.14.36.218.046.078.046.453-.098.858z"></path>
+                </svg>
+                Report via WhatsApp
+            </a>
+        </div>
+
+        <!-- Frosted Quote Card & Reference ID -->
+        <div class="max-w-xl mx-auto pt-8 border-t border-gray-100">
+            <div class="bg-gray-50/80 backdrop-blur-sm p-4 rounded-xl border border-gray-100 mb-6 italic text-gray-600 text-sm">
+                "Patience is the companion of wisdom." <span class="block text-xs font-semibold not-italic text-gray-400 mt-1">— Saint Augustine</span>
+            </div>
+
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-gray-50 text-xs font-mono text-gray-400 border border-gray-100">
+                <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+                Reference: {{ request_id|default:"-" }}
+            </span>
+        </div>
+
+    </div>
+</main>
+{% endblock %}

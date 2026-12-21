@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Creator Payout Guide | {{ PLATFORM_NAME }}{% endblock %}
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-100 rounded-full mb-4">
+                <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Creator Payout Guide</h1>
+            <p class="text-xl text-gray-500">Understanding your earnings, fees, and the withdrawal process.</p>
+        </div>
+
+        <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 prose prose-emerald max-w-none">
+            <h2>The Earnings Formula</h2>
+            <p>Transparency is the foundation of Ujuzi.Space. We charge a flat commission to maintain the platform's infrastructure, marketing, and secure payment systems.</p>
+            
+            <div class="bg-slate-50 p-6 rounded-xl border border-slate-100 not-prose mb-8">
+                <div class="flex flex-col md:flex-row justify-between gap-4">
+                    <div class="flex-1">
+                        <p class="text-xs font-bold text-slate-400 uppercase mb-2">Example Calculation</p>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-slate-600">Session Fee (1 Hour)</span>
+                                <span class="font-bold text-slate-900">KES 5,000</span>
+                            </div>
+                            <div class="flex justify-between text-red-600">
+                                <span>Platform Commission (7%)</span>
+                                <span>- KES 350</span>
+                            </div>
+                            <hr class="border-slate-200">
+                            <div class="flex justify-between text-lg">
+                                <span class="font-bold text-slate-900">Your Net Earnings</span>
+                                <span class="font-bold text-emerald-600">KES 4,650</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>When are funds available?</h2>
+            <p>Wallet balances are platform ledger records. Availability depends on the payment and work status shown in your account.</p>
+            <ul>
+                <li><strong>For Appointments:</strong> A successful payment callback credits the creator's wallet after the configured platform fee.</li>
+                <li><strong>For Jobs:</strong> A client-approved milestone release credits the creator's wallet after the configured platform fee.</li>
+            </ul>
+
+            <h2>Withdrawal Process</h2>
+            <p>You can submit a withdrawal request once your available balance meets the minimum threshold. A request is recorded for processing; submission alone does not mean funds have been sent.</p>
+            <ol>
+                <li>Navigate to your <strong>Earnings Dashboard</strong>.</li>
+                <li>Check your "Available for Payout" balance (Minimum: KES 50).</li>
+                <li>Click <strong>Request Withdrawal</strong>.</li>
+                <li>The funds will be sent to your registered M-Pesa phone number.</li>
+            </ol>
+
+            <div class="bg-blue-50 p-6 rounded-xl border border-blue-100 mt-8">
+                <h3 class="text-blue-900 flex items-center gap-2 m-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Processing Times
+                </h3>
+                <p class="text-blue-800 text-sm mb-0">Processing time depends on the platform's review and payment-provider status. The payout status in your account is the source of truth.</p>
+            </div>
+
+            <h2>Security & Verification</h2>
+            <p>For your protection and to comply with financial regulations:</p>
+            <ul>
+                <li>Confirm the M-Pesa number and amount shown on your withdrawal request before submitting it.</li>
+            </ul>
+        </div>
+
+        <div class="text-center mt-12 bg-slate-900 rounded-2xl p-8 text-white">
+            <h3 class="text-2xl font-bold mb-4">Need Financial Support?</h3>
+            <p class="mb-6 opacity-90">Reach out to our dedicated finance desk for issues related to payouts or reporting.</p>
+            <a href="mailto:{{ PLATFORM_EMAIL }}" class="inline-block bg-emerald-600 text-white font-bold py-3 px-8 rounded-xl hover:bg-emerald-700 transition-colors">
+                Contact Finance Desk
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

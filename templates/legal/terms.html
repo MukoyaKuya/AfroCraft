@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms of Service | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen font-sans">
+    <!-- Header -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <nav class="flex mb-4" aria-label="Breadcrumb">
+                <ol class="flex items-center space-x-2">
+                    <li><a href="{% url 'home' %}" class="text-gray-500 hover:text-[#0A66C2]">Home</a></li>
+                    <li><span class="text-gray-300">/</span></li>
+                    <li><span class="text-gray-900 font-medium">Terms of Service</span></li>
+                </ol>
+            </nav>
+            <h1 class="text-4xl font-extrabold text-gray-900 tracking-tight sm:text-5xl">Terms of Service</h1>
+            <p class="mt-4 text-lg text-gray-500">Last updated: December 17, 2025</p>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 md:p-12">
+            <div class="prose prose-blue prose-lg max-w-none text-gray-700">
+                <p class="lead text-xl text-gray-600 mb-8">
+                    Please read these Terms of Service ("Terms") carefully before using the Ujuzi.Space platform. By accessing or using our services, you agree to be bound by these Terms.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">1. Acceptance of Terms</h2>
+                <p class="mb-6">
+                    Ujuzi.Space ("we," "us," or "our") provides a digital marketplace where clients can discover creators, commission services, and purchase digital resources. By creating an account or accessing our platform, you agree to these Terms and our Privacy Policy. If you do not agree, you must not use our services.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">2. Description of Services</h2>
+                <p class="mb-4">Ujuzi.Space is a technology platform that facilitates:</p>
+                <ul class="list-disc pl-6 mb-6 space-y-2">
+                    <li>Creator and agency profiles, portfolios, and service listings.</li>
+                    <li>A job and project board where clients post briefs and creators submit proposals.</li>
+                    <li>Bookings and consultation calls with creators, messaging, and workrooms (shared project spaces with notes and video calls).</li>
+                    <li>Milestone-based escrow payments and retainer plans via M-Pesa, with platform transaction records.</li>
+                    <li>SkillHub, a community Q&amp;A space for creators and clients.</li>
+                    <li>Digital asset listings and download entitlements after successful payment.</li>
+                    <li>An AI project-scoping assistant that helps clients draft briefs and estimate scope.</li>
+                    <li>Identity and portfolio verification of creators.</li>
+                </ul>
+                <div class="bg-blue-50 border-l-4 border-[#0A66C2] p-4 my-6">
+                    <p class="text-sm text-blue-800 font-medium">
+                        <strong>Important:</strong> Creators are independent providers. Ujuzi.Space facilitates discovery and platform workflows; users should agree on scope, deliverables, and terms directly before starting work.
+                    </p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">3. User Eligibility & Accounts</h2>
+                <p class="mb-6">
+                    You must be at least 18 years old to use our services. Creators and agencies must provide accurate profile, portfolio, and service information. A platform verification badge describes the profile review status; it is not a certification or guarantee of work quality.
+                </p>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">4. Payment & Fees</h2>
+                <p class="mb-4">
+                    Payment methods depend on the workflow and provider configured for the platform. M-Pesa payment status is based on provider callbacks and the transaction record in your account.
+                </p>
+                <ul class="list-disc pl-6 mb-6 space-y-2">
+                    <li><strong>Service Fees:</strong> Any applicable platform fee is shown in the payment workflow.</li>
+                    <li><strong>Milestones &amp; Escrow:</strong> Project funds are held in escrow and released to the creator when the client approves the delivered milestone through the platform.</li>
+                    <li><strong>Retainers:</strong> Retainer plans are billed according to the plan terms agreed between the client and creator.</li>
+                    <li><strong>Off-Platform Payments:</strong> Paying or requesting payment outside the platform for work arranged on Ujuzi.Space is not permitted.</li>
+                    <li><strong>Refunds:</strong> Contact support with the transaction reference to request a review; eligibility depends on the transaction and applicable terms.</li>
+                </ul>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">5. Code of Conduct</h2>
+                <p class="mb-6">Users agree not to:</p>
+                <ul class="list-disc pl-6 mb-6 space-y-2">
+                    <li>Harass, abuse, or discriminate against other users.</li>
+                    <li>Post false or misleading information.</li>
+                    <li>Misrepresent your identity, skills, portfolio, or deliverables.</li>
+                    <li>Upload or deliver work that infringes someone else's copyright, trademarks, or other rights.</li>
+                    <li>Violate any applicable laws.</li>
+                </ul>
+
+                <h2 class="text-2xl font-bold text-gray-900 mt-12 mb-4">6. Limitation of Liability</h2>
+                <p class="mb-6">
+                    To the maximum extent permitted by law, Ujuzi.Space shall not be liable for indirect, incidental, special, or consequential damages arising from your use of the platform or reliance on user-provided profile, portfolio, or service information.
+                </p>
+
+                <hr class="my-12 border-gray-200">
+
+                <h3 class="text-xl font-bold text-gray-900 mb-4">Contact Information</h3>
+                <p class="mb-6">
+                    If you have any questions about these Terms, please contact our team at:
+                </p>
+                <p class="font-medium text-[#0A66C2]">
+                    <a href="mailto:{{ PLATFORM_EMAIL }}">{{ PLATFORM_EMAIL }}</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <a href="{% url 'home' %}" class="text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors">
+                &larr; Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

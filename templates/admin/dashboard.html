@@ -1,0 +1,190 @@
+{% extends 'admin/base_admin.html' %}
+{% load humanize %}
+
+{% block content %}
+<!-- Welcome Header -->
+<div class="flex justify-between items-start mb-8">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Hello, Admin</h1>
+        <p class="text-gray-500 text-sm mt-1">Track team progress here. You have almost reached your goal!</p>
+    </div>
+    <div class="flex items-center gap-2 bg-white rounded-lg px-4 py-2 border border-gray-200 shadow-sm">
+        <span class="text-sm text-gray-700">{% now "d M, Y" %}</span>
+        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+    </div>
+</div>
+
+<!-- 3 Stat Cards -->
+<div class="grid grid-cols-3 gap-5 mb-8">
+    <!-- Finished -->
+    <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path></svg>
+            </div>
+            <span class="text-gray-500 text-xs font-medium">Total Users</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-gray-900">{{ total_users }}</span>
+            <span class="text-xs text-green-500 font-medium">+{{ total_clients }} clients</span>
+        </div>
+    </div>
+
+    <!-- Tracked -->
+    <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center">
+                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <span class="text-gray-500 text-xs font-medium">Creators</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-gray-900">{{ total_creators }}</span>
+            <span class="text-xs text-red-500 font-medium">verified</span>
+        </div>
+    </div>
+
+    <!-- Efficiency -->
+    <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
+        <div class="flex items-center gap-2 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
+                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            </div>
+            <span class="text-gray-500 text-xs font-medium">Efficiency</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-gray-900">{{ completed_appointments }}</span>
+            <span class="text-xs text-green-500 font-medium">+{{ pending_appointments }} pending</span>
+        </div>
+    </div>
+</div>
+
+<!-- Current Tasks (Recent Users) -->
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+    <div class="flex justify-between items-center px-5 py-4 border-b border-gray-100">
+        <h3 class="font-semibold text-gray-900">Current Tasks</h3>
+        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">Week</span>
+    </div>
+
+    <div class="divide-y divide-gray-50">
+        {% for user in recent_users %}
+        <div class="grid grid-cols-12 items-center px-5 py-4 hover:bg-gray-50 transition-colors gap-4">
+            <div class="col-span-5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+                <span class="text-sm font-medium text-gray-900 truncate">{{ user.get_full_name|default:user.email }}</span>
+            </div>
+
+            <div class="col-span-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full {% if user.role == 'CREATOR' %}bg-purple-500{% else %}bg-blue-500{% endif %} shrink-0"></span>
+                <span class="text-xs text-gray-500">{% if user.role == 'CREATOR' %}Creator{% else %}Client{% endif %}</span>
+            </div>
+
+            <div class="col-span-3 text-sm text-gray-500">
+                {{ user.date_joined|date:"H:i" }}
+            </div>
+
+            <div class="col-span-1 flex justify-end relative">
+                <button onclick="toggleDropdown(event, this)" class="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-100 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"></path></svg>
+                </button>
+                <!-- Dropdown Menu -->
+                <div class="dropdown-menu hidden absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-gray-100 py-1 z-20">
+                    <a href="#" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        View Profile
+                    </a>
+                    <a href="#" class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                        Send Message
+                    </a>
+                    <div class="border-t border-gray-100 my-1"></div>
+                    <a href="#" class="block px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                        Deactivate
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="px-5 py-8 text-gray-400 text-sm text-center">No recent registrations</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script nonce="{{ request.csp_nonce }}">
+    function toggleDropdown(event, button) {
+        event.stopPropagation();
+        // Identify the dropdown next to the button
+        const dropdown = button.nextElementSibling;
+        const isHidden = dropdown.classList.contains('hidden');
+
+        // Close all other dropdowns
+        document.querySelectorAll('.dropdown-menu').forEach(menu => {
+            menu.classList.add('hidden');
+        });
+
+        // Toggle the clicked one
+        if (isHidden) {
+            dropdown.classList.remove('hidden');
+        }
+    }
+
+    // Close when clicking outside
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.relative')) {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.add('hidden');
+            });
+        }
+    });
+</script>
+{% endblock %}
+
+{% block activity %}
+<!-- Activity Feed Items -->
+<div class="space-y-5">
+    <!-- Agencies -->
+    <div class="flex gap-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-cyan-400 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        </div>
+        <div class="flex-1">
+            <p class="text-sm font-medium text-gray-900">Pending Agencies</p>
+            {% if pending_agencies > 0 %}
+            <p class="text-xs text-yellow-600">{{ pending_agencies }} need verification</p>
+            {% else %}
+            <p class="text-xs text-gray-400">All verified</p>
+            {% endif %}
+        </div>
+        <span class="text-xs text-gray-400">now</span>
+    </div>
+
+    <!-- Q&A -->
+    <div class="flex gap-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <div class="flex-1">
+            <p class="text-sm font-medium text-gray-900">Q&A Engagement</p>
+            <p class="text-xs text-gray-500">{{ total_questions }} questions · {{ total_answers }} answers</p>
+        </div>
+    </div>
+
+    <!-- Payouts -->
+    <div class="flex gap-3">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </div>
+        <div class="flex-1">
+            <p class="text-sm font-medium text-gray-900">Payouts</p>
+            {% if pending_payouts > 0 %}
+            <a href="{% url 'admin_payouts' %}" class="text-xs text-red-500 hover:underline">{{ pending_payouts }} pending requests</a>
+            {% else %}
+            <p class="text-xs text-gray-400">All clear</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

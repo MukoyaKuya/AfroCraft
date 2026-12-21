@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; }
+        .header { background-color: #dc2626; color: white; padding: 20px; text-align: center; }
+        .details { background-color: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Appointment Cancelled</h1>
+        </div>
+        <div class="content">
+            {% if recipient == 'client' %}
+            <p>Hi {{ appointment.client.first_name }},</p>
+            {% if cancelled_by == 'client' %}
+            <p>Your appointment with <strong>{{ appointment.creator.user.get_full_name }}</strong> has been cancelled as requested.</p>
+            {% else %}
+            <p>Unfortunately, your appointment with <strong>{{ appointment.creator.user.get_full_name }}</strong> has been cancelled by the creator.</p>
+            {% endif %}
+            {% else %}
+            <p>Hi {{ appointment.creator.user.first_name }},</p>
+            {% if cancelled_by == 'creator' %}
+            <p>You have cancelled the appointment with <strong>{{ appointment.client.get_full_name }}</strong>.</p>
+            {% else %}
+            <p>The appointment with <strong>{{ appointment.client.get_full_name }}</strong> has been cancelled by the client.</p>
+            {% endif %}
+            {% endif %}
+
+            <div class="details">
+                <p><strong>Date:</strong> {{ appointment.date }}</p>
+                <p><strong>Time:</strong> {{ appointment.time }}</p>
+                {% if appointment.cancellation_reason %}
+                <p><strong>Reason:</strong> {{ appointment.cancellation_reason }}</p>
+                {% endif %}
+            </div>
+
+            <p>The time slot has been released and is available for new bookings.</p>
+            <p>If you have any questions, please don't hesitate to contact us.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,406 @@
+{% extends 'base.html' %}
+{% load cache %}
+
+{% block title %}Agencies & Studios | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<style>
+    /* Desktop layout with static hero & sidebar and scrolling card grid */
+    @media (min-width: 1024px) {
+        body {
+            overflow: hidden !important;
+        }
+        .page-container {
+            height: calc(100vh - 65px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .main-flex-body {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            gap: 1.25rem;
+        }
+        .agency-sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            max-height: 100%;
+            overflow-y: auto;
+        }
+        .cards-pane {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            max-height: 100%;
+        }
+        .cards-scroll-container {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+            padding-bottom: 2rem;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .agency-sidebar {
+            width: 100%;
+        }
+    }
+
+    /* 3-Column Grid */
+    .agencies-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 1rem;
+    }
+    @media (min-width: 640px) {
+        .agencies-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (min-width: 1024px) {
+        .agencies-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    /* Completely hide scroll bars while keeping scroll functionality */
+    .cards-scroll-container,
+    .agency-sidebar {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+    }
+    .cards-scroll-container::-webkit-scrollbar,
+    .agency-sidebar::-webkit-scrollbar {
+        display: none;  /* Chrome, Safari and Opera */
+        width: 0px;
+        height: 0px;
+    }
+</style>
+
+<div class="bg-slate-50 py-4 px-4 sm:px-6 lg:px-8 page-container">
+    <div class="mx-auto max-w-7xl w-full flex flex-col flex-1 min-h-0">
+        <!-- Static Hero Banner Section -->
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 mb-4 border-b border-gray-200 shrink-0">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">Agencies & Studios</h1>
+                <p class="mt-1 text-xs sm:text-sm text-gray-600 max-w-2xl">
+                    Discover top digital agencies, dev shops, and creative studios across Africa. Compare portfolios, tech stacks, and team talent to scale your projects.
+                </p>
+            </div>
+
+            <!-- Verified & Trusted Banner Box -->
+            <div class="bg-gray-900 rounded-xl p-3.5 text-white flex items-center gap-3.5 max-w-md shadow-sm border border-gray-800 shrink-0">
+                <div class="bg-orange-500/10 text-[#f15a24] p-2 rounded-lg shrink-0">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-xs sm:text-sm text-white">Verified & Trusted</h3>
+                    <p class="text-[11px] text-gray-300 mt-0.5 leading-relaxed">Verified digital agencies undergo quality reviews and portfolio audits.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Body Area -->
+        {% comment %}Cache the sidebar + card grid (300s / 5 min).
+        The cache key includes a version that is atomically bumped when any
+        Agency changes, so stale entries are never served.{% endcomment %}
+        {% cache 300 agency_grid agency_cache_key %}
+        <div class="main-flex-body">
+            <!-- Left Static/Sticky Sidebar Filter -->
+            <aside class="agency-sidebar bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+                <form method="get" id="agencyFilterForm">
+                    <div class="flex items-center justify-between text-sm font-bold text-gray-900 mb-3.5">
+                        <div class="flex items-center gap-2">
+                            <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                            </svg>
+                            <span>Filter Agencies</span>
+                        </div>
+                    </div>
+
+                    <!-- Search Input Box -->
+                    <div class="mb-3">
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Search</label>
+                        <div class="relative">
+                            <svg class="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                            <input type="text" name="q" value="{{ query }}" placeholder="Search agency name, keyword..." class="w-full rounded-lg border border-gray-300 bg-white py-1.5 pl-8 pr-3 text-xs font-medium text-gray-700 focus:border-[#f15a24] focus:outline-none" onkeydown="if(event.key==='Enter'){this.form.submit();}">
+                        </div>
+                    </div>
+
+                    <!-- Location Filter -->
+                    <div class="mb-3">
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Location</label>
+                        <div class="relative">
+                            <svg class="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <select name="location" onchange="this.form.submit()" class="w-full rounded-lg border border-gray-300 bg-white py-1.5 pl-8 pr-7 text-xs font-medium text-gray-700 focus:border-[#f15a24] focus:outline-none">
+                                <option value="" {% if not selected_location or selected_location == 'All Locations' %}selected{% endif %}>All Locations</option>
+                                <option value="Nairobi" {% if selected_location == 'Nairobi' %}selected{% endif %}>Nairobi</option>
+                                <option value="Mombasa" {% if selected_location == 'Mombasa' %}selected{% endif %}>Mombasa</option>
+                                <option value="Kisumu" {% if selected_location == 'Kisumu' %}selected{% endif %}>Kisumu</option>
+                                <option value="Nakuru" {% if selected_location == 'Nakuru' %}selected{% endif %}>Nakuru</option>
+                                <option value="Eldoret" {% if selected_location == 'Eldoret' %}selected{% endif %}>Eldoret</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Skill Category Filter -->
+                    <div class="mb-3">
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Specialty / Skill</label>
+                        <div class="relative">
+                            <svg class="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            <select name="skill_category" onchange="this.form.submit()" class="w-full rounded-lg border border-gray-300 bg-white py-1.5 pl-8 pr-7 text-xs font-medium text-gray-700 focus:border-[#f15a24] focus:outline-none">
+                                <option value="" {% if not selected_skill_category or selected_skill_category == 'All Skill Categories' %}selected{% endif %}>All Specialties</option>
+                                <option value="Web Development" {% if selected_skill_category == 'Web Development' %}selected{% endif %}>Web & App Development</option>
+                                <option value="UI/UX Design" {% if selected_skill_category == 'UI/UX Design' %}selected{% endif %}>UI/UX & Product Design</option>
+                                <option value="Graphic Design" {% if selected_skill_category == 'Graphic Design' %}selected{% endif %}>Graphic & Brand Identity</option>
+                                <option value="Digital Marketing" {% if selected_skill_category == 'Digital Marketing' %}selected{% endif %}>Digital Marketing & SEO</option>
+                                <option value="AI & Data" {% if selected_skill_category == 'AI & Data' %}selected{% endif %}>AI, ML & Data</option>
+                                <option value="Content Writing" {% if selected_skill_category == 'Content Writing' %}selected{% endif %}>Content & Copywriting</option>
+                                <option value="Video & Animation" {% if selected_skill_category == 'Video & Animation' %}selected{% endif %}>Video & Animation</option>
+                                <option value="Business Consulting" {% if selected_skill_category == 'Business Consulting' %}selected{% endif %}>Business & Growth Consulting</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Agency Size Filter -->
+                    <div class="mb-3">
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Agency Size</label>
+                        <div class="relative">
+                            <svg class="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                            <select name="size" onchange="this.form.submit()" class="w-full rounded-lg border border-gray-300 bg-white py-1.5 pl-8 pr-7 text-xs font-medium text-gray-700 focus:border-[#f15a24] focus:outline-none">
+                                <option value="" {% if not selected_size or selected_size == 'All Sizes' %}selected{% endif %}>All Sizes</option>
+                                <option value="boutique" {% if selected_size == 'boutique' %}selected{% endif %}>Boutique (1-5 Creators)</option>
+                                <option value="medium" {% if selected_size == 'medium' %}selected{% endif %}>Medium (6-15 Creators)</option>
+                                <option value="large" {% if selected_size == 'large' %}selected{% endif %}>Large (16+ Creators)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Rating Pills -->
+                    <div class="mb-3.5">
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Min Rating</label>
+                        <input type="hidden" name="rating" id="ratingInput" value="{{ selected_rating|default:'All' }}">
+                        <div class="grid grid-cols-4 gap-1">
+                            <button type="button" onclick="setRatingFilter('All')" class="py-1 px-1.5 rounded-md text-[11px] font-bold transition text-center {% if not selected_rating or selected_rating == 'All' %}bg-orange-50 border border-[#f15a24] text-[#f15a24]{% else %}bg-white border border-gray-200 text-gray-600 hover:border-gray-300{% endif %}">
+                                ☆ All
+                            </button>
+                            <button type="button" onclick="setRatingFilter('4')" class="py-1 px-1.5 rounded-md text-[11px] font-bold transition text-center {% if selected_rating == '4' %}bg-orange-50 border border-[#f15a24] text-[#f15a24]{% else %}bg-white border border-gray-200 text-gray-600 hover:border-gray-300{% endif %}">
+                                ☆ 4+
+                            </button>
+                            <button type="button" onclick="setRatingFilter('3')" class="py-1 px-1.5 rounded-md text-[11px] font-bold transition text-center {% if selected_rating == '3' %}bg-orange-50 border border-[#f15a24] text-[#f15a24]{% else %}bg-white border border-gray-200 text-gray-600 hover:border-gray-300{% endif %}">
+                                ☆ 3+
+                            </button>
+                            <button type="button" onclick="setRatingFilter('2')" class="py-1 px-1.5 rounded-md text-[11px] font-bold transition text-center {% if selected_rating == '2' %}bg-orange-50 border border-[#f15a24] text-[#f15a24]{% else %}bg-white border border-gray-200 text-gray-600 hover:border-gray-300{% endif %}">
+                                ☆ 2+
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Verified Only Toggle -->
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 mb-3.5">
+                        <div>
+                            <span class="text-xs font-bold text-gray-900 block">Verified Only</span>
+                            <span class="text-[10px] text-gray-500 block">Show verified agencies only</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="verified_only" value="true" onchange="this.form.submit()" class="sr-only peer" {% if verified_only == 'true' %}checked{% endif %}>
+                            <div class="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-[#f15a24]"></div>
+                        </label>
+                    </div>
+
+                    <!-- Clear Filters -->
+                    <a href="{% url 'agencies_list' %}?verified_only=false" class="w-full border border-gray-300 rounded-lg py-1.5 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center justify-center gap-1.5 transition">
+                        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Show All / Clear
+                    </a>
+                </form>
+            </aside>
+
+            <!-- Right Pane containing static controls & scrolling card grid -->
+            <div class="cards-pane">
+                <!-- Static Top Controls Row -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-gray-200 shrink-0">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-semibold text-gray-600">{{ agencies|length }} agenc{{ agencies|length|pluralize:'y,ies' }} found</span>
+                        {% if query %}
+                        <span class="text-xs bg-orange-50 text-[#f15a24] px-2 py-0.5 rounded-full font-bold border border-orange-200">
+                            Search: "{{ query }}"
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="flex items-center gap-2.5 self-end sm:self-auto">
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-xs font-bold text-gray-600">Sort by:</label>
+                            <select form="agencyFilterForm" name="sort" onchange="document.getElementById('agencyFilterForm').submit()" class="rounded-lg border border-gray-300 bg-white py-1 pl-2.5 pr-7 text-xs font-semibold text-gray-800 focus:border-[#f15a24] focus:outline-none">
+                                <option value="Most Recommended" {% if sort_by == 'Most Recommended' %}selected{% endif %}>Most Recommended</option>
+                                <option value="Highest Rated" {% if sort_by == 'Highest Rated' %}selected{% endif %}>Highest Rated</option>
+                                <option value="Most Creators" {% if sort_by == 'Most Creators' %}selected{% endif %}>Most Creators</option>
+                                <option value="Alphabetical" {% if sort_by == 'Alphabetical' %}selected{% endif %}>Alphabetical</option>
+                            </select>
+                        </div>
+
+                        <!-- View Toggle Icons -->
+                        <div class="flex items-center gap-1">
+                            <button type="button" class="bg-[#f15a24] text-white p-1.5 rounded-md shadow-sm">
+                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                            </button>
+                            <button type="button" class="bg-white border border-gray-300 text-gray-500 p-1.5 rounded-md hover:bg-gray-50 transition">
+                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scrollable Agencies Grid Container -->
+                <div class="cards-scroll-container">
+                    <div class="agencies-grid">
+                        {% for agency in agencies %}
+                        <div class="bg-white rounded-xl border border-gray-200 p-4 overflow-hidden transition-all duration-300 hover:shadow-xl hover:border-green-300 flex flex-col justify-between h-full">
+                            <div>
+                                <!-- Top Logo & Badges Row -->
+                                <div class="flex items-center justify-between gap-2 h-10">
+                                    <a href="{% url 'agency_detail' agency.pk %}" class="flex items-center h-full" style="max-width: 140px;">
+                                        {% if agency.logo %}
+                                        <img src="{{ agency.logo.url }}" alt="{{ agency.name }}" class="max-h-9 max-w-full object-contain">
+                                        {% else %}
+                                        <div class="h-8 px-3 rounded-md bg-gray-900 text-white font-bold text-xs flex items-center justify-center tracking-wide uppercase">
+                                            {{ agency.name|slice:":3" }}
+                                        </div>
+                                        {% endif %}
+                                    </a>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        {% if agency.is_verified %}
+                                        <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-green-50 text-green-700 border border-green-200 uppercase tracking-wider">
+                                            <svg class="w-2.5 h-2.5 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            Verified
+                                        </span>
+                                        {% endif %}
+                                        <button type="button" class="text-gray-400 hover:text-red-500 transition p-1" title="Save Agency">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Agency Name & Location -->
+                                <div class="mt-3">
+                                    <a href="{% url 'agency_detail' agency.pk %}" class="block">
+                                        <h2 class="text-base font-bold text-gray-900 line-clamp-1 hover:text-[#0A66C2] transition">{{ agency.name }}</h2>
+                                    </a>
+                                    <div class="flex items-center gap-1 text-[11px] text-gray-500 mt-0.5">
+                                        <svg class="w-3 h-3 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        </svg>
+                                        <span>{{ agency.city|default:"Nairobi" }}, Kenya</span>
+                                    </div>
+                                </div>
+
+                                <!-- Description -->
+                                <p class="text-xs text-gray-600 leading-relaxed mt-2 line-clamp-2">
+                                    {{ agency.description|default:"Leading creative and digital agency delivering comprehensive creative, tech, and studio solutions with excellence." }}
+                                </p>
+
+                                <!-- Skill Categories Pills -->
+                                <div class="flex flex-wrap items-center gap-1 mt-2.5">
+                                    {% for area in agency.skill_category_list|slice:":2" %}
+                                    <span class="text-[11px] bg-gray-100 text-gray-700 px-2 py-0.5 rounded border border-gray-200 font-medium">
+                                        {{ area }}
+                                    </span>
+                                    {% endfor %}
+                                    {% if agency.skill_category_list|length > 2 %}
+                                    <span class="text-[11px] bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded border border-gray-200 font-medium">
+                                        +{{ agency.skill_category_list|length|add:"-2" }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Stats & Buttons Footer -->
+                            <div class="mt-3.5 pt-3 border-t border-gray-100">
+                                <!-- Stats Row -->
+                                <div class="flex items-center justify-between text-xs mb-2.5">
+                                    <div class="flex items-center gap-1 {% if agency.review_count > 0 %}text-yellow-700 bg-yellow-50 border-yellow-200{% else %}text-gray-500 bg-gray-50 border-gray-200{% endif %} px-1.5 py-0.5 rounded border font-bold text-[11px]">
+                                        {% if agency.review_count > 0 %}
+                                        <span>★</span>
+                                        <span>{{ agency.rating }}</span>
+                                        <span class="text-gray-500 font-normal">({{ agency.review_count }})</span>
+                                        {% else %}
+                                        <span>☆ No reviews</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex items-center gap-1 font-semibold text-gray-600 text-[11px]">
+                                        <svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                        </svg>
+                                        <span>{{ agency.actual_creator_count }} Creator{{ agency.actual_creator_count|pluralize }}</span>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex items-center gap-1.5">
+                                    <a href="{% url 'agency_detail' agency.pk %}" class="flex-1 bg-white hover:bg-gray-50 text-[#0A66C2] text-xs font-bold py-1.5 rounded-full border border-[#0A66C2] transition-colors text-center">
+                                        View Profile
+                                    </a>
+                                    <a href="{% url 'agency_detail' agency.pk %}" class="w-8 h-8 bg-white hover:bg-gray-50 text-gray-600 border border-gray-300 rounded-full flex items-center justify-center transition-colors shrink-0" title="Agency Profile">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-span-full bg-white border border-gray-200 rounded-xl p-10 text-center my-4">
+                            <div class="w-14 h-14 bg-orange-50 text-[#f15a24] rounded-full flex items-center justify-center mx-auto mb-3">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-sm font-bold text-gray-900">No agencies found</h3>
+                            <p class="text-xs text-gray-500 mt-1 max-w-md mx-auto">Try adjusting your search, location, skill category, or verification filters to see more agencies.</p>
+                            <a href="{% url 'agencies_list' %}?verified_only=false" class="inline-block mt-3.5 bg-[#f15a24] text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-orange-600 transition">
+                                Show all agencies
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endcache %}
+    </div>
+</div>
+
+<script>
+function setRatingFilter(val) {
+    document.getElementById('ratingInput').value = val;
+    document.getElementById('agencyFilterForm').submit();
+}
+</script>
+{% endblock %}

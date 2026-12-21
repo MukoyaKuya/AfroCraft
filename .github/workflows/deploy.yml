@@ -1,0 +1,293 @@
+# ============================================================
+# Ujuzi.Space CD — Continuous Deployment to VPS
+# ============================================================
+# Triggers only after the CI quality-gate passes on main/master.
+# Builds a versioned Docker image, pushes it to GHCR, then
+# SSH-deploys to the VPS by promoting that IMAGE_TAG (no rebuild).
+#
+# compose.vps.yml requires:
+#   UJUZI_IMAGE=ghcr.io/<owner>/ujuzi-space
+#   IMAGE_TAG=sha-<short>   (immutable tag from this workflow)
+#
+# Required GitHub Secrets (repo → Settings → Secrets → Actions):
+#
+#   VPS_HOST              IP or hostname of your production VPS
+#   VPS_USER              SSH user (e.g. deploy)
+#   VPS_SSH_KEY           RSA/Ed25519 private key for SSH access
+#   VPS_DEPLOY_PATH       Absolute project path on VPS (e.g. /srv/ujuzi-space)
+#   DJANGO_SECRET_KEY     Django SECRET_KEY (already used by ci.yml)
+#   SENTRY_AUTH_TOKEN     Sentry token with project:releases scope
+#   SENTRY_ORG            Sentry organisation slug
+#   SENTRY_PROJECT        Sentry project slug
+#
+# Optional — only needed if also deploying to Google Cloud Run:
+#   GCP_SA_KEY            Service account JSON for gcloud auth
+#   CLOUD_RUN_SERVICE     Cloud Run service name
+#   GCP_REGION            Cloud Run region (e.g. europe-north2)
+#
+# ── Cloud Run alternative ────────────────────────────────────────────────────
+# If you deploy to Cloud Run instead of (or in addition to) the VPS, uncomment
+# the "Deploy to Cloud Run" step at the bottom and fill in the GCP_* secrets.
+
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main, master]
+
+  # Manual trigger for hotfix deploys or rollbacks
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Docker image tag to deploy (default: sha of HEAD)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  packages: write   # push to GHCR
+
+concurrency:
+  # Only one deploy at a time; new deploys cancel in-flight ones.
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository_owner }}/ujuzi-space
+
+jobs:
+  # ── Guard: only deploy when CI passed ─────────────────────────────────────
+  guard:
+    name: CI Gate Check
+    runs-on: ubuntu-latest
+    # For workflow_run: skip if the triggering CI run failed.
+    # For manual dispatch: always proceed.
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success')
+    steps:
+      - name: CI gate passed
+        run: echo "CI passed — proceeding with deployment"
+
+  # ── Build & Push Docker image to GHCR ─────────────────────────────────────
+  build:
+    name: Build & Push Image
+    runs-on: ubuntu-latest
+    needs: guard
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+      image_digest: ${{ steps.push.outputs.digest }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            # sha-<short-sha> — immutable, used for this specific deploy
+            type=sha,format=short,prefix=sha-
+            # Semver tag if a git tag is pushed (e.g. v1.2.3)
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            # latest — always points to the most recent main-branch build
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Cache layers between builds to speed up CI
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ── Deploy to VPS ──────────────────────────────────────────────────────────
+  deploy-vps:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    needs: build
+    environment: production   # Requires environment approval if configured
+
+    env:
+      IMAGE_TAG: ${{ inputs.image_tag || needs.build.outputs.image_tag }}
+
+    steps:
+      - name: Checkout (for smoke test script)
+        uses: actions/checkout@v4
+
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
+
+      - name: Add VPS to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      # ── Rolling deploy sequence ────────────────────────────────────────────
+      # 1. Authenticate to GHCR on the VPS (private package pull)
+      # 2. Pull the promoted image tag (immutable sha-*)
+      # 3. Run migrate one-shot BEFORE any new web pods start
+      # 4. Restart web, worker, beat, flower in sequence
+      # compose.vps.yml uses UJUZI_IMAGE + IMAGE_TAG (no local build: .)
+      # WAKILIPLUS_IMAGE is also exported so a VPS still running the previous
+      # compose.vps.yml keeps deploying during the rename transition.
+      - name: Deploy to VPS
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UJUZI_IMAGE: ghcr.io/${{ env.IMAGE_NAME }}
+        run: |
+          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} << ENDSSH
+            set -euo pipefail
+
+            cd "${{ secrets.VPS_DEPLOY_PATH }}"
+
+            echo "==> Logging in to GHCR"
+            echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin
+
+            export UJUZI_IMAGE="${UJUZI_IMAGE}"
+            export WAKILIPLUS_IMAGE="${UJUZI_IMAGE}"
+            export IMAGE_TAG="${IMAGE_TAG}"
+
+            echo "==> Promoting image \${UJUZI_IMAGE}:\${IMAGE_TAG}"
+            docker compose -f compose.vps.yml pull migrate web worker beat
+
+            echo "==> Running database migrations (one-shot)"
+            docker compose -f compose.vps.yml run --rm --no-deps migrate
+
+            echo "==> Rolling restart: web"
+            docker compose -f compose.vps.yml up -d --no-deps --force-recreate --pull missing web
+
+            echo "==> Rolling restart: worker"
+            docker compose -f compose.vps.yml up -d --no-deps --force-recreate --pull missing worker
+
+            echo "==> Rolling restart: beat"
+            docker compose -f compose.vps.yml up -d --no-deps --force-recreate --pull missing beat
+
+            echo "==> Rolling restart: flower"
+            docker compose -f compose.vps.yml up -d --no-deps --force-recreate flower
+
+            echo "==> Pruning old images (keep recent)"
+            docker image prune -f --filter "until=72h"
+
+            echo "==> Deploy complete (\${UJUZI_IMAGE}:\${IMAGE_TAG})"
+          ENDSSH
+
+      # ── Smoke test: verify health endpoints respond after deploy ───────────
+      - name: Smoke test — liveness
+        run: |
+          echo "Waiting 10s for containers to stabilise..."
+          sleep 10
+          for attempt in 1 2 3 4 5; do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+              --max-time 10 \
+              "https://${{ secrets.VPS_HOST }}/health/" 2>/dev/null || echo "000")
+            echo "Attempt $attempt: /health/ returned HTTP $STATUS"
+            if [ "$STATUS" = "200" ]; then
+              echo "✅ Liveness check passed"
+              break
+            fi
+            if [ "$attempt" = "5" ]; then
+              echo "❌ Liveness check failed after 5 attempts"
+              exit 1
+            fi
+            sleep 10
+          done
+
+      - name: Smoke test — readiness
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            --max-time 15 \
+            "https://${{ secrets.VPS_HOST }}/ready/" 2>/dev/null || echo "000")
+          echo "/ready/ returned HTTP $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "❌ Readiness check failed (dependencies may not be healthy)"
+            exit 1
+          fi
+          echo "✅ Readiness check passed"
+
+      # ── Sentry release tracking ────────────────────────────────────────────
+      - name: Create Sentry release
+        if: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
+        uses: getsentry/action-release@v1
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+        with:
+          environment: production
+          version: ${{ github.sha }}
+
+      # ── Notify on failure ──────────────────────────────────────────────────
+      - name: Notify on deploy failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.repos.createCommitComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: context.sha,
+              body: [
+                '## ❌ Production Deploy Failed',
+                '',
+                `**Job**: [${context.job}](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})`,
+                `**Commit**: ${context.sha.slice(0, 7)}`,
+                `**Image tag**: ${ process.env.IMAGE_TAG }`,
+                '',
+                'The VPS deploy or smoke test failed. Check the Actions logs and consider rolling back:',
+                '```bash',
+                '# SSH to VPS and roll back to a previous GHCR tag',
+                'export UJUZI_IMAGE=ghcr.io/<owner>/ujuzi-space',
+                'export IMAGE_TAG=sha-<previous>',
+                'docker compose -f compose.vps.yml pull migrate web worker beat',
+                'docker compose -f compose.vps.yml run --rm --no-deps migrate',
+                'docker compose -f compose.vps.yml up -d --no-deps --force-recreate web worker beat',
+                '```',
+              ].join('\n'),
+            });
+
+  # ── (Optional) Deploy to Google Cloud Run ─────────────────────────────────
+  # Uncomment this job and fill in GCP_SA_KEY, CLOUD_RUN_SERVICE, GCP_REGION
+  # secrets if you also deploy to Cloud Run (e.g. for staging).
+  #
+  # deploy-cloud-run:
+  #   name: Deploy to Cloud Run
+  #   runs-on: ubuntu-latest
+  #   needs: build
+  #   environment: staging
+  #
+  #   steps:
+  #     - name: Authenticate to Google Cloud
+  #       uses: google-github-actions/auth@v2
+  #       with:
+  #         credentials_json: ${{ secrets.GCP_SA_KEY }}
+  #
+  #     - name: Deploy to Cloud Run
+  #       uses: google-github-actions/deploy-cloudrun@v2
+  #       with:
+  #         service: ${{ secrets.CLOUD_RUN_SERVICE }}
+  #         region: ${{ secrets.GCP_REGION }}
+  #         image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}

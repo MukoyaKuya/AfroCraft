@@ -1,0 +1,338 @@
+amqp==5.4.0
+    # via kombu
+annotated-types==0.8.0
+    # via pydantic
+anyio==4.15.1
+    # via
+    #   google-genai
+    #   groq
+    #   httpx
+asgiref==3.12.1
+    # via
+    #   channels
+    #   channels-redis
+    #   daphne
+    #   django
+    #   django-allauth
+    #   django-cors-headers
+attrs==26.1.0
+    # via
+    #   service-identity
+    #   twisted
+autobahn==26.7.1
+    # via daphne
+automat==25.4.16
+    # via twisted
+billiard==4.3.0
+    # via celery
+bleach==6.4.0
+    # via -r requirements.txt
+camel-converter==5.1.1
+    # via meilisearch
+cbor2==6.1.4
+    # via autobahn
+celery==5.6.3
+    # via -r requirements.txt
+certifi==2026.7.22
+    # via
+    #   httpcore
+    #   httpx
+    #   requests
+    #   sentry-sdk
+cffi==2.1.1
+    # via
+    #   autobahn
+    #   cryptography
+    #   gevent
+channels==4.3.2
+    # via
+    #   -r requirements.txt
+    #   channels-redis
+channels-redis==4.3.0
+    # via -r requirements.txt
+charset-normalizer==3.5.1
+    # via
+    #   pdfminer-six
+    #   requests
+click==8.5.0
+    # via
+    #   celery
+    #   click-didyoumean
+    #   click-plugins
+    #   click-repl
+    #   uvicorn
+click-didyoumean==0.3.1
+    # via celery
+click-plugins==1.1.1.2
+    # via celery
+click-repl==0.4.0
+    # via celery
+colorama==0.4.6
+    # via qrcode
+constantly==23.10.4
+    # via twisted
+cryptography==50.0.1
+    # via
+    #   -r requirements.txt
+    #   autobahn
+    #   fido2
+    #   google-auth
+    #   pdfminer-six
+    #   pyopenssl
+    #   service-identity
+daphne==4.2.3
+    # via -r requirements.txt
+disposable-email-domains==0.0.270
+    # via -r requirements.txt
+distro==1.9.0
+    # via
+    #   google-genai
+    #   groq
+dj-database-url==3.1.2
+    # via -r requirements.txt
+django==6.1.1
+    # via
+    #   -r requirements.txt
+    #   channels
+    #   dj-database-url
+    #   django-allauth
+    #   django-ckeditor-5
+    #   django-cors-headers
+    #   django-csp
+    #   django-ninja
+    #   django-recaptcha
+    #   django-silk
+    #   django-storages
+django-allauth==65.19.4
+    # via -r requirements.txt
+django-ckeditor-5==0.2.20
+    # via -r requirements.txt
+django-cors-headers==4.9.0
+    # via -r requirements.txt
+django-csp==4.0
+    # via -r requirements.txt
+django-mathfilters==1.0.0
+    # via -r requirements.txt
+django-ninja==1.7.1
+    # via -r requirements.txt
+django-ratelimit==4.1.0
+    # via -r requirements.txt
+django-recaptcha==4.1.0
+    # via -r requirements.txt
+django-silk==5.6.0
+    # via -r requirements.txt
+django-storages==1.14.6
+    # via -r requirements.txt
+fido2==2.2.1
+    # via -r requirements.txt
+gevent==26.9.0
+    # via -r requirements.txt
+google-api-core==2.39.0
+    # via
+    #   google-cloud-core
+    #   google-cloud-storage
+google-auth==2.58.1
+    # via
+    #   google-api-core
+    #   google-cloud-core
+    #   google-cloud-storage
+    #   google-genai
+google-cloud-core==2.7.0
+    # via google-cloud-storage
+google-cloud-storage==3.15.0
+    # via
+    #   -r requirements.txt
+    #   django-storages
+google-crc32c==1.9.0
+    # via
+    #   google-cloud-storage
+    #   google-resumable-media
+google-genai==2.25.0
+    # via -r requirements.txt
+google-resumable-media==2.10.2
+    # via google-cloud-storage
+googleapis-common-protos==1.75.4
+    # via google-api-core
+gprof2dot==2025.4.14
+    # via django-silk
+greenlet==3.5.6
+    # via gevent
+groq==1.7.0
+    # via -r requirements.txt
+gunicorn==26.2.0
+    # via -r requirements.txt
+h11==0.16.0
+    # via
+    #   httpcore
+    #   uvicorn
+httpcore==1.0.9
+    # via httpx
+httpx==0.28.1
+    # via
+    #   google-genai
+    #   groq
+hyperlink==21.0.0
+    # via
+    #   autobahn
+    #   twisted
+icalendar==7.3.0
+    # via -r requirements.txt
+idna==3.20
+    # via
+    #   anyio
+    #   httpx
+    #   hyperlink
+    #   requests
+    #   twisted
+incremental==24.11.0
+    # via twisted
+kombu==5.6.2
+    # via celery
+levenshtein==0.27.5
+    # via python-levenshtein
+markdown==3.11
+    # via -r requirements.txt
+meilisearch==0.43.0
+    # via -r requirements.txt
+msgpack==1.2.2
+    # via
+    #   autobahn
+    #   channels-redis
+opentelemetry-api==1.45.0
+    # via google-api-core
+packaging==26.3
+    # via
+    #   django-csp
+    #   incremental
+    #   kombu
+pdfminer-six==20260107
+    # via -r requirements.txt
+pillow==12.3.0
+    # via
+    #   -r requirements.txt
+    #   django-ckeditor-5
+prompt-toolkit==3.0.53
+    # via click-repl
+proto-plus==1.28.4
+    # via google-api-core
+protobuf==7.36.2
+    # via
+    #   google-api-core
+    #   googleapis-common-protos
+    #   proto-plus
+psycopg2-binary==2.9.13
+    # via -r requirements.txt
+pyasn1==0.6.4
+    # via pyasn1-modules
+pyasn1-modules==0.4.2
+    # via google-auth
+pyclamd==0.4.0
+    # via -r requirements.txt
+pycparser==3.0
+    # via cffi
+pydantic==2.13.5
+    # via
+    #   camel-converter
+    #   django-ninja
+    #   google-genai
+    #   groq
+pydantic-core==2.46.5
+    # via pydantic
+pyjwt==2.15.0
+    # via -r requirements.txt
+pyopenssl==26.4.0
+    # via twisted
+pypdf==6.19.0
+    # via -r requirements.txt
+python-dateutil==2.9.0.post0
+    # via
+    #   celery
+    #   icalendar
+python-dotenv==1.2.3
+    # via -r requirements.txt
+python-levenshtein==0.27.5
+    # via -r requirements.txt
+qrcode==8.2
+    # via -r requirements.txt
+rapidfuzz==3.14.6
+    # via levenshtein
+redis==8.1.0
+    # via
+    #   -r requirements.txt
+    #   channels-redis
+requests==2.34.2
+    # via
+    #   -r requirements.txt
+    #   google-api-core
+    #   google-auth
+    #   google-cloud-storage
+    #   google-genai
+    #   meilisearch
+sentry-sdk==2.71.0
+    # via -r requirements.txt
+service-identity==26.1.0
+    # via twisted
+six==1.17.0
+    # via python-dateutil
+sniffio==1.3.1
+    # via
+    #   google-genai
+    #   groq
+sqlparse==0.6.0
+    # via
+    #   django
+    #   django-silk
+tenacity==9.1.4
+    # via google-genai
+twisted==26.4.0
+    # via daphne
+txaio==26.6.1
+    # via autobahn
+typing-extensions==4.16.0
+    # via
+    #   anyio
+    #   click-repl
+    #   google-genai
+    #   groq
+    #   opentelemetry-api
+    #   pydantic
+    #   pydantic-core
+    #   twisted
+    #   typing-inspection
+typing-inspection==0.4.4
+    # via pydantic
+tzdata==2026.4
+    # via
+    #   django
+    #   icalendar
+    #   kombu
+    #   tzlocal
+tzlocal==5.4.4
+    # via celery
+ujson==6.0.0
+    # via autobahn
+urllib3==2.8.0
+    # via
+    #   requests
+    #   sentry-sdk
+uvicorn==0.54.0
+    # via -r requirements.txt
+vine==5.1.0
+    # via
+    #   amqp
+    #   celery
+    #   kombu
+wcwidth==0.9.1
+    # via prompt-toolkit
+webencodings==0.6.1
+    # via bleach
+websockets==16.1.1
+    # via google-genai
+whitenoise==6.12.0
+    # via -r requirements.txt
+zope-event==6.2
+    # via gevent
+zope-interface==8.6
+    # via
+    #   gevent
+    #   twisted

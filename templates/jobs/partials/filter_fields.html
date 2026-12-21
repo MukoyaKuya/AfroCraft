@@ -1,0 +1,67 @@
+{% if user.role == 'CLIENT' %}<input type="hidden" name="scope" value="{{ client_scope }}">{% endif %}
+
+<div>
+    <label class="mb-1.5 block {% if compact %}text-xs{% else %}text-sm{% endif %} font-extrabold text-slate-900">Search</label>
+    <div class="relative">
+        <input type="text" name="search" value="{{ search_query }}" placeholder="Search jobs..."
+               class="w-full rounded-lg border border-slate-200 bg-white px-4 {{ field_padding|default:'py-3' }} pr-11 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#0A66C2] focus:ring-2 focus:ring-blue-100">
+        <svg class="pointer-events-none absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z"></path>
+        </svg>
+    </div>
+</div>
+
+<div>
+    <label class="mb-1.5 block {% if compact %}text-xs{% else %}text-sm{% endif %} font-extrabold text-slate-900">Job Type</label>
+    <select name="job_type" class="job-select-field w-full rounded-lg border border-slate-200 bg-white px-4 {{ field_padding|default:'py-3' }} pr-10 text-sm font-medium text-slate-800 shadow-sm outline-none focus:border-[#0A66C2] focus:ring-2 focus:ring-blue-100">
+        <option value="">All Types</option>
+        {% for value, label in job_types %}
+        <option value="{{ value }}" {% if selected_job_type == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div>
+    <label class="mb-1.5 block {% if compact %}text-xs{% else %}text-sm{% endif %} font-extrabold text-slate-900">Skill Category</label>
+    <select name="skill_category" class="job-select-field w-full rounded-lg border border-slate-200 bg-white px-4 {{ field_padding|default:'py-3' }} pr-10 text-sm font-medium text-slate-800 shadow-sm outline-none focus:border-[#0A66C2] focus:ring-2 focus:ring-blue-100">
+        <option value="">All Areas</option>
+        {% for value, label in skill_categories %}
+        <option value="{{ value }}" {% if selected_skill_category == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div>
+    <label class="mb-1.5 block {% if compact %}text-xs{% else %}text-sm{% endif %} font-extrabold text-slate-900">Location</label>
+    <select name="county" class="job-select-field w-full rounded-lg border border-slate-200 bg-white px-4 {{ field_padding|default:'py-3' }} pr-10 text-sm font-medium text-slate-800 shadow-sm outline-none focus:border-[#0A66C2] focus:ring-2 focus:ring-blue-100">
+        <option value="">All Counties</option>
+        {% for value, label in counties %}
+        <option value="{{ value }}" {% if selected_county == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<div>
+    <label class="mb-1.5 block {% if compact %}text-xs{% else %}text-sm{% endif %} font-extrabold text-slate-900">Budget Range (KES)</label>
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <input type="number" name="min_price" value="{{ min_price }}" placeholder="Min"
+               class="min-w-0 rounded-lg border border-slate-200 bg-white px-4 {{ field_padding|default:'py-3' }} text-sm text-slate-800 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#0A66C2] focus:ring-2 focus:ring-blue-100">
+        <span class="font-bold text-slate-400">-</span>
+        <input type="number" name="max_price" value="{{ max_price }}" placeholder="Max"
+               class="min-w-0 rounded-lg border border-slate-200 bg-white px-4 {{ field_padding|default:'py-3' }} text-sm text-slate-800 shadow-sm outline-none placeholder:text-slate-400 focus:border-[#0A66C2] focus:ring-2 focus:ring-blue-100">
+    </div>
+</div>
+
+<button type="submit" class="w-full rounded-lg bg-[#0A66C2] px-4 {% if compact %}py-2.5{% else %}py-3{% endif %} text-sm font-extrabold text-white shadow-sm transition hover:bg-[#084f9a] lg:hidden">
+    Apply Filters
+</button>
+
+<button type="submit" class="hidden w-full rounded-lg bg-[#0A66C2] px-4 {% if compact %}py-2.5{% else %}py-3{% endif %} text-sm font-extrabold text-white shadow-sm transition hover:bg-[#084f9a] lg:block">
+    Apply Filters
+</button>
+
+{% if search_query or selected_job_type or selected_skill_category or selected_county or min_price or max_price %}
+<a href="{% url 'jobs_list' %}{% if user.role == 'CLIENT' and client_scope == 'mine' %}?scope=mine{% endif %}" class="block text-center text-sm font-bold text-slate-500 transition hover:text-red-600">
+    Clear all filters
+</a>
+{% endif %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load media_filters %}
+
+{% block title %}Retainer Plans — {{ creator.user.get_full_name }} | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10">
+    <!-- Back -->
+    <a href="{% url 'creator_detail' creator.pk %}"
+        class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#0A66C2] mb-8 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Back to profile
+    </a>
+
+    <!-- Header -->
+    <div class="flex items-center gap-5 mb-10">
+        <img src="{{ creator.user|profile_image_or_default }}"
+            class="w-20 h-20 rounded-2xl object-cover border border-gray-200 shadow">
+        <div>
+            <h1 class="text-2xl font-black text-gray-900">Retainer Plans</h1>
+            <p class="text-gray-500 mt-1">Monthly subscription with <strong>{{ creator.user.get_full_name }}</strong></p>
+        </div>
+    </div>
+
+    {% if plans %}
+    <div
+        class="grid grid-cols-1 md:grid-cols-{% if plans|length == 1 %}1 max-w-sm{% elif plans|length == 2 %}2{% else %}3{% endif %} gap-6">
+        {% for plan in plans %}
+        <div
+            class="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden {% if forloop.counter == 2 and plans|length == 3 %}ring-2 ring-[#0A66C2] relative{% endif %}">
+            {% if forloop.counter == 2 and plans|length == 3 %}
+            <div class="bg-[#0A66C2] text-white text-xs font-bold text-center py-1.5 tracking-widest uppercase">Most
+                Popular</div>
+            {% endif %}
+            <div class="p-6 flex flex-col flex-1">
+                <p class="text-sm font-semibold text-gray-500 uppercase tracking-widest">{{ plan.name }}</p>
+                <div class="flex items-baseline gap-1 mt-3 mb-4">
+                    <span class="text-4xl font-black text-gray-900">KES {{ plan.monthly_rate|floatformat:0 }}</span>
+                    <span class="text-gray-400 text-sm">/month</span>
+                </div>
+                {% if plan.description %}
+                <p class="text-sm text-gray-600 mb-4 leading-relaxed">{{ plan.description }}</p>
+                {% endif %}
+
+                <!-- Features list -->
+                <ul class="space-y-2 mb-6 flex-1">
+                    <li class="flex items-center gap-2 text-sm text-gray-700">
+                        <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        {{ plan.included_hours }} working hour{% if plan.included_hours != 1 %}s{% endif %}
+                        included
+                    </li>
+                    {% for feature in plan.features_list %}
+                    <li class="flex items-center gap-2 text-sm text-gray-700">
+                        <svg class="w-4 h-4 text-green-500 flex-shrink-0" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        {{ feature }}
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                {% if plan.pk in active_plan_ids %}
+                <span
+                    class="w-full py-3 text-center rounded-xl bg-green-50 text-green-700 font-bold text-sm border border-green-100">Active
+                    Subscription</span>
+                {% elif request.user.is_authenticated %}
+                <a href="{% url 'subscribe_retainer' plan.pk %}"
+                    class="w-full py-3 text-center rounded-xl bg-[#0A66C2] hover:bg-[#004182] text-white font-bold text-sm transition-colors shadow hover:shadow-blue-200">
+                    Subscribe — KES {{ plan.monthly_rate|floatformat:0 }}/mo
+                </a>
+                {% else %}
+                <a href="{% url 'client_login' %}?next={{ request.path }}"
+                    class="w-full py-3 text-center rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm transition-colors">
+                    Sign in to Subscribe
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-20 text-gray-400">
+        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+        </div>
+        <p class="font-semibold text-gray-500">No active retainer plans yet</p>
+        <p class="text-sm text-gray-400 mt-1">This creator hasn't published any retainer plans.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

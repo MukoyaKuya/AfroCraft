@@ -1,0 +1,135 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n %}
+{% load account socialaccount %}
+
+{% block head_title %}{% trans "Sign Up" %}{% endblock %}
+
+{% block entrance_title %}{% trans "Start your story." %}{% endblock %}
+{% block entrance_subtitle %}{% trans "Create an account to discover creators, commission services, and explore digital resources." %}{% endblock %}
+
+{% block entrance_content %}
+<form class="signup space-y-5" id="signup_form" method="post" action="{% url 'account_signup' %}">
+    {% csrf_token %}
+    
+    <div class="space-y-4">
+        <!-- Input -->
+        <div class="space-y-1.5">
+            <label for="id_username" class="block text-xs font-black uppercase tracking-widest text-gray-500 ml-1">
+                {% trans "Choose Username" %}
+            </label>
+            <input type="text" name="username" id="id_username" required
+                class="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-semibold text-gray-900 placeholder:text-gray-300 focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all outline-none"
+                placeholder="johndoe">
+            {% if form.username.errors %}
+            <p class="text-[10px] font-bold text-red-500 ml-1 uppercase">{{ form.username.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Email -->
+        <div class="space-y-1.5">
+            <label for="id_email" class="block text-xs font-black uppercase tracking-widest text-gray-500 ml-1">
+                {% trans "Email Address" %}
+            </label>
+            <input type="email" name="email" id="id_email" required
+                class="w-full px-4 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-semibold text-gray-900 placeholder:text-gray-300 focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all outline-none"
+                placeholder="name@example.com">
+            {% if form.email.errors %}
+            <p class="text-[10px] font-bold text-red-500 ml-1 uppercase">{{ form.email.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Password -->
+        <div class="space-y-1.5">
+            <label for="id_password1" class="block text-xs font-black uppercase tracking-widest text-gray-500 ml-1">
+                {% trans "Create Password" %}
+            </label>
+            <div class="relative">
+                <input type="password" name="password1" id="id_password1" required
+                    class="w-full pl-4 pr-12 py-3.5 bg-gray-50 border border-gray-100 rounded-2xl text-sm font-semibold text-gray-900 placeholder:text-gray-300 focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all outline-none"
+                    placeholder="••••••••">
+                <button type="button"
+                        class="password-toggle absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-2xl text-gray-400 hover:text-orange-500 focus:outline-none"
+                        data-target="id_password1"
+                        aria-label="Show password"
+                        aria-pressed="false">
+                    <svg class="eye-open w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.269 2.943 9.542 7-1.273 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <svg class="eye-closed hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3l18 18M10.73 5.08A10.8 10.8 0 0112 5c4.478 0 8.269 2.943 9.542 7a11.1 11.1 0 01-2.14 3.59M6.61 6.61A11.03 11.03 0 002.458 12C3.732 16.057 7.523 19 12 19c1.51 0 2.94-.34 4.22-.95M14.12 14.12A3 3 0 019.88 9.88"/>
+                    </svg>
+                </button>
+            </div>
+            {% if form.password1.errors %}
+            <p class="text-[10px] font-bold text-red-500 ml-1 uppercase">{{ form.password1.errors.0 }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="text-xs text-gray-500 leading-relaxed px-1">
+        {% trans "By signing up, you agree to Ujuzi.Space’s" %}
+        <a href="{% url 'terms_of_service' %}" class="font-semibold text-orange-600 underline underline-offset-2 hover:text-orange-700">{% trans "Terms of Service" %}</a>
+        {% trans "and" %}
+        <a href="{% url 'privacy_policy' %}" class="font-semibold text-orange-600 underline underline-offset-2 hover:text-orange-700">{% trans "Privacy Policy" %}</a>.
+    </p>
+
+    <button type="submit" 
+        class="w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-black py-4 rounded-2xl transition-all shadow-lg shadow-orange-50 transform active:scale-[0.98]">
+        {% trans "Create Free Account" %}
+    </button>
+
+    <!-- Social Divider -->
+    <div class="relative py-4">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-100"></div></div>
+        <div class="relative flex justify-center text-[10px] font-black uppercase tracking-tighter text-gray-400">
+            <span class="px-4 bg-white text-gray-300 uppercase">{% trans "Quick Signup" %}</span>
+        </div>
+    </div>
+
+    <!-- Social Buttons -->
+    <div class="grid grid-cols-2 gap-3">
+        <a href="{% provider_login_url 'google' %}" 
+            class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-100 rounded-2xl hover:bg-gray-50 transition-all font-bold text-gray-600 text-[11px] shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#EA4335" d="M12 5.04c1.74 0 3.3.6 4.53 1.78l3.39-3.39C17.85 1.54 15.11 0 12 0 7.31 0 3.25 2.1 0 5.4l4.13 3.2C5.1 6.2 8.31 5.04 12 5.04z"/>
+                <path fill="#4285F4" d="M23.49 12.27c0-.88-.08-1.73-.23-2.55H12v4.82h6.44c-.28 1.48-1.12 2.74-2.38 3.58l3.75 2.91c2.2-2.03 3.47-5.02 3.47-8.76z"/>
+                <path fill="#FBBC05" d="M4.13 8.6C3.89 9.33 3.75 10.12 3.75 11s.14 1.67.38 2.4l-4.13 3.2C-.48 14.72-1 12.41-1 10c0-2.41.52-4.72 1.48-6.6l4.13 3.2z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.97-1.07 7.96-2.91l-3.75-2.91c-1.04.7-2.37 1.11-4.21 1.11-3.69 0-6.81-2.49-7.93-5.85L0 16.63C3.25 21.9 8.69 24 12 24z"/>
+            </svg>
+            <span>Google</span>
+        </a>
+        <a href="{% provider_login_url 'microsoft' %}" 
+            class="flex items-center justify-center gap-2 px-4 py-3 border border-gray-100 rounded-2xl hover:bg-gray-50 transition-all font-bold text-gray-600 text-[11px] shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 23 23">
+                <path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/>
+            </svg>
+            <span>Microsoft</span>
+        </a>
+    </div>
+</form>
+{% endblock %}
+
+{% block entrance_footer_links %}
+<div class="text-xs font-bold text-gray-500">
+    {% trans "Already have an account?" %}
+    <a href="{% url 'account_login' %}" class="text-orange-600 hover:underline ml-1">
+        {% trans "Sign In Here" %}
+    </a>
+</div>
+
+<div class="mt-8 pt-8 border-t border-gray-50 text-center">
+    <div class="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Professional Registration</div>
+    <div class="flex flex-wrap justify-center gap-4">
+        <a href="{% url 'creator_register' %}" class="text-[10px] font-black text-[#0A66C2] hover:underline uppercase tracking-widest">Join as a Creator</a>
+        <span class="hidden sm:block w-px h-3 bg-gray-200"></span>
+        <a href="{% url 'agency_request' %}" class="text-[10px] font-black text-emerald-600 hover:underline uppercase tracking-widest">Register an Agency</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_body %}
+    {% with role_badge="Free Access" role_color="orange" role_icon='<path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path>' %}
+        {{ block.super }}
+    {% endwith %}
+{% endblock %}

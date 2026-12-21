@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Job | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <a href="{% url 'job_detail' job.id %}" class="text-sm text-[#0A66C2] hover:underline mb-2 inline-block">← Back to Job</a>
+        <h1 class="text-2xl font-bold text-gray-900">Edit Job</h1>
+        <p class="text-gray-500 mt-1">Update your job posting details</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden">
+        <form method="POST" class="p-8 space-y-6">
+            {% csrf_token %}
+
+            <!-- Job Title -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-900 mb-2">Job Title *</label>
+                <input type="text" name="title" required value="{{ job.title }}"
+                       class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent transition-all text-gray-900">
+            </div>
+
+            <!-- Job Type -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-900 mb-2">Type of Work *</label>
+                <select name="job_type" required
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                    {% for value, label in job_types %}
+                    <option value="{{ value }}" {% if job.job_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Skill Category & County -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2">Skill Category *</label>
+                    <select name="skill_category" required
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        {% for value, label in skill_categories %}
+                        <option value="{{ value }}" {% if job.skill_category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2">Location *</label>
+                    <select name="county" required
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                        {% for value, label in counties %}
+                        <option value="{{ value }}" {% if job.county == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-900 mb-2">Job Description *</label>
+                <textarea name="description" required rows="6"
+                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent resize-none">{{ job.description }}</textarea>
+            </div>
+
+            <!-- Budget Section -->
+            <div class="bg-gray-50 rounded-xl p-6">
+                <label class="block text-sm font-semibold text-gray-900 mb-4">Budget</label>
+
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <label class="relative flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-[#0A66C2] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-white bg-white transition-all">
+                        <input type="radio" name="budget_type" value="FIXED" class="sr-only peer" {% if job.budget_type == 'FIXED' %}checked{% endif %}>
+                        <span class="text-sm font-medium text-gray-700">Fixed Price</span>
+                    </label>
+                    <label class="relative flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-[#0A66C2] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-white bg-white transition-all">
+                        <input type="radio" name="budget_type" value="HOURLY" class="sr-only peer" {% if job.budget_type == 'HOURLY' %}checked{% endif %}>
+                        <span class="text-sm font-medium text-gray-700">Hourly Rate</span>
+                    </label>
+                    <label class="relative flex items-center justify-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-[#0A66C2] has-[:checked]:border-[#0A66C2] has-[:checked]:bg-white bg-white transition-all">
+                        <input type="radio" name="budget_type" value="NEGOTIABLE" class="sr-only peer" {% if job.budget_type == 'NEGOTIABLE' %}checked{% endif %}>
+                        <span class="text-sm font-medium text-gray-700">Negotiable</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">Min Budget (KES)</label>
+                        <input type="number" name="budget_min" value="{{ job.budget_min|default:'' }}"
+                               class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-600 mb-1">Max Budget (KES)</label>
+                        <input type="number" name="budget_max" value="{{ job.budget_max|default:'' }}"
+                               class="w-full px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deadline & Urgency -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 mb-2">Deadline (Optional)</label>
+                    <input type="date" name="deadline" value="{{ job.deadline|date:'Y-m-d' }}"
+                           class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0A66C2] focus:border-transparent">
+                </div>
+                <div class="flex items-end">
+                    <label class="flex items-center gap-3 cursor-pointer p-4 border border-gray-200 rounded-xl w-full hover:border-red-300 has-[:checked]:border-red-500 has-[:checked]:bg-red-50 transition-all">
+                        <input type="checkbox" name="urgency" class="w-5 h-5 rounded text-red-600 border-gray-300 focus:ring-red-500" {% if job.urgency %}checked{% endif %}>
+                        <div>
+                            <span class="font-medium text-gray-900">🔥 Mark as Urgent</span>
+                            <p class="text-xs text-gray-500">Gets priority visibility</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="pt-4 border-t border-gray-100 flex gap-4">
+                <a href="{% url 'job_detail' job.id %}" class="flex-1 text-center bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-4 rounded-xl transition-all">
+                    Cancel
+                </a>
+                <button type="submit" class="flex-1 bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold py-4 rounded-xl transition-all shadow-lg hover:shadow-xl">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

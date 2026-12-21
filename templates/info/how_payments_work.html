@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}How Payments Work | Ujuzi.Space{% endblock %}
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-16">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 class="text-4xl font-extrabold text-gray-900 mb-8">How Payments Work</h1>
+        <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100 prose prose-blue max-w-none">
+            <p class="lead">Payments on Ujuzi.Space use M-Pesa where available. Payment and wallet records are maintained in the platform to track each transaction and its status.</p>
+            
+            <h2>1. Agree on Terms & Milestones</h2>
+            <p>The client and creator agree on the project scope, price, and timeline. Larger jobs can be divided into milestones with clear deliverables.</p>
+
+            <h2>2. Pay for the agreed work</h2>
+            <p>When a payment is initiated, the M-Pesa provider processes the charge and sends a result to the platform. Check the transaction status in your account before treating a payment as complete.</p>
+
+            <h2>3. Work Delivered</h2>
+            <p>The creator completes the agreed work and submits the deliverables through the platform, then requests milestone review where that workflow is enabled.</p>
+
+            <h2>4. Funds Released</h2>
+            <p>The client reviews submitted work and approves a milestone release. The platform records the release and credits the creator's platform wallet after the configured fee.</p>
+
+            <h2>Refunds & Cancellations</h2>
+            <p>We understand that plans change. Our platform enforces a fair refund policy to protect both parties:</p>
+            <ul>
+                <li>Refund eligibility depends on the transaction and the terms agreed by the client and creator. Contact support with the transaction reference to request a review.</li>
+                <li>Do not assume a cancellation or dispute has changed a payment status until the account record is updated.</li>
+            </ul>
+
+            <h2>Fee Structure</h2>
+            <p>Some platform workflows apply a service fee. The applicable fee is shown in the transaction workflow before you confirm.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

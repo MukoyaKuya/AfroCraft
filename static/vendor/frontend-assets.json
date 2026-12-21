@@ -1,0 +1,67 @@
+{
+  "alpine": {
+    "bytes": 44758,
+    "path": "static/vendor/alpine/alpine.min.js",
+    "source": "https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"
+  },
+  "chartjs": {
+    "bytes": 205222,
+    "path": "static/vendor/chartjs/chart.umd.min.js",
+    "source": "https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
+  },
+  "cropper_css": {
+    "bytes": 3768,
+    "content_type": "text/css; charset=utf-8",
+    "path": "static/vendor/cropperjs/cropper.min.css",
+    "resolved_source": "https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css",
+    "source": "https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css"
+  },
+  "cropper_js": {
+    "bytes": 37380,
+    "content_type": "application/javascript; charset=utf-8",
+    "path": "static/vendor/cropperjs/cropper.min.js",
+    "resolved_source": "https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js",
+    "source": "https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"
+  },
+  "dotlottie": {
+    "bytes": 37893,
+    "content_type": "text/javascript; charset=utf-8",
+    "path": "static/vendor/dotlottie/dotlottie-player.mjs",
+    "resolved_source": "https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs",
+    "source": "https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs"
+  },
+  "dotlottie_loader": {
+    "bytes": 28245,
+    "path": "static/vendor/dotlottie/gavel-loader.json",
+    "source": "https://lottie.host/d3a4b0c2-1dcc-4546-9e76-a0876168c533/QxrSFkDosc.json"
+  },
+  "fontawesome_css": {
+    "bytes": 103019,
+    "path": "static/vendor/fontawesome-free/css/all.min.css",
+    "source": "copied from existing staticfiles/vendor/fontawesome-free"
+  },
+  "fullcalendar_js": {
+    "bytes": 281849,
+    "content_type": "application/javascript; charset=utf-8",
+    "path": "static/vendor/fullcalendar/index.global.min.js",
+    "resolved_source": "https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js",
+    "source": "https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"
+  },
+  "htmx": {
+    "bytes": 47755,
+    "path": "static/vendor/htmx/htmx.min.js",
+    "source": "https://unpkg.com/htmx.org@1.9.10/dist/htmx.min.js"
+  },
+  "tailwind_cli": {
+    "bytes": 40023844,
+    "content_type": "application/octet-stream",
+    "path": "C:/tmp/tailwindcss-windows-x64.exe",
+    "resolved_source": "https://release-assets.githubusercontent.com/github-production-release-asset/106017343/a5261dc3-9285-4efb-a20f-02585ae491eb?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-06-29T07%3A03%3A24Z&rscd=attachment%3B+filename%3Dtailwindcss-windows-x64.exe&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-06-29T06%3A03%3A03Z&ske=2026-06-29T07%3A03%3A24Z&sks=b&skv=2018-11-09&sig=Gq2dBwRQyq3QvAp2NZDXlMRL4hVoFoZgqS5HdYFQ3ko%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc4MjcxNjA2MCwibmJmIjoxNzgyNzE0MjYwLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.sO51SW2AmSANY2NRVOHgLLfILpzwoAL7gLn3CnOzha0&response-content-disposition=attachment%3B%20filename%3Dtailwindcss-windows-x64.exe&response-content-type=application%2Foctet-stream",
+    "source": "https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-windows-x64.exe"
+  },
+  "tailwind_css": {
+    "bytes": 153462,
+    "path": "static/vendor/tailwind/tailwind.min.css",
+    "source": "generated with Tailwind CSS standalone CLI 3.4.17 from static/src/tailwind.input.css"
+  }
+}

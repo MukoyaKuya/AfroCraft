@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujuzi.Space API Documentation</title>
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1d4ed8;
+            --text-color: #1f2937;
+            --bg-color: #f9fafb;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        
+        .swagger-ui {
+            max-width: 1460px;
+            margin: 0 auto;
+        }
+        
+        .topbar {
+            background-color: var(--primary-color);
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .topbar-wrapper {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+        }
+        
+        .topbar-logo {
+            height: 32px;
+            margin-right: 1rem;
+        }
+        
+        .topbar-title {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .topbar-version {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.875rem;
+            margin-left: 1rem;
+        }
+        
+        .topbar-links {
+            margin-left: auto;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .topbar-link {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-size: 0.875rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s;
+        }
+        
+        .topbar-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .topbar-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .main-content {
+            padding: 2rem;
+        }
+        
+        .api-info {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .api-info h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+            color: var(--text-color);
+        }
+        
+        .api-info p {
+            margin: 0.5rem 0;
+            color: #6b7280;
+        }
+        
+        .api-info .contact {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .api-info .contact a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .api-info .contact a:hover {
+            text-decoration: underline;
+        }
+        
+        .api-info .license {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        
+        .servers {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .servers h2 {
+            margin: 0 0 1rem 0;
+            font-size: 1.25rem;
+            color: var(--text-color);
+        }
+        
+        .servers-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .server-item {
+            padding: 1rem;
+            background: #f3f4f6;
+            border-radius: 0.375rem;
+        }
+        
+        .server-item .server-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .server-item .server-url {
+            font-family: monospace;
+            font-size: 0.875rem;
+            color: #6b7280;
+            word-break: break-all;
+            margin-top: 0.25rem;
+        }
+        
+        .auth-section {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .auth-section h2 {
+            margin: 0 0 1rem 0;
+            font-size: 1.25rem;
+            color: var(--text-color);
+        }
+        
+        .auth-section .auth-steps {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .auth-section .auth-steps li {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .auth-section .auth-steps li:last-child {
+            border-bottom: none;
+        }
+        
+        .auth-step-number {
+            background: var(--primary-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+        
+        .auth-step-content h3 {
+            margin: 0 0 0.25rem 0;
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+        
+        .auth-step-content p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        .auth-step-content code {
+            background: #f3f4f6;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+        
+        .tags-section {
+            background: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tags-section h2 {
+            margin: 0 0 1rem 0;
+            font-size: 1.25rem;
+            color: var(--text-color);
+        }
+        
+        .tags-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        .tag-item {
+            padding: 0.75rem;
+            background: #f3f4f6;
+            border-radius: 0.375rem;
+        }
+        
+        .tag-item .tag-name {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .tag-item .tag-description {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+        
+        .footer {
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .footer p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 0.875rem;
+            text-align: center;
+        }
+        
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            .topbar-wrapper {
+                padding: 1rem;
+            }
+            
+            .topbar-title {
+                font-size: 1.25rem;
+            }
+            
+            .topbar-links {
+                display: none;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-wrapper">
+            <div class="topbar-title">Ujuzi.Space API</div>
+            <div class="topbar-version">v1.0.0</div>
+            <div class="topbar-links">
+                <a href="#/" class="topbar-link active">Documentation</a>
+                <a href="/api/v1/docs/" class="topbar-link">API Reference</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div class="api-info">
+            <h1>Ujuzi.Space REST API</h1>
+            <p>Official REST API for the Ujuzi.Space creator marketplace. Powers the mobile app and partner integrations.</p>
+            <p>All endpoints require a JWT <code>Bearer</code> token unless marked otherwise — obtain one via <code>POST /auth/login</code>.</p>
+            
+            <div class="contact">
+                <p><strong>Questions?</strong> Contact our team at <a href="mailto:{{ PLATFORM_EMAIL }}">{{ PLATFORM_EMAIL }}</a></p>
+                <p><a href="/api/v1/docs/">API reference</a></p>
+            </div>
+            
+            <div class="license">
+                <p>Proprietary &copy; 2026 Ujuzi.Space. All rights reserved.</p>
+            </div>
+        </div>
+        
+        <div class="servers">
+            <h2>Available Servers</h2>
+            <div class="servers-list">
+                <div class="server-item">
+                    <div class="server-name">Production</div>
+                    <div class="server-url">{{ PLATFORM_URL }}/api/v1</div>
+                </div>
+                <div class="server-item">
+                    <div class="server-name">Staging (Cloud Run)</div>
+                    <div class="server-url">https://ujuzi-git-1073897174388.europe-north2.run.app/api/v1</div>
+                </div>
+                <div class="server-item">
+                    <div class="server-name">Local Development</div>
+                    <div class="server-url">http://localhost:8080/api/v1</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="auth-section">
+            <h2>Authentication</h2>
+            <ol class="auth-steps">
+                <li>
+                    <span class="auth-step-number">1</span>
+                    <div class="auth-step-content">
+                        <h3>Get Your Credentials</h3>
+                        <p>Create an account on Ujuzi.Space or use existing credentials.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="auth-step-number">2</span>
+                    <div class="auth-step-content">
+                        <h3>Obtain a Token Pair</h3>
+                        <p>POST to <code>/auth/login/</code> with your username/email and password:</p>
+                        <pre><code>{
+  "username_or_email": "your-username",
+  "password": "your-password"
+}</code></pre>
+                    </div>
+                </li>
+                <li>
+                    <span class="auth-step-number">3</span>
+                    <div class="auth-step-content">
+                        <h3>Use the Access Token</h3>
+                        <p>Include the <code>access_token</code> in the <code>Authorization</code> header:</p>
+                        <pre><code>Authorization: Bearer &lt;access_token&gt;</code></pre>
+                        <p>Access tokens expire after 60 minutes. Use <code>/auth/refresh/</code> to renew.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+        
+        <div class="tags-section">
+            <h2>API Endpoints by Category</h2>
+            <div class="tags-grid">
+                <div class="tag-item">
+                    <div class="tag-name">Authentication</div>
+                    <div class="tag-description">Login, logout, token refresh, and user profile</div>
+                </div>
+                <div class="tag-item">
+                    <div class="tag-name">Creators</div>
+                    <div class="tag-description">Creator directory, profiles, and availability slots</div>
+                </div>
+                <div class="tag-item">
+                    <div class="tag-name">Bookings</div>
+                    <div class="tag-description">Call and session booking and management</div>
+                </div>
+                <div class="tag-item">
+                    <div class="tag-name">Jobs</div>
+                    <div class="tag-description">Project postings and proposals</div>
+                </div>
+                <div class="tag-item">
+                    <div class="tag-name">Messages</div>
+                    <div class="tag-description">In-app direct messaging</div>
+                </div>
+                <div class="tag-item">
+                    <div class="tag-name">Community</div>
+                    <div class="tag-description">Q&A forum, questions, and answers</div>
+                </div>
+                <div class="tag-item">
+                    <div class="tag-name">AI Assistant</div>
+                    <div class="tag-description">AI-powered project-scoping assistant</div>
+                </div>
+                <div class="tag-item">
+                    <div class="tag-name">Notifications</div>
+                    <div class="tag-description">User notifications and read status</div>
+                </div>
+                <div class="tag-item">
+                    <div class="tag-name">Audit</div>
+                    <div class="tag-description">Security audit log access (staff only)</div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="swagger-ui"></div>
+    </div>
+    
+    <div class="footer">
+        <p>Need help? <a href="mailto:{{ PLATFORM_EMAIL }}">Contact us</a> | <a href="/api/v1/docs/">API Reference</a></p>
+    </div>
+    
+    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js"></script>
+    <script>
+        window.onload = function() {
+            window.ui = SwaggerUIBundle({
+                url: '/api/v1/openapi.json',
+                dom_id: '#swagger-ui',
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIBundle.SwaggerUIStandalonePreset
+                ],
+                layout: 'StandaloneLayout',
+                requestInterceptor: function(request) {
+                    // Add request ID for debugging
+                    request.headers['X-Request-ID'] = crypto.randomUUID();
+                    return request;
+                },
+                responseInterceptor: function(response) {
+                    // Log responses for debugging
+                    console.log('API Response:', response.status, response.obj);
+                    return response;
+                },
+                docExpansion: 'list',
+                maxDisplayedTags: 15,
+                showExtensions: true,
+                showCommonExtensions: true,
+                tryItOutEnabled: true,
+                displayRequestDuration: true,
+                filter: true,
+                operationsSorter: 'alpha',
+                tagsSorter: 'alpha',
+                syntaxHighlight: {
+                    theme: 'arta'
+                },
+                deepLinking: true,
+                persistAuthorization: true,
+                oauth2RedirectUrl: window.location.origin + '/api/v1/oauth2-redirect.html'
+            });
+        };
+    </script>
+</body>
+</html>

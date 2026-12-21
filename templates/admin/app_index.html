@@ -1,0 +1,82 @@
+{% extends "admin/base.html" %}
+{% load i18n %}
+
+{% block content %}
+{% if app_label == "services" %}
+<div class="max-w-6xl space-y-5">
+  <section class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <p class="text-[10px] font-black uppercase tracking-widest text-orange-600">Services Section</p>
+        <h1 class="mt-2 text-xl font-extrabold text-slate-950">Onboarding and service mapping engine</h1>
+        <p class="mt-1 max-w-3xl text-sm font-semibold leading-6 text-slate-600">
+          Manage service requests, assign verified professionals, set prices and delivery timelines, and control paid access to more than four services.
+        </p>
+      </div>
+      <a href="{% url 'admin:services_creatorservice_changelist' %}" class="inline-flex h-10 items-center justify-center rounded-xl bg-orange-600 px-4 text-sm font-extrabold text-white hover:bg-orange-700">
+        Open assignments
+      </a>
+    </div>
+  </section>
+
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="grid grid-cols-[1.2fr_2fr_auto] gap-4 border-b border-slate-100 bg-slate-50 px-5 py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">
+      <span>Admin area</span>
+      <span>Purpose</span>
+      <span>Action</span>
+    </div>
+    <div class="divide-y divide-slate-100">
+      <div class="grid grid-cols-1 gap-3 px-5 py-4 md:grid-cols-[1.2fr_2fr_auto] md:items-center">
+        <strong class="text-sm text-slate-950">Professional assignments</strong>
+        <span class="text-sm font-semibold leading-6 text-slate-600">Map creators to services with pricing, delivery time, tags, featured status, and public visibility.</span>
+        <a href="{% url 'admin:services_creatorservice_changelist' %}" class="text-sm font-extrabold text-orange-600 hover:text-orange-700">Manage</a>
+      </div>
+      <div class="grid grid-cols-1 gap-3 px-5 py-4 md:grid-cols-[1.2fr_2fr_auto] md:items-center">
+        <strong class="text-sm text-slate-950">Onboarding requests</strong>
+        <span class="text-sm font-semibold leading-6 text-slate-600">Review services requested by professionals and convert approved requests into public assignments.</span>
+        <a href="{% url 'admin:services_serviceonboardingrequest_changelist' %}" class="text-sm font-extrabold text-orange-600 hover:text-orange-700">Review</a>
+      </div>
+      <div class="grid grid-cols-1 gap-3 px-5 py-4 md:grid-cols-[1.2fr_2fr_auto] md:items-center">
+        <strong class="text-sm text-slate-950">Service access limits</strong>
+        <span class="text-sm font-semibold leading-6 text-slate-600">Keep the free four-service limit, grant paid extra slots, or allow unlimited services with expiry dates.</span>
+        <a href="{% url 'admin:services_serviceprovideraccess_changelist' %}" class="text-sm font-extrabold text-orange-600 hover:text-orange-700">Control</a>
+      </div>
+      <div class="grid grid-cols-1 gap-3 px-5 py-4 md:grid-cols-[1.2fr_2fr_auto] md:items-center">
+        <strong class="text-sm text-slate-950">Service catalogue</strong>
+        <span class="text-sm font-semibold leading-6 text-slate-600">Edit public service pages, categories, benefits, common types, ordering, and active status.</span>
+        <a href="{% url 'admin:services_service_changelist' %}" class="text-sm font-extrabold text-orange-600 hover:text-orange-700">Edit</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% else %}
+<div class="space-y-4">
+  {% if app_list %}
+    {% for app in app_list %}
+    <section class="rounded-[20px] border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-extrabold text-slate-950">{{ app.name }}</h2>
+      <div class="mt-4 divide-y divide-slate-100">
+        {% for model in app.models %}
+        <div class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <a href="{{ model.admin_url }}" class="text-sm font-extrabold text-slate-800 hover:text-blue-600">{{ model.name }}</a>
+          <div class="flex gap-2">
+            {% if model.add_url %}
+            <a href="{{ model.add_url }}" class="rounded-lg bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200">{% translate "Add" %}</a>
+            {% endif %}
+            {% if model.admin_url %}
+            <a href="{{ model.admin_url }}" class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-extrabold text-blue-700 hover:bg-blue-100">{% translate "Change" %}</a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  {% else %}
+  <section class="rounded-[20px] border border-slate-200 bg-white p-8 text-sm font-semibold text-slate-500 shadow-sm">
+    {% translate "You don't have permission to view or edit anything." %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

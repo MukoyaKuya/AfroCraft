@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "build:tailwind": "tailwindcss -c tailwind.config.js -i static/src/tailwind.input.css -o static/vendor/tailwind/tailwind.min.css --minify",
+    "check:frontend-assets": "python manage.py check_frontend_assets --strict"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  },
+  "dependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.2.8"
+  }
+}

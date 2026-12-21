@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Page Not Found | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<main class="relative min-h-[85vh] flex items-center justify-center bg-white overflow-hidden py-20 px-4 sm:px-6 lg:px-8">
+    <!-- Background Ambient Gradients -->
+    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-orange-200/60 via-amber-100/40 to-yellow-100/30 rounded-full blur-3xl -z-10 pointer-events-none animate-pulse"></div>
+    <div class="absolute bottom-10 right-10 w-[350px] h-[350px] bg-blue-100/50 rounded-full blur-3xl -z-10 pointer-events-none"></div>
+
+    <div class="max-w-4xl mx-auto w-full text-center relative z-10">
+        
+        <!-- Status Pill -->
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50 border border-orange-100 text-orange-600 text-xs font-bold uppercase tracking-wider mb-8 shadow-sm animate-bounce">
+            <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+            Off the Canvas: Page Not Found
+        </div>
+
+        <!-- Animated 404 Graphic & Title -->
+        <div class="relative inline-block mb-4">
+            <h1 class="text-7xl sm:text-8xl md:text-9xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-gray-900 via-orange-600 to-amber-600 drop-shadow-sm select-none">
+                404
+            </h1>
+            <div class="absolute -top-3 -right-6 sm:-top-4 sm:-right-8 bg-white/90 backdrop-blur-md p-2 sm:p-2.5 rounded-2xl shadow-lg border border-gray-100 text-orange-500 transform rotate-12 animate-float-slow">
+                <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                </svg>
+            </div>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-4 leading-tight">
+            Usikwame! <span class="text-orange-600">This Page is Missing</span> from Our Portfolio.
+        </h2>
+
+        <p class="text-base sm:text-lg text-gray-600 max-w-xl mx-auto mb-10 font-medium leading-relaxed">
+            The link you followed may be broken, the project or asset was archived, or the page has moved somewhere new.
+        </p>
+
+        <!-- Interactive Search Bar -->
+        <div class="max-w-lg mx-auto mb-12">
+            <form method="GET" action="{% url 'creators_directory' %}" class="relative">
+                <div class="flex items-center bg-white rounded-2xl border-2 border-gray-200 p-1.5 sm:p-2 shadow-xl hover:shadow-2xl transition-all duration-300 hover:border-orange-200 focus-within:border-orange-500 focus-within:ring-4 focus-within:ring-orange-500/10">
+                    <div class="pl-3 sm:pl-4 text-gray-400">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                    <input type="text" name="search" placeholder="Search creators, digital skills, or categories..." class="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 bg-transparent focus:outline-none text-gray-900 placeholder-gray-400 font-medium text-sm sm:text-base w-full">
+                    <button type="submit" class="bg-black hover:bg-gray-800 text-white px-5 sm:px-7 py-2 sm:py-2.5 rounded-xl font-bold transition-all text-sm sm:text-base shadow-md transform active:scale-95 whitespace-nowrap">
+                        Search
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Quick Action Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12 text-left">
+            <!-- Card 1: Find Creator -->
+            <a href="{% url 'creators_directory' %}" class="group bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-orange-200 transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center mb-3 group-hover:bg-orange-600 group-hover:text-white transition-colors duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-base mb-1 group-hover:text-orange-600 transition-colors">Find a Creator</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Connect with verified digital creators & talent across Africa.</p>
+                </div>
+                <div class="mt-4 flex items-center text-xs font-bold text-orange-600">
+                    <span>Browse Directory</span>
+                    <svg class="w-3.5 h-3.5 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Card 2: SkillHub Q&A -->
+            <a href="{% url 'qa_home' %}" class="group bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-orange-200 transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-base mb-1 group-hover:text-blue-600 transition-colors">SkillHub Q&A</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Ask the community or read answers from experienced creators.</p>
+                </div>
+                <div class="mt-4 flex items-center text-xs font-bold text-blue-600">
+                    <span>Ask a Question</span>
+                    <svg class="w-3.5 h-3.5 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Card 3: AI Assistant -->
+            <a href="{% url 'ai_chat' %}" class="group bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-orange-200 transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:bg-purple-600 group-hover:text-white transition-colors duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-base mb-1 group-hover:text-purple-600 transition-colors">Ujuzi.Space AI Assistant</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Scope your project and get instant guidance powered by AI.</p>
+                </div>
+                <div class="mt-4 flex items-center text-xs font-bold text-purple-600">
+                    <span>Chat with AI</span>
+                    <svg class="w-3.5 h-3.5 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </a>
+
+            <!-- Card 4: Job Board -->
+            <a href="{% url 'jobs_list' %}" class="group bg-white/80 backdrop-blur-md p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 hover:border-orange-200 transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="w-10 h-10 rounded-xl bg-green-50 text-green-600 flex items-center justify-center mb-3 group-hover:bg-green-600 group-hover:text-white transition-colors duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-gray-900 text-base mb-1 group-hover:text-green-600 transition-colors">Project Board</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Explore open creative projects and freelance opportunities.</p>
+                </div>
+                <div class="mt-4 flex items-center text-xs font-bold text-green-600">
+                    <span>View Opportunities</span>
+                    <svg class="w-3.5 h-3.5 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </div>
+            </a>
+        </div>
+
+        <!-- Navigation Action Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+            <a href="{% url 'home' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/25 hover:bg-orange-500 hover:shadow-orange-500/40 transform active:scale-95 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                </svg>
+                Back to Dashboard
+            </a>
+            <a href="{% url 'services' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-gray-100 px-6 py-3.5 text-sm font-bold text-gray-900 hover:bg-gray-200 transform active:scale-95 transition-all">
+                Browse Creative Services
+            </a>
+        </div>
+
+        <!-- Request Reference ID -->
+        {% if request_id %}
+        <div class="mt-12 pt-6 border-t border-gray-100 inline-block">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-gray-50 text-xs font-mono text-gray-400 border border-gray-100">
+                <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+                Reference: {{ request_id }}
+            </span>
+        </div>
+        {% endif %}
+
+    </div>
+</main>
+{% endblock %}

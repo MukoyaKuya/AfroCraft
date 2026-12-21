@@ -1,0 +1,264 @@
+{% load humanize %}
+{% load time_filters %}
+{% load rich_text %}
+{% load media_filters %}
+<style>
+    .discussion-comment-row,
+    .discussion-comment-main,
+    .discussion-comment-content,
+    .discussion-comment-text,
+    .discussion-comment-content p,
+    .discussion-comment-content div {
+        margin: 0;
+        text-align: left !important;
+    }
+
+    .discussion-comment-content {
+        display: block;
+        width: 100%;
+        max-width: none;
+        padding: 16px 18px;
+    }
+
+    .discussion-comment-text {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        padding: 0 !important;
+        white-space: pre-wrap;
+        text-align: left !important;
+    }
+
+    .discussion-comment-content br {
+        display: block;
+        content: "";
+    }
+
+    .discussion-thread-content {
+        min-width: 0;
+        text-align: left !important;
+    }
+
+    .discussion-thread-content > * {
+        text-align: left !important;
+    }
+
+    .discussion-comment-actions {
+        justify-content: flex-start;
+        padding-left: 6px;
+    }
+
+    .discussion-comment-row:hover .discussion-comment-content {
+        background-color: #f8fafc;
+        border-color: #dbeafe;
+    }
+
+    .discussion-replies {
+        text-align: left !important;
+    }
+
+    .discussion-reply-content {
+        display: inline-block;
+        width: auto;
+        max-width: min(100%, 680px);
+        padding: 10px 14px;
+        text-align: left !important;
+    }
+</style>
+<div
+    class="modal-content-wrapper flex flex-col h-full min-h-0 overflow-hidden rounded-3xl bg-white text-left text-gray-900">
+    <!-- Header -->
+    <div
+        class="modal-header border-b border-gray-100 px-6 py-5 flex justify-between items-center sticky top-0 bg-white/95 backdrop-blur z-10 rounded-t-3xl">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full bg-blue-50 text-[#0A66C2] flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4.255-.949L3 20l1.395-3.72A7.29 7.29 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-bold text-xl text-gray-900">Discussion</h3>
+                <p class="text-sm text-gray-500 mt-0.5">{{ question.answers.count }} response{{ question.answers.count|pluralize }}</p>
+            </div>
+        </div>
+        <button type="button"
+            class="close-modal bg-gray-100 hover:bg-gray-200 rounded-full p-2 text-gray-500 transition-colors"
+            aria-label="Close comments"
+            onclick="closeCommentModal()">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body flex-1 overflow-y-auto p-0 scrollbar-thin">
+        <!-- Original Post -->
+        <div class="m-6 mb-2 rounded-2xl border border-orange-100 bg-orange-50/40 px-5 py-5">
+            <div class="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-4">
+                <div class="w-16 h-16 rounded-full bg-white text-orange-500 flex items-center justify-center border border-orange-100 shadow-sm">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 5l5 5M4 20h7M6.5 17.5l9-9 3 3-9 9h-3v-3zM13 6l2-2 5 5-2 2"/>
+                    </svg>
+                </div>
+                <div class="discussion-thread-content min-w-0">
+                    <h3 class="font-bold text-lg mb-2 text-gray-900 leading-tight">{{ question.title }}</h3>
+                    <div class="text-gray-600 whitespace-pre-wrap text-base leading-relaxed">{{ question.content}}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thread -->
+        <div class="px-6 pb-5 bg-white min-h-[200px]" id="comments-list-{{ question.pk }}">
+            {% for answer in question.answers.all %}
+            {% if not answer.parent %}
+            <!-- Top Level Comment -->
+            <div class="discussion-comment-row grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 py-5 border-b border-gray-100 last:border-b-0 group animate-fade-in comment-thread" data-id="{{ answer.id }}">
+                <!-- Avatar -->
+                <div class="pt-0.5">
+                    <img src="{{ answer.author|profile_image_or_default }}"
+                        class="w-12 h-12 rounded-full object-cover ring-2 ring-white shadow-sm">
+                </div>
+                <!-- Bubble -->
+                <div class="discussion-comment-main min-w-0">
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
+                        <span class="font-bold text-base leading-none text-gray-900">
+                            <a href="{% url 'public_profile' answer.author.username %}"
+                                class="hover-card-trigger hover:underline" data-username="{{ answer.author.username }}">
+                                {{ answer.author.get_full_name|default:answer.author.username }}
+                            </a>
+                        </span>
+                        <span class="text-gray-300" aria-hidden="true">•</span>
+                        <span class="text-xs text-gray-400"><time datetime="{{ answer.created_at|date:'c' }}" title="{{ answer.created_at|date:'M j, Y H:i' }}">{{ answer.created_at|precise_relative_time }}</time></span>
+                    </div>
+                    <div
+                        class="discussion-comment-content bg-gray-50 rounded-2xl border border-gray-200 text-gray-700 text-base leading-relaxed transition-colors"
+                        style="text-align: left !important;">
+                        <div class="discussion-comment-text" style="text-align: left !important;">{{ answer.content|process_mentions }}</div>
+                    </div>
+
+                    <!-- Comment Actions -->
+                    <div class="discussion-comment-actions flex items-center gap-4 mt-1.5">
+                        <button
+                            class="flex items-center gap-1.5 text-sm font-semibold text-[#0A66C2] hover:text-[#004182] transition-colors answer-vote-btn"
+                            data-id="{{ answer.id }}">
+                            <svg class="w-3.5 h-3.5"
+                                fill="{% if request.user in answer.votes.all %}currentColor{% else %}none{% endif %}"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5">
+                                </path>
+                            </svg>
+                            <span class="vote-count">{{ answer.votes.count }}</span>
+                        </button>
+                        <button
+                            class="text-sm font-semibold text-gray-500 hover:text-[#0A66C2] transition-colors reply-btn"
+                            onclick="toggleReplyForm({{ answer.id }})">Reply</button>
+                    </div>
+
+                    <!-- Reply Form (Hidden) -->
+                    <form class="hidden mt-3 ml-1 rounded-2xl border border-blue-100 bg-blue-50/40 p-3 grid grid-cols-[28px_minmax(0,1fr)] items-start gap-2 reply-form" id="reply-form-{{ answer.id }}"
+                        onsubmit="handleReplySubmit(event, {{ answer.id }}, {{ question.pk }})">
+                        {% csrf_token %}
+                        <div class="w-6 h-6 rounded-full bg-gray-200 flex-shrink-0 mt-1 overflow-hidden">
+                            <img src="{{ user|profile_image_or_default }}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 relative">
+                            <textarea name="content" rows="1"
+                                class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 pr-10 text-sm focus:ring-2 focus:ring-[#0A66C2]/20 focus:border-[#0A66C2] resize-none"
+                                placeholder="Write a reply..." required></textarea>
+                            <button type="submit"
+                                class="absolute right-2 top-1.5 text-[#0A66C2] hover:bg-blue-50 rounded p-1">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Nested Replies -->
+                    {% if answer.replies.all %}
+                    <div class="discussion-replies mt-3 ml-5 pl-4 border-l-2 border-blue-100 space-y-4">
+                        <p class="text-[11px] font-bold uppercase tracking-wide text-blue-600 text-left">{{ answer.replies.count }} repl{{ answer.replies.count|pluralize:"y,ies" }}</p>
+                        {% for reply in answer.replies.all %}
+                        <div class="discussion-reply-row grid grid-cols-[28px_minmax(0,1fr)] items-start gap-2 group/reply {% if not forloop.last %}pb-4 border-b border-gray-100{% endif %}">
+                            <div class="pt-0.5">
+                                <img src="{{ reply.author|profile_image_or_default }}"
+                                    class="w-6 h-6 rounded-full object-cover">
+                            </div>
+                            <div class="discussion-thread-content min-w-0">
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                                    <span class="font-bold text-xs text-gray-900">{{ reply.author.get_full_name|default:reply.author.username }}</span>
+                                    <span class="text-gray-300" aria-hidden="true">•</span>
+                                    <span class="text-[10px] text-gray-400"><time datetime="{{ reply.created_at|date:'c' }}" title="{{ reply.created_at|date:'M j, Y H:i' }}">{{ reply.created_at|precise_relative_time }}</time></span>
+                                </div>
+                                <div
+                                    class="discussion-reply-content bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-700 transition-colors"
+                                    style="text-align: left !important; width: auto;">
+                                    <div class="discussion-comment-text" style="text-align: left !important;">{{ reply.content|process_mentions }}</div>
+                                </div>
+                                <div class="flex items-center gap-3 mt-1 ml-1">
+                                    <button
+                                        class="flex items-center gap-1 text-[10px] font-semibold text-gray-500 hover:text-blue-600 answer-vote-btn {% if request.user in reply.votes.all %}text-blue-600{% endif %}"
+                                        data-id="{{ reply.id }}">
+                                        Like <span class="vote-count" {% if reply.votes.count == 0 %}style="display:none"
+                                            {% endif %}>{{ reply.votes.count }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+            {% endif %}
+            {% empty %}
+            <div class="text-center py-8">
+                <div
+                    class="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3 text-[#0A66C2]">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                        </path>
+                    </svg>
+                </div>
+                <p class="text-gray-600 font-semibold text-sm">No responses yet</p>
+                <p class="text-gray-400 text-xs">Start a thoughtful discussion.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    {% if user.is_authenticated %}
+    <div
+        class="modal-footer flex-shrink-0 border-t border-gray-100 px-6 py-4 bg-white rounded-b-3xl z-10 shadow-[0_-6px_20px_rgba(15,23,42,0.04)]">
+        <form class="comment-form grid grid-cols-[48px_minmax(0,1fr)_48px] gap-3 items-center" onsubmit="handleCommentSubmit(event, {{ question.pk }})">
+            {% csrf_token %}
+            <img src="{{ user|profile_image_or_default }}" alt="" class="w-12 h-12 rounded-full object-cover ring-2 ring-gray-100 flex-shrink-0">
+            <textarea name="content" rows="1"
+                class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-[#0A66C2]/20 focus:border-[#0A66C2] transition-all resize-none overflow-hidden text-sm leading-relaxed"
+                placeholder="Share your perspective..." required
+                oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'"></textarea>
+            <button type="submit"
+                aria-label="Post comment"
+                class="h-12 w-12 bg-[#0A66C2] text-white rounded-xl hover:bg-[#004182] transition-all shadow-sm flex items-center justify-center flex-shrink-0 group active:scale-95">
+                <svg class="w-5 h-5 transform rotate-90 group-hover:translate-x-0.5 transition-transform" fill="currentColor"
+                    viewBox="0 0 20 20">
+                    <path
+                        d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z">
+                    </path>
+                </svg>
+            </button>
+        </form>
+    </div>
+    {% else %}
+    <div class="p-4 border-t border-gray-100 text-center bg-gray-50 rounded-b-2xl">
+        <a href="{% url 'client_login' %}?next={{ request.path }}"
+            class="font-bold text-blue-600 hover:text-blue-700 text-sm">Log in to comment</a>
+    </div>
+    {% endif %}
+</div>

@@ -1,0 +1,536 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}My Appointments | Ujuzi.Space{% endblock %}
+
+{% block extra_css %}
+<style>
+    #availability-calendar { --fc-border-color: #e8edf3; --fc-today-bg-color: #fff8df; }
+    #availability-calendar .fc-toolbar { gap: 12px; margin-bottom: 18px; }
+    #availability-calendar .fc-toolbar-title { font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+    #availability-calendar .fc-button {
+        background: #fff !important; border: 1px solid #dbe3ec !important; color: #334155 !important;
+        border-radius: 10px !important; box-shadow: none !important; text-transform: capitalize;
+    }
+    #availability-calendar .fc-button:hover { background: #f8fafc !important; color: #0A66C2 !important; }
+    #availability-calendar .fc-daygrid-day { cursor: pointer; transition: background .15s ease; }
+    #availability-calendar .fc-daygrid-day:hover { background: #f0f7ff; }
+    #availability-calendar .fc-col-header-cell-cushion,
+    #availability-calendar .fc-daygrid-day-number { color: #475569; font-size: 12px; font-weight: 700; }
+    #availability-calendar .fc-event {
+        cursor: pointer; border-radius: 7px; padding: 3px 5px; margin: 2px 4px;
+        font-size: 10px; font-weight: 800; box-shadow: none;
+    }
+    #availability-calendar .fc-daygrid-day.availability-unavailable {
+        background: repeating-linear-gradient(135deg, #f8fafc, #f8fafc 8px, #f1f5f9 8px, #f1f5f9 16px);
+    }
+    #availability-calendar .fc-daygrid-day.availability-open { background: #f8fbff; }
+    .availability-preset.is-active {
+        border-color: #0A66C2 !important;
+        background: #eff6ff !important;
+        color: #0A66C2 !important;
+        box-shadow: 0 0 0 1px #0A66C2;
+    }
+    .availability-preset.is-active span { color: #0A66C2 !important; }
+    .availability-time-input.is-selected {
+        border-color: #0A66C2 !important;
+        background: #eff6ff;
+        color: #0A66C2;
+        font-weight: 700;
+        box-shadow: 0 0 0 1px #0A66C2;
+    }
+    #availability-calendar .fc-daygrid-day.availability-booked {
+        background: #ffedd5;
+        box-shadow: inset 0 0 0 2px #fb923c;
+    }
+    #availability-calendar .fc-daygrid-day.availability-mixed {
+        background: linear-gradient(135deg, #eff6ff 0%, #eff6ff 78%, #fff7ed 78%, #fff7ed 100%);
+        box-shadow: inset 5px 0 0 #f97316, inset 0 0 0 1px #bfdbfe;
+    }
+    #availability-calendar .availability-booked .fc-event {
+        background: #f97316 !important;
+        border-color: #ea580c !important;
+        color: #fff !important;
+    }
+    #availability-calendar .availability-mixed .fc-event {
+        background: #0A66C2 !important;
+        border-color: #084f96 !important;
+        border-left: 7px solid #f97316 !important;
+        color: #fff !important;
+    }
+    .slot-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 7px 10px 7px 12px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+    .slot-chip-open { border: 1px solid #bfdbfe; background: #eff6ff; color: #0A66C2; }
+    .slot-chip-booked { border: 1px solid #fed7aa; background: #fff7ed; color: #c2410c; }
+    #availability-calendar .fc-daygrid-day-frame { min-height: 54px; }
+    #availability-calendar .fc-toolbar { margin-bottom: 10px; }
+    #availability-calendar .fc-scrollgrid { border-radius: 12px; overflow: hidden; }
+    .appointment-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    @media (max-width: 760px) {
+        #availability-calendar .fc-toolbar { align-items: flex-start; flex-direction: column; }
+        #availability-calendar .fc-daygrid-day-frame { min-height: 68px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-4">
+    <header class="rounded-2xl bg-slate-950 px-5 py-4 text-white mb-3 overflow-hidden relative">
+        <div class="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-blue-500/20 blur-3xl"></div>
+        <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <h1 class="text-xl font-extrabold tracking-tight">Appointments & availability</h1>
+                    <p class="text-xs text-slate-300">Manage bookable hours and client sessions.</p>
+                </div>
+            </div>
+            <button type="button" onclick="openAvailabilityModal(localDateString(new Date()))"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-950 hover:bg-blue-50 transition-colors">
+                <span class="text-lg leading-none">+</span> Open availability
+            </button>
+        </div>
+    </header>
+
+    <div class="grid grid-cols-4 gap-2 mb-3">
+        <div class="rounded-xl border border-blue-100 bg-blue-50 px-3 py-2">
+            <p class="text-[9px] font-bold uppercase tracking-wider text-blue-600">Open slots</p>
+            <p class="text-lg font-extrabold text-slate-900">{{ open_slot_count }}</p>
+        </div>
+        <div class="rounded-xl border border-orange-100 bg-orange-50 px-3 py-2">
+            <p class="text-[9px] font-bold uppercase tracking-wider text-orange-600">Booked slots</p>
+            <p class="text-lg font-extrabold text-slate-900">{{ booked_slot_count }}</p>
+        </div>
+        <div class="rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2">
+            <p class="text-[9px] font-bold uppercase tracking-wider text-emerald-700">Confirmed</p>
+            <p class="text-lg font-extrabold text-slate-900">{{ confirmed_count }}</p>
+        </div>
+        <div class="rounded-xl border border-amber-100 bg-amber-50 px-3 py-2">
+            <p class="text-[9px] font-bold uppercase tracking-wider text-amber-700">Pending</p>
+            <p class="text-lg font-extrabold text-slate-900">{{ pending_count }}</p>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-[minmax(0,1.25fr)_minmax(340px,.75fr)] gap-3 lg:h-[calc(100vh-248px)] lg:min-h-[500px]">
+        <section class="bg-white rounded-2xl border border-gray-200 p-3 md:p-4 shadow-sm min-w-0 overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base font-bold text-gray-900">Availability calendar</h2>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Click a future date to open bookable hours.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[10px] font-semibold text-slate-600">
+                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-[#0A66C2]"></span>Open</span>
+                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>Booked</span>
+                    <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>Unavailable</span>
+                </div>
+            </div>
+            <div id="availability-calendar"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-gray-200 shadow-sm min-h-0 flex flex-col overflow-hidden">
+            <div class="p-3 border-b border-gray-100">
+                <div class="flex items-center justify-between gap-3 mb-2">
+                    <div>
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-[#0A66C2]">Client bookings</p>
+                        <h2 class="text-base font-bold text-gray-900">Appointment requests</h2>
+                    </div>
+                    <span class="px-2.5 py-1 bg-blue-50 text-[#0A66C2] rounded-full text-[10px] font-bold">
+                        {{ appointment_count }} total
+                    </span>
+                </div>
+                <div class="flex gap-1 overflow-x-auto no-scrollbar">
+                    <a href="{% url 'creator_appointments' %}"
+                       class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap {% if not filter %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-600{% endif %}">All</a>
+                    <a href="?status=PENDING" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap {% if filter == 'PENDING' %}bg-yellow-100 text-yellow-800{% else %}bg-gray-100 text-gray-600{% endif %}">Pending</a>
+                    <a href="?status=CONFIRMED" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap {% if filter == 'CONFIRMED' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-600{% endif %}">Confirmed</a>
+                    <a href="?status=COMPLETED" class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap {% if filter == 'COMPLETED' %}bg-blue-100 text-blue-800{% else %}bg-gray-100 text-gray-600{% endif %}">Completed</a>
+                </div>
+            </div>
+            <div class="appointment-scroll flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+                {% for appointment in appointments %}
+                <a href="{% url 'appointment_detail' appointment.id %}" class="block rounded-xl border border-gray-100 bg-slate-50 p-3 hover:border-blue-200 hover:bg-blue-50/40 transition-colors">
+                    <div class="flex items-start gap-3">
+                        <div class="w-11 h-11 rounded-lg bg-white border border-gray-200 flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[8px] font-bold uppercase text-gray-500">{{ appointment.date|date:"M" }}</span>
+                            <span class="text-base font-extrabold text-slate-900">{{ appointment.date|date:"d" }}</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="text-xs font-bold text-slate-900 truncate">{{ appointment.client.get_full_name|default:appointment.client.username }}</h3>
+                                <span class="text-[9px] font-bold {% if appointment.status == 'CONFIRMED' %}text-emerald-600{% elif appointment.status == 'PENDING' %}text-amber-600{% else %}text-slate-500{% endif %}">{{ appointment.get_status_display }}</span>
+                            </div>
+                            <p class="mt-1 text-[10px] text-slate-500">{{ appointment.time }} · {{ appointment.message|truncatechars:48 }}</p>
+                        </div>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="h-full min-h-48 flex flex-col items-center justify-center text-center p-5">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-700">No requests yet</h3>
+                    <p class="mt-1 text-xs text-slate-500">New bookings will appear here.</p>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="border-t border-gray-100 p-3 flex items-center justify-between">
+                <a href="{% url 'manage_availability' %}" class="text-[10px] font-bold text-[#0A66C2] hover:underline">Detailed schedule</a>
+                <button type="button" onclick="openAvailabilityModal(localDateString(new Date()))" class="text-[10px] font-bold text-[#0A66C2] hover:underline">Add hours</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div id="availability-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+    <button type="button" class="absolute inset-0 bg-slate-950/55 backdrop-blur-sm" onclick="closeAvailabilityModal()" aria-label="Close"></button>
+    <div class="relative w-full max-w-3xl overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-100 bg-slate-50 px-6 py-5">
+            <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#0A66C2]">Day planner</p>
+                <h3 class="mt-1 text-2xl font-extrabold text-gray-900">Manage availability</h3>
+                <p id="availability-date-label" class="text-sm text-gray-500 mt-1"></p>
+            </div>
+            <button type="button" onclick="closeAvailabilityModal()" class="p-2 rounded-xl text-gray-400 hover:bg-white hover:text-gray-700">✕</button>
+        </div>
+
+        <div class="grid gap-0 md:grid-cols-[1fr_1.1fr]">
+            <section class="border-b border-slate-100 p-6 md:border-b-0 md:border-r">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-extrabold text-slate-900">Current slots</h4>
+                        <p class="mt-1 text-xs text-slate-500">Booked slots are protected. Open slots can be removed.</p>
+                    </div>
+                    <span id="availability-status-pill" class="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-extrabold uppercase text-slate-600">Unavailable</span>
+                </div>
+
+                <div id="slot-bulk-actions" class="mt-4 hidden rounded-2xl border border-blue-100 bg-blue-50 px-3 py-2">
+                    <div class="flex items-center justify-between gap-3">
+                        <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700">
+                            <input type="checkbox" id="select-all-slots" class="h-4 w-4 rounded border-slate-300 text-[#0A66C2]">
+                            Select all open
+                        </label>
+                        <span id="selected-slot-count" class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">0 selected</span>
+                    </div>
+                    <button type="button" id="delete-selected-slots" onclick="removeSelectedAvailabilitySlots()" disabled
+                        class="mt-2 w-full rounded-xl bg-red-600 px-3 py-2 text-xs font-extrabold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50">
+                        Delete selected slots
+                    </button>
+                </div>
+
+                <div id="availability-slot-list" class="mt-4 flex min-h-[132px] flex-col gap-2"></div>
+
+                <form method="post" id="clear-day-form" class="mt-5" onsubmit="return confirm('Mark this day unavailable? Open slots will be removed, but booked slots will remain.')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="clear_availability_day">
+                    <input type="hidden" name="date" id="clear-availability-date">
+                    <button type="submit" id="clear-day-button" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-extrabold text-slate-700 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700">
+                        Mark day unavailable
+                    </button>
+                    <p class="mt-2 text-[11px] leading-4 text-slate-500">This removes only open slots. Existing client bookings stay visible and unchanged.</p>
+                </form>
+            </section>
+
+            <section class="p-6">
+                <h4 class="text-sm font-extrabold text-slate-900">Open booking times</h4>
+                <p class="mt-1 text-xs leading-5 text-slate-500">Choose a preset or set a custom range. Ujuzi.Space creates 30-minute client-bookable slots.</p>
+
+                <div class="mt-4 grid grid-cols-2 gap-2">
+                    <button type="button" data-preset-start="09:00" data-preset-end="12:00" class="availability-preset rounded-xl border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-700 hover:border-[#0A66C2] hover:bg-blue-50 hover:text-[#0A66C2]">Morning<br><span class="font-semibold text-slate-400">9:00 - 12:00</span></button>
+                    <button type="button" data-preset-start="14:00" data-preset-end="17:00" class="availability-preset rounded-xl border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-700 hover:border-[#0A66C2] hover:bg-blue-50 hover:text-[#0A66C2]">Afternoon<br><span class="font-semibold text-slate-400">2:00 - 5:00</span></button>
+                    <button type="button" data-preset-start="09:00" data-preset-end="17:00" class="availability-preset rounded-xl border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-700 hover:border-[#0A66C2] hover:bg-blue-50 hover:text-[#0A66C2]">Full day<br><span class="font-semibold text-slate-400">9:00 - 5:00</span></button>
+                    <button type="button" data-preset-start="18:00" data-preset-end="20:00" class="availability-preset rounded-xl border border-slate-200 px-3 py-2 text-xs font-extrabold text-slate-700 hover:border-[#0A66C2] hover:bg-blue-50 hover:text-[#0A66C2]">Evening<br><span class="font-semibold text-slate-400">6:00 - 8:00</span></button>
+                </div>
+
+                <form method="post" class="mt-5 space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_availability">
+            <input type="hidden" name="date" id="availability-date">
+            <div class="grid grid-cols-2 gap-4">
+                <label class="text-sm font-semibold text-gray-700">Start time
+                    <input type="time" name="start_time" id="availability-start-time" value="09:00" required class="availability-time-input mt-2 w-full rounded-xl border border-gray-300 px-3 py-2.5">
+                </label>
+                <label class="text-sm font-semibold text-gray-700">End time
+                    <input type="time" name="end_time" id="availability-end-time" value="17:00" required class="availability-time-input mt-2 w-full rounded-xl border border-gray-300 px-3 py-2.5">
+                </label>
+            </div>
+                    <div class="rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3">
+                        <p class="text-xs font-bold text-slate-900">Preview</p>
+                        <p id="availability-preview" class="mt-1 text-xs leading-5 text-slate-600">09:00 - 17:00 creates 16 bookable slots.</p>
+                    </div>
+            <button type="submit" class="w-full rounded-xl bg-[#0A66C2] px-4 py-3 text-sm font-bold text-white hover:bg-[#084f96]">
+                Open these times
+            </button>
+        </form>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'vendor/fullcalendar/index.global.min.js' %}"></script>
+<script nonce="{{ request.csp_nonce }}">
+    const availabilitySlots = JSON.parse('{{ availability_slots_json|escapejs }}' || '[]');
+    const slotsByDate = availabilitySlots.reduce((acc, slot) => {
+        if (!acc[slot.date]) acc[slot.date] = [];
+        acc[slot.date].push(slot);
+        return acc;
+    }, {});
+    const deleteSlotUrlTemplate = "{% url 'creator_api_delete_slot' 0 %}";
+
+    function localDateString(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function formatSelectedDate(dateStr) {
+        return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-KE', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    }
+
+    function slotCounts(dateStr) {
+        const slots = slotsByDate[dateStr] || [];
+        const booked = slots.filter(slot => slot.is_booked).length;
+        return { total: slots.length, booked, open: slots.length - booked };
+    }
+
+    function getDayState(dateStr) {
+        const counts = slotCounts(dateStr);
+        if (counts.open && counts.booked) return 'mixed';
+        if (counts.open) return 'open';
+        if (counts.booked) return 'booked';
+        return 'unavailable';
+    }
+
+    function updateAvailabilityPreview() {
+        const start = document.getElementById('availability-start-time').value;
+        const end = document.getElementById('availability-end-time').value;
+        const preview = document.getElementById('availability-preview');
+        const [startHour, startMinute] = start.split(':').map(Number);
+        const [endHour, endMinute] = end.split(':').map(Number);
+        const startMinutes = startHour * 60 + startMinute;
+        const endMinutes = endHour * 60 + endMinute;
+        const slotCount = Math.max(0, Math.floor((endMinutes - startMinutes) / 30));
+        preview.textContent = slotCount
+            ? `${start} - ${end} creates ${slotCount} bookable slot${slotCount === 1 ? '' : 's'}.`
+            : 'Choose an end time at least 30 minutes after the start time.';
+    }
+
+    function renderDaySlots(dateStr) {
+        const list = document.getElementById('availability-slot-list');
+        const bulkActions = document.getElementById('slot-bulk-actions');
+        const selectAll = document.getElementById('select-all-slots');
+        const pill = document.getElementById('availability-status-pill');
+        const clearButton = document.getElementById('clear-day-button');
+        const slots = slotsByDate[dateStr] || [];
+        const counts = slotCounts(dateStr);
+        const state = getDayState(dateStr);
+
+        bulkActions.classList.toggle('hidden', counts.open === 0);
+        selectAll.checked = false;
+        selectAll.indeterminate = false;
+
+        pill.textContent = state === 'mixed' ? `${counts.open} open · ${counts.booked} booked` : state;
+        pill.className = 'rounded-full px-3 py-1 text-[10px] font-extrabold uppercase ';
+        pill.className += state === 'open'
+            ? 'bg-blue-100 text-blue-700'
+            : state === 'booked'
+                ? 'bg-orange-100 text-orange-700'
+                : state === 'mixed'
+                    ? 'bg-indigo-100 text-indigo-700'
+                    : 'bg-slate-100 text-slate-600';
+
+        clearButton.disabled = counts.open === 0;
+        clearButton.classList.toggle('opacity-50', counts.open === 0);
+        clearButton.classList.toggle('cursor-not-allowed', counts.open === 0);
+
+        if (!slots.length) {
+            list.innerHTML = `
+                <div class="flex min-h-[132px] items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-500">
+                    This day is unavailable. Add hours to open it for clients.
+                </div>
+            `;
+            updateSelectedSlotState();
+            return;
+        }
+
+        list.innerHTML = slots.map(slot => `
+            <div class="slot-chip ${slot.is_booked ? 'slot-chip-booked' : 'slot-chip-open'}">
+                ${slot.is_booked
+                    ? `<span>${slot.label}</span>`
+                    : `<label class="inline-flex min-w-0 flex-1 items-center gap-2">
+                        <input type="checkbox" class="slot-selector h-4 w-4 shrink-0 rounded border-blue-300 text-[#0A66C2]" value="${slot.id}" onchange="updateSelectedSlotState()">
+                        <span class="truncate">${slot.label}</span>
+                    </label>`
+                }
+                ${slot.is_booked
+                    ? '<span class="text-[10px] uppercase">Booked</span>'
+                    : `<button type="button" class="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-extrabold hover:bg-white" onclick="removeAvailabilitySlot(${slot.id}, '${dateStr}')">Remove</button>`
+                }
+            </div>
+        `).join('');
+        updateSelectedSlotState();
+    }
+
+    function openAvailabilityModal(dateStr) {
+        const modal = document.getElementById('availability-modal');
+        document.getElementById('availability-date').value = dateStr;
+        document.getElementById('clear-availability-date').value = dateStr;
+        document.getElementById('availability-date-label').textContent = formatSelectedDate(dateStr);
+        renderDaySlots(dateStr);
+        updateAvailabilityPreview();
+        clearTimeSelectionHighlight();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeAvailabilityModal() {
+        const modal = document.getElementById('availability-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function getSelectedSlotIds() {
+        return Array.from(document.querySelectorAll('.slot-selector:checked')).map(input => Number(input.value));
+    }
+
+    function updateSelectedSlotState() {
+        const selectors = Array.from(document.querySelectorAll('.slot-selector'));
+        const selected = selectors.filter(input => input.checked);
+        const count = document.getElementById('selected-slot-count');
+        const button = document.getElementById('delete-selected-slots');
+        const selectAll = document.getElementById('select-all-slots');
+
+        if (count) count.textContent = `${selected.length} selected`;
+        if (button) button.disabled = selected.length === 0;
+        if (selectAll) {
+            selectAll.checked = selectors.length > 0 && selected.length === selectors.length;
+            selectAll.indeterminate = selected.length > 0 && selected.length < selectors.length;
+        }
+    }
+
+    function toggleAllOpenSlots(checked) {
+        document.querySelectorAll('.slot-selector').forEach(input => {
+            input.checked = checked;
+        });
+        updateSelectedSlotState();
+    }
+
+    function deleteAvailabilitySlots(slotIds, dateStr, reloadAfter = true) {
+        const csrfToken = document.querySelector('#clear-day-form input[name="csrfmiddlewaretoken"]').value;
+        return Promise.all(slotIds.map(slotId => (
+            fetch(deleteSlotUrlTemplate.replace('/0/', `/${slotId}/`), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                }
+            }).then(response => response.json().then(data => ({ ok: response.ok, data, slotId })))
+        )))
+        .then(results => {
+            const failed = results.find(result => !result.ok);
+            if (failed) throw new Error(failed.data.error || 'Could not delete selected slots.');
+            slotsByDate[dateStr] = (slotsByDate[dateStr] || []).filter(slot => !slotIds.includes(slot.id));
+            renderDaySlots(dateStr);
+            if (reloadAfter) window.location.reload();
+        });
+    }
+
+    function removeAvailabilitySlot(slotId, dateStr) {
+        if (!confirm('Remove this open booking slot?')) return;
+        deleteAvailabilitySlots([slotId], dateStr)
+            .catch(error => alert(error.message || 'Could not remove slot.'));
+    }
+
+    function removeSelectedAvailabilitySlots() {
+        const dateStr = document.getElementById('availability-date').value;
+        const selected = getSelectedSlotIds();
+        if (!selected.length) return;
+        const slotLabel = selected.length === 1 ? 'slot' : 'slots';
+        if (!confirm(`Delete ${selected.length} selected open ${slotLabel}? Booked slots will remain protected.`)) return;
+        deleteAvailabilitySlots(selected, dateStr)
+            .catch(error => alert(error.message || 'Could not delete selected slots.'));
+    }
+
+    document.getElementById('select-all-slots').addEventListener('change', event => {
+        toggleAllOpenSlots(event.target.checked);
+    });
+
+    function syncTimeSelectionHighlight() {
+        const start = document.getElementById('availability-start-time');
+        const end = document.getElementById('availability-end-time');
+        // Highlight the preset that matches the current range (if any).
+        document.querySelectorAll('.availability-preset').forEach(btn => {
+            btn.classList.toggle(
+                'is-active',
+                btn.dataset.presetStart === start.value && btn.dataset.presetEnd === end.value
+            );
+        });
+        // Highlight the chosen times themselves.
+        start.classList.toggle('is-selected', Boolean(start.value));
+        end.classList.toggle('is-selected', Boolean(end.value));
+    }
+
+    function clearTimeSelectionHighlight() {
+        document.querySelectorAll('.availability-preset').forEach(btn => btn.classList.remove('is-active'));
+        document.querySelectorAll('.availability-time-input').forEach(input => input.classList.remove('is-selected'));
+    }
+
+    document.querySelectorAll('.availability-preset').forEach(button => {
+        button.addEventListener('click', () => {
+            document.getElementById('availability-start-time').value = button.dataset.presetStart;
+            document.getElementById('availability-end-time').value = button.dataset.presetEnd;
+            updateAvailabilityPreview();
+            syncTimeSelectionHighlight();
+        });
+    });
+    ['availability-start-time', 'availability-end-time'].forEach(id => {
+        const input = document.getElementById(id);
+        input.addEventListener('change', () => {
+            updateAvailabilityPreview();
+            syncTimeSelectionHighlight();
+        });
+        input.addEventListener('input', syncTimeSelectionHighlight);
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const calendar = new FullCalendar.Calendar(document.getElementById('availability-calendar'), {
+            initialView: 'dayGridMonth',
+            events: JSON.parse('{{ availability_events|escapejs }}' || '[]'),
+            height: 'auto',
+            fixedWeekCount: false,
+            displayEventTime: false,
+            dayMaxEvents: 1,
+            headerToolbar: { left: 'prev,next today', center: 'title', right: '' },
+            dayCellClassNames: function(info) {
+                if (info.date < today) return [];
+                return [`availability-${getDayState(localDateString(info.date))}`];
+            },
+            dateClick: function (info) {
+                if (info.date < today) return;
+                openAvailabilityModal(info.dateStr);
+            },
+            eventClick: function (info) {
+                openAvailabilityModal(info.event.startStr.slice(0, 10));
+            }
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

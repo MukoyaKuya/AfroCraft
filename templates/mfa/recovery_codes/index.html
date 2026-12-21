@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Recovery Codes | Ujuzi.Space{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-10">
+  <div class="bg-white rounded-2xl border border-gray-200 p-6">
+    <h1 class="text-2xl font-bold text-gray-900">Recovery codes</h1>
+    <p class="mt-2 text-sm text-gray-500">Store these somewhere private. Each code can be used once.</p>
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {% for code in unused_codes %}
+      <code class="block rounded-xl bg-gray-100 px-4 py-3 text-center font-mono text-sm text-gray-900">{{ code }}</code>
+      {% endfor %}
+    </div>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="{% url 'mfa_index' %}" class="px-5 py-2.5 bg-gray-900 hover:bg-gray-800 text-white font-medium rounded-xl transition-colors">Done</a>
+      {% if can_generate_codes %}
+      <a href="{% url 'mfa_generate_recovery_codes' %}" class="px-5 py-2.5 border border-gray-200 text-gray-700 font-medium rounded-xl transition-colors">Generate new codes</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

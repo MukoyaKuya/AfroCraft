@@ -1,0 +1,37 @@
+# Python and Django ignore
+*.pyc
+*.pyo
+__pycache__/
+venv/
+.venv/
+env/
+.env
+.env.docker
+db.sqlite3
+
+# Media and Static files
+media/
+staticfiles/
+
+# Version control
+.git
+.github
+.gitignore
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large documentation or logs
+logs/
+*.log
+ERROR_CHECK_REPORT.txt
+diagnostic_report.md
+HOW_TO_RUN_TESTS.md
+TESTING_GUIDE*.md
+IMAGE_LOADING_FIX.md
+ISSUE_RESOLVED.md
+OPTIMIZATION_GUIDE.md
+PERFORMANCE_OPTIMIZATION_REPORT.md
+content_export.json
+data_export.json

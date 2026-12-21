@@ -1,0 +1,25 @@
+<div class="grid grid-cols-4 gap-4 mb-8">
+    <div class="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+        <div class="text-sm text-gray-500">Total in Escrow</div>
+        <div class="text-2xl font-bold text-gray-900">KES {{ total_escrow|floatformat:2 }}</div>
+        <div class="text-xs text-gray-400 mt-2">Funds held (FUNDED + SUBMITTED)</div>
+    </div>
+
+    <div class="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+        <div class="text-sm text-gray-500">Platform Fee Revenue</div>
+        <div class="text-2xl font-bold text-gray-900">KES {{ total_fees|floatformat:2 }}</div>
+        <div class="text-xs text-gray-400 mt-2">All recorded fee transactions</div>
+    </div>
+
+    <div class="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+        <div class="text-sm text-gray-500">Milestones Released</div>
+        <div class="text-2xl font-bold text-gray-900">{{ released_count }}</div>
+        <div class="text-xs text-gray-400 mt-2">Total released milestones</div>
+    </div>
+
+    <div class="bg-white rounded-lg p-5 border border-gray-200 shadow-sm">
+        <div class="text-sm text-gray-500">Active Disputes</div>
+        <div class="text-2xl font-bold text-gray-900">{{ disputed_count }}</div>
+        <div class="text-xs text-gray-400 mt-2">Milestones flagged as disputed</div>
+    </div>
+</div>

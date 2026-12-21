@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% load media_filters %}
+
+{% block title %}Chat with {{ partner.get_full_name }} | Ujuzi.Space{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="h-[calc(100vh-64px)] h-[calc(100dvh-64px)] min-h-[420px] bg-[#F3F2EF] flex overflow-hidden">
+
+    <!-- Left Sidebar (Conversations List) -->
+    <div class="hidden md:flex flex-col w-72 lg:w-80 bg-white border-r border-gray-200 h-full">
+        <div class="px-4 py-3 border-b border-gray-200 flex justify-between items-center">
+            <h2 class="text-lg font-bold text-gray-900">Messages</h2>
+            <a href="{% url 'inbox' %}" class="text-[#0A66C2] hover:bg-blue-50 p-2 rounded-full transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            </a>
+        </div>
+        <div class="px-3 py-2 border-b border-gray-100">
+            <div class="relative">
+                <svg class="absolute left-3 top-2.5 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" placeholder="Search conversations" class="w-full pl-9 pr-4 py-2 bg-gray-100 rounded-lg text-sm focus:ring-2 focus:ring-[#0A66C2]/50 border-none">
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+            {% for conv in conversations %}
+            <a href="{% url 'conversation' user_id=conv.partner.pk %}"
+               class="block px-3 py-2.5 hover:bg-[#F3F6F8] transition-colors border-b border-gray-100 border-l-4 {% if conv.partner.pk == partner.pk %}bg-blue-50 border-l-[#0A66C2]{% else %}border-l-transparent{% endif %}">
+                <div class="flex gap-3">
+                    <div class="relative flex-shrink-0">
+                        <img src="{{ conv.partner|profile_image_or_default }}" class="w-10 h-10 rounded-full object-cover">
+                        <div class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white" id="status-{{ conv.partner.pk }}"></div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-baseline mb-0.5">
+                            <h3 class="text-sm font-semibold text-gray-900 truncate {% if conv.unread_count > 0 %}font-bold{% endif %}">
+                                {{ conv.partner.get_full_name|default:conv.partner.username }}
+                            </h3>
+                            <span class="text-[10px] text-gray-400 whitespace-nowrap">{{ conv.last_message.created_at|time:"H:i" }}</span>
+                        </div>
+                        <p class="text-xs text-gray-500 truncate {% if conv.unread_count > 0 %}font-medium text-gray-800{% endif %}">
+                            {{ conv.last_message.content }}
+                        </p>
+                    </div>
+                    {% if conv.unread_count > 0 %}
+                    <span class="flex-shrink-0 w-5 h-5 bg-[#0A66C2] text-white text-[10px] rounded-full flex items-center justify-center font-bold">{{ conv.unread_count }}</span>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="flex-1 flex flex-col h-full relative">
+        <!-- Header -->
+        <div class="relative z-10 px-4 py-2.5 bg-white border-b border-gray-200 flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-3">
+                <a href="{% url 'inbox' %}" class="md:hidden text-gray-500 hover:text-gray-900">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </a>
+                <div class="relative">
+                    <img src="{{ partner|profile_image_or_default }}" class="w-9 h-9 rounded-full object-cover">
+                    <div id="partner-status-dot" class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-gray-300 rounded-full border-2 border-white"></div>
+                </div>
+                <div>
+                    <h2 class="font-bold text-gray-900 text-sm md:text-base leading-tight">
+                        {{ partner.get_full_name|default:partner.username }}
+                        {% if partner.role == 'CREATOR' %}
+                        <span class="inline-block align-middle text-[#0A66C2]">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                        </span>
+                        {% endif %}
+                    </h2>
+                    <p id="partner-status-text" class="text-xs text-gray-400">Active recently</p>
+                </div>
+            </div>
+            <!-- Live indicator -->
+            <div id="ws-status" class="flex items-center gap-1.5 text-xs text-gray-400 px-3 py-1 rounded-full bg-gray-50 border border-gray-100">
+                <span class="w-2 h-2 rounded-full bg-gray-300" id="ws-dot"></span>
+                <span id="ws-label">Connecting...</span>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="flex-1 min-h-0 overflow-y-auto px-4 py-3 space-y-2 scroll-smooth bg-[#F3F2EF]" id="messages-container">
+            <!-- Security notice -->
+            <div class="flex justify-center mb-3">
+                <a href="{% url 'data_security' %}" target="_blank" class="bg-yellow-50 text-yellow-800 text-[10px] md:text-xs px-3 py-1.5 rounded-md border border-yellow-100 shadow-sm flex items-center gap-2 hover:bg-yellow-100 transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    Messages are end-to-end encrypted. <span class="underline font-bold">Learn more</span>
+                </a>
+            </div>
+
+            {% for msg in chat_messages %}
+                {% if msg.sender == request.user %}
+                <div class="flex justify-end msg-bubble" data-message-id="{{ msg.id }}">
+                    <div class="max-w-[75%] md:max-w-[60%]">
+                        <div class="bg-[#0A66C2] text-white rounded-2xl rounded-tr-sm px-4 py-2 shadow-sm text-sm leading-relaxed">
+                            {{ msg.content|linebreaksbr }}
+                            <div class="text-[10px] text-blue-100 flex justify-end items-center gap-1 mt-1 opacity-80">
+                                {{ msg.created_at|time:"H:i" }}
+                                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="flex justify-start msg-bubble" data-message-id="{{ msg.id }}">
+                    <div class="max-w-[75%] md:max-w-[60%] bg-white border border-gray-100 text-gray-900 rounded-2xl rounded-tl-sm px-4 py-2 shadow-sm text-sm leading-relaxed">
+                        {{ msg.content|linebreaksbr }}
+                        <div class="text-[10px] text-gray-400 mt-1 flex justify-end">{{ msg.created_at|time:"H:i" }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            {% empty %}
+            <div id="empty-chat-state" class="h-full flex flex-col items-center justify-center text-center opacity-60 mt-20">
+                <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                    <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                </div>
+                <p class="text-sm font-medium text-gray-700">No messages yet</p>
+                <p class="text-xs text-gray-400 mt-1">Start the conversation below</p>
+            </div>
+            {% endfor %}
+
+            <!-- Typing indicator (hidden by default) -->
+            <div id="typing-indicator" class="hidden flex justify-start">
+                <div class="bg-white border border-gray-100 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+                    <div class="flex gap-1 items-center">
+                        <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay:0s"></span>
+                        <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay:0.15s"></span>
+                        <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay:0.3s"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="scroll-anchor" class="h-1"></div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="relative z-10 bg-white px-3 md:px-4 py-2.5 border-t border-gray-200 shadow-[0_-2px_8px_rgba(15,23,42,0.06)]">
+            <div class="flex gap-2 items-center max-w-5xl mx-auto">
+                <div class="flex-1 relative">
+                    <input type="text" id="msg-input"
+                           class="w-full bg-gray-50 border border-gray-200 rounded-xl py-3 px-4 focus:ring-2 focus:ring-[#0A66C2]/25 focus:border-[#0A66C2] text-sm transition-all"
+                           placeholder="Write a message..."
+                           autocomplete="off" maxlength="2000">
+                </div>
+                <button id="send-btn"
+                        type="button"
+                        title="Send message"
+                        class="h-11 inline-flex items-center justify-center gap-2 bg-[#0A66C2] hover:bg-[#004182] text-white px-3.5 sm:px-5 rounded-xl font-semibold text-sm transition-all shadow-sm hover:shadow-md active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0">
+                    <span class="hidden sm:inline">Send</span>
+                    <svg class="w-4 h-4 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script nonce="{{ request.csp_nonce }}">
+(function() {
+    const PARTNER_ID = {{ partner.pk }};
+    const CURRENT_USER_ID = {{ request.user.pk }};
+    const CSRF = '{{ csrf_token }}';
+
+    const container  = document.getElementById('messages-container');
+    const anchor     = document.getElementById('scroll-anchor');
+    const input      = document.getElementById('msg-input');
+    const sendBtn    = document.getElementById('send-btn');
+    const wsDot      = document.getElementById('ws-dot');
+    const wsLabel    = document.getElementById('ws-label');
+    const typing     = document.getElementById('typing-indicator');
+
+    // Auto-scroll to bottom on load
+    anchor.scrollIntoView({ behavior: 'instant' });
+
+    // ── WebSocket Setup ────────────────────────────────────────────────────
+    const WS_SCHEME = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const wsUrl = `${WS_SCHEME}://${window.location.host}/ws/messages/${PARTNER_ID}/`;
+    let socket, reconnectTimer;
+
+    function setStatus(state) {
+        wsDot.className   = 'w-2 h-2 rounded-full';
+        if (state === 'connected') {
+            wsDot.classList.add('bg-green-500');
+            wsLabel.textContent = 'Live';
+            document.getElementById('partner-status-dot').className = 'absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white';
+            document.getElementById('partner-status-text').textContent = 'Active now';
+            document.getElementById('partner-status-text').className = 'text-xs text-green-600 font-medium';
+        } else if (state === 'error') {
+            wsDot.classList.add('bg-red-400');
+            wsLabel.textContent = 'Reconnecting...';
+        } else {
+            wsDot.classList.add('bg-gray-300');
+            wsLabel.textContent = 'Connecting...';
+        }
+    }
+
+    function appendMessage(content, isSelf, time, messageId) {
+        if (messageId && container.querySelector(`[data-message-id="${messageId}"]`)) return;
+
+        const emptyState = document.getElementById('empty-chat-state');
+        if (emptyState) emptyState.remove();
+
+        const ts = time || new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+        const wrap = document.createElement('div');
+        wrap.className = `flex ${isSelf ? 'justify-end' : 'justify-start'} msg-bubble`;
+        if (messageId) wrap.dataset.messageId = messageId;
+
+        if (isSelf) {
+            wrap.innerHTML = `
+              <div class="max-w-[75%] md:max-w-[60%]">
+                <div class="bg-[#0A66C2] text-white rounded-2xl rounded-tr-sm px-4 py-2 shadow-sm text-sm leading-relaxed">
+                  ${escHtml(content).replace(/\n/g,'<br>')}
+                  <div class="text-[10px] text-blue-100 flex justify-end items-center gap-1 mt-1 opacity-80">
+                    ${ts}
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                  </div>
+                </div>
+              </div>`;
+        } else {
+            wrap.innerHTML = `
+              <div class="max-w-[75%] md:max-w-[60%] bg-white border border-gray-100 text-gray-900 rounded-2xl rounded-tl-sm px-4 py-2 shadow-sm text-sm leading-relaxed">
+                ${escHtml(content).replace(/\n/g,'<br>')}
+                <div class="text-[10px] text-gray-400 mt-1 flex justify-end">${ts}</div>
+              </div>`;
+        }
+
+        // Insert before anchor
+        container.insertBefore(wrap, anchor);
+        anchor.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function escHtml(str) {
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    }
+
+    function connect() {
+        try {
+            socket = new WebSocket(wsUrl);
+        } catch (e) {
+            console.warn('[WS] WebSocket not available, using form fallback:', e);
+            enableFormFallback();
+            return;
+        }
+
+        socket.onopen = () => {
+            setStatus('connected');
+            clearTimeout(reconnectTimer);
+        };
+
+        socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === 'message') {
+                const isSelf = data.sender_id === CURRENT_USER_ID;
+                appendMessage(data.content, isSelf, data.created_at?.slice(11,16), data.message_id);
+            }
+        };
+
+        socket.onclose = () => {
+            setStatus('error');
+            // Reconnect after 3 seconds
+            reconnectTimer = setTimeout(connect, 3000);
+        };
+
+        socket.onerror = () => {
+            setStatus('error');
+        };
+    }
+
+    function enableFormFallback() {
+        // Fall back to traditional form POST if WS unavailable
+        wsLabel.textContent = 'Classic mode';
+        wsDot.classList.add('bg-yellow-400');
+        sendBtn.addEventListener('click', () => {
+            const content = input.value.trim();
+            if (!content) return;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `{% url 'send_message' user_id=partner.pk %}`;
+            const csrf = document.createElement('input');
+            csrf.name = 'csrfmiddlewaretoken'; csrf.value = CSRF; csrf.type = 'hidden';
+            const msg  = document.createElement('input');
+            msg.name = 'content'; msg.value = content; msg.type = 'hidden';
+            form.appendChild(csrf); form.appendChild(msg);
+            document.body.appendChild(form);
+            form.submit();
+        });
+    }
+
+    // ── Send Message ───────────────────────────────────────────────────────
+    function sendMessage() {
+        const content = input.value.trim();
+        if (!content) return;
+
+        if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ content }));
+            input.value = '';
+        } else {
+            // Fallback: POST form submit
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `{% url 'send_message' user_id=partner.pk %}`;
+            const csrf = document.createElement('input');
+            csrf.name = 'csrfmiddlewaretoken'; csrf.value = CSRF; csrf.type = 'hidden';
+            const msg  = document.createElement('input');
+            msg.name = 'content'; msg.value = content; msg.type = 'hidden';
+            form.appendChild(csrf); form.appendChild(msg);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+
+    // Focus input on desktop
+    if (window.innerWidth > 768) input.focus();
+
+    // Connect WebSocket
+    connect();
+})();
+</script>
+{% endblock %}

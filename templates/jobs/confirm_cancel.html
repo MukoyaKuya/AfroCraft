@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cancel Job | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
+    <div class="max-w-md w-full">
+        <!-- Card -->
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-900">Cancel Job?</h1>
+                <p class="text-gray-500 mt-2">Are you sure you want to cancel this job posting?</p>
+            </div>
+
+            <!-- Job Info -->
+            <div class="bg-gray-50 rounded-xl p-4 mb-6">
+                <h3 class="font-semibold text-gray-900 mb-1">{{ job.title }}</h3>
+                <p class="text-sm text-gray-500">{{ job.get_job_type_display }} • {{ job.get_skill_category_display }}</p>
+                <p class="text-sm text-gray-500 mt-1">{{ job.proposal_count }} proposal{{ job.proposal_count|pluralize }}</p>
+            </div>
+
+            {% if job.status == 'IN_PROGRESS' %}
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+                <p class="text-sm text-amber-800">
+                    <strong>⚠️ Work is in progress.</strong> Cancelling now may affect your relationship with the assigned professional. Consider marking the job as complete instead if work has been done.
+                </p>
+            </div>
+            {% endif %}
+
+            <div class="text-sm text-gray-600 mb-6">
+                <p><strong>What happens when you cancel:</strong></p>
+                <ul class="list-disc list-inside mt-2 space-y-1 text-gray-500">
+                    <li>All professionals who submitted proposals will be notified</li>
+                    <li>The job will be marked as "Cancelled"</li>
+                    <li>This action cannot be undone</li>
+                </ul>
+            </div>
+
+            <form method="POST" class="flex gap-3">
+                {% csrf_token %}
+                <a href="{% url 'job_detail' job.id %}" class="flex-1 text-center bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-xl transition-all">
+                    Keep Job
+                </a>
+                <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-xl transition-all">
+                    Cancel Job
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

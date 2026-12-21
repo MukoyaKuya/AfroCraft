@@ -1,0 +1,38 @@
+<svg width="140" height="160" viewBox="0 0 140 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g filter="url(#sm_shadow)">
+    <path d="M28 88H112V158L70 136L28 158V88Z" fill="#0891B2"/>
+    <path d="M28 80H112V150L70 128L28 150V80Z" fill="#155E75"/>
+    <path d="M112 158V88H104V152L112 158Z" fill="#0E7490"/>
+    <path d="M28 158V88H36V152L28 158Z" fill="#0E7490"/>
+    <rect x="28" y="92" width="84" height="48" fill="url(#sm_ribbon_fade)"/>
+
+    <circle cx="70" cy="62" r="54" fill="#FFDE69" stroke="#6E5600" stroke-width="1.5"/>
+    <circle cx="70" cy="62" r="46" fill="#9C7A01"/>
+    <circle cx="70" cy="62" r="40" fill="#155E75" stroke="#D1A635" stroke-width="5"/>
+
+    <!-- Scales of justice -->
+    <path d="M70 36V78" stroke="#FFDE69" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48 44H92" stroke="#FFDE69" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48 44L38 62" stroke="#FFE176" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M92 44L102 62" stroke="#FFE176" stroke-width="2.5" stroke-linecap="round"/>
+    <ellipse cx="38" cy="66" rx="12" ry="8" fill="#67E8F9" stroke="#FFDE69" stroke-width="1.5"/>
+    <ellipse cx="102" cy="66" rx="12" ry="8" fill="#67E8F9" stroke="#FFDE69" stroke-width="1.5"/>
+    <circle cx="70" cy="42" r="4" fill="#FBBF24"/>
+    <path d="M62 78H78" stroke="#FFDE69" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <defs>
+    <filter id="sm_shadow" x="0" y="0" width="140" height="160" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/>
+      <feOffset dx="3" dy="3"/>
+      <feGaussianBlur stdDeviation="2.5"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="drop"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="drop"/>
+    </filter>
+    <linearGradient id="sm_ribbon_fade" x1="70" y1="92" x2="70" y2="140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#155E75" stop-opacity="0"/>
+      <stop offset="1" stop-color="#083344" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+</svg>

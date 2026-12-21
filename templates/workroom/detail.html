@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ room.title }} | WorkRoom | Ujuzi.Space{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+    <!-- Header -->
+    <div class="mb-6 flex items-start justify-between gap-4 flex-wrap">
+        <div>
+            <a href="{% url 'workroom_list' %}" class="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-[#0A66C2] mb-3 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                All WorkRooms
+            </a>
+            <h1 class="text-2xl font-black text-gray-900">{{ room.title }}</h1>
+            <p class="text-sm text-gray-500 mt-1">
+                {% if is_client %}With {{ room.creator.get_full_name }} (Creator){% else %}Client: {{ room.client.get_full_name }}{% endif %}
+                · {{ room.status }}
+            </p>
+            {% if room.job %}
+            <a href="{% url 'job_detail' room.job.pk %}" class="inline-flex items-center gap-1 text-xs text-[#0A66C2] hover:underline mt-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                Linked project: {{ room.job.title }}
+            </a>
+            {% endif %}
+        </div>
+        <div class="flex items-center gap-3">
+            {% if room.status != 'CLOSED' %}
+            <a href="{% url 'workroom_call' room.pk %}"
+               class="inline-flex items-center gap-2 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl shadow-md transition-all duration-200 transform hover:-translate-y-0.5">
+                <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                Video Call
+            </a>
+            {% endif %}
+            {% if is_creator and room.status != 'CLOSED' %}
+            <form method="POST" action="{% url 'close_workroom' room.pk %}" onsubmit="return confirm('Close and archive this room?');">
+                {% csrf_token %}
+                <button type="submit" class="text-sm text-gray-500 hover:text-red-600 border border-gray-200 hover:border-red-100 px-4 py-2 rounded-xl transition-colors font-medium">
+                    Archive Room
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Side-by-Side Wrapper Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+
+        <!-- Left/Main Column: Notes & Conversation Thread -->
+        <div class="md:col-span-2 space-y-6">
+            <!-- Notes Thread -->
+            <div class="space-y-4 mb-4">
+                {% for note in notes %}
+                <div class="flex gap-3 {% if note.author == request.user %}flex-row-reverse{% endif %}">
+                    <!-- Avatar -->
+                    {% if note.author.profile_image %}
+                    <img src="{{ note.author.profile_image.url }}" class="w-9 h-9 rounded-full object-cover flex-shrink-0 border border-gray-200">
+                    {% else %}
+                    <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center flex-shrink-0 border border-gray-200">
+                        {{ note.author.first_name|slice:":1" }}
+                    </div>
+                    {% endif %}
+                    <!-- Bubble -->
+                    <div class="max-w-[80%] {% if note.author == request.user %}items-end{% else %}items-start{% endif %} flex flex-col gap-1">
+                        <span class="text-xs text-gray-400 {% if note.author == request.user %}text-right{% endif %}">
+                            {{ note.author.get_full_name }} · {{ note.created_at|timesince }} ago
+                        </span>
+
+                        {% if note.content|slice:":2" == "📌" or note.content|slice:":2" == "🗑️" %}
+                        <!-- System Notification Note -->
+                        <div class="px-4 py-2 bg-slate-50 border border-slate-100 rounded-2xl text-xs text-slate-600 shadow-sm font-medium italic">
+                            {{ note.content }}
+                        </div>
+                        {% else %}
+                        <!-- Standard Note -->
+                        <div class="px-4 py-3 rounded-2xl text-sm leading-relaxed {% if note.author == request.user %}bg-[#0A66C2] text-white rounded-tr-sm{% else %}bg-white border border-gray-100 text-gray-800 rounded-tl-sm shadow-sm{% endif %}">
+                            {{ note.content|linebreaksbr }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-16 text-gray-400">
+                    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>
+                    </div>
+                    <p class="text-sm font-medium text-gray-500">No notes yet. Start the conversation below.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Add Note Form -->
+            {% if room.status != 'CLOSED' %}
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                <h2 class="font-semibold text-gray-800 mb-3">Add a Note</h2>
+                <form method="POST" action="{% url 'add_work_note' room.pk %}">
+                    {% csrf_token %}
+                    <textarea name="content" rows="3" required maxlength="10000"
+                              placeholder="Write a project update, feedback, or question..."
+                              class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0A66C2] focus:border-[#0A66C2] resize-none transition-all"></textarea>
+                    <div class="flex justify-end mt-3">
+                        <button type="submit"
+                                class="px-6 py-2.5 bg-[#0A66C2] hover:bg-[#004182] text-white font-bold text-sm rounded-xl transition-colors shadow">
+                            Post Note
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <div class="bg-gray-50 rounded-xl border border-gray-200 p-5 text-center text-sm text-gray-500">
+                This workroom is archived and no longer accepting new notes.
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column: Workroom Overview -->
+        <div class="md:col-span-1 space-y-6">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                <h2 class="font-bold text-gray-900 text-sm mb-4 pb-2 border-b border-gray-50">About this WorkRoom</h2>
+                <dl class="space-y-3 text-xs">
+                    <div>
+                        <dt class="text-gray-400 font-medium">Creator</dt>
+                        <dd class="text-gray-900 font-semibold">{{ room.creator.get_full_name }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-gray-400 font-medium">Client</dt>
+                        <dd class="text-gray-900 font-semibold">{{ room.client.get_full_name }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-gray-400 font-medium">Status</dt>
+                        <dd class="text-gray-900 font-semibold">{{ room.status }}</dd>
+                    </div>
+                    {% if room.job %}
+                    <div>
+                        <dt class="text-gray-400 font-medium">Project</dt>
+                        <dd><a href="{% url 'job_detail' room.job.pk %}" class="text-[#0A66C2] font-semibold hover:underline">{{ room.job.title }}</a></dd>
+                    </div>
+                    {% endif %}
+                </dl>
+                <p class="text-[11px] text-gray-400 mt-4 leading-relaxed">Use notes to share briefs, drafts, feedback and milestone updates. Start a video call for live reviews.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
